@@ -162,6 +162,22 @@ def load_old():
         return {}
 
 
+def write_status(new_filing):
+    """매 실행마다 '마지막 확인 시각'을 작은 파일(status.json)에 남깁니다.
+    13F 자료는 분기마다 바뀌므로 data.json은 그대로여도, 확인은 매일 했다는 것을 화면에 보여 줍니다."""
+    try:
+        with open("status.json", encoding="utf-8") as f:
+            st = json.load(f)
+    except Exception:
+        st = {}
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    st["lastChecked"] = now
+    if new_filing:
+        st["lastNewFiling"] = now
+    with open("status.json", "w", encoding="utf-8") as f:
+        json.dump(st, f, ensure_ascii=False, indent=2)
+
+
 def fetch_all_13f():
     old = load_old()
     force = "--force" in sys.argv
@@ -169,7 +185,8 @@ def fetch_all_13f():
     old_acc = {i["id"]: i.get("accession") for i in old.get("investors", [])}
     if not force and old.get("schema") == SCHEMA and all(v is not None for v in acc.values()) \
             and all(acc[k] == old_acc.get(k) for k in acc):
-        print("새 13F 공시가 없습니다 — 다시 받지 않고 끝냅니다(파일 변경 없음).")
+        print("새 13F 공시가 없습니다 — 자료는 그대로 두고 확인 시각만 남깁니다.")
+        write_status(False)
         return
     results = []
     MAX_QUARTERS = 8
@@ -358,6 +375,7 @@ def fetch_all_13f():
 
     if not results and old.get("investors"):
         print("받은 자료가 없어 이전 파일을 그대로 둡니다.")
+        write_status(False)
         return
 
     output = {
@@ -368,6 +386,7 @@ def fetch_all_13f():
 
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
+    write_status(True)
     print(f"총 {len(results)}명 저장 완료!")
 
 if __name__ == "__main__":

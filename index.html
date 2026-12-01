@@ -147,8 +147,16 @@
           return;
         }
 
+        let checked = json.lastUpdated;
+        try {
+          const sr = await fetch('./status.json?t=' + Date.now());
+          if (sr.ok) { const st = await sr.json(); if (st.lastChecked) checked = st.lastChecked; }
+        } catch (e) {}
+        const periods = allInvestors.map(i => i.reportPeriod).filter(Boolean).sort();
+        const latest = periods.length ? periods[periods.length - 1] : '';
+        const qLabel = latest ? `${latest.slice(0,4)} Q${Math.floor((+latest.slice(5,7) - 1) / 3) + 1}` : '-';
         document.getElementById('syncStatus').innerHTML = 
-          `<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1"></span>SEC EDGAR 동기화 완료 (${json.lastUpdated})`;
+          `<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1"></span>마지막 확인 ${checked} · 자료 기준 ${qLabel} 13F (자료 갱신 ${json.lastUpdated})`;
         
         selectedId = allInvestors[0].id;
         renderInvestorList();
