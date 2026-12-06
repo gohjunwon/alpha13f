@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-06 15:26 UTC",
+ "lastUpdated": "2026-12-06 15:30 UTC",
  "items": {
   "buffett": [
    {
@@ -2112,6 +2112,20 @@
     ]
    },
    {
+    "id": "c5d60d8e69e1dd",
+    "date": "2026-11-14",
+    "ts": 1794643200,
+    "kind": "news",
+    "kindLabel": "SNS 언급 기사",
+    "title": "Bill Ackman Says His Worst Bet Could Be “a 10X” With One Trump Tweet",
+    "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPSk8tbXZhZ2h5bmRqWDJOTzNLSzhGUVl3TXpIZEhGWFZTa3JIYTVfNFNoZHVvek45U3BHZUMwX1dnX04temlVcjNqbUdJMks5TzNzcEk3NWdkWmRiLVJiQWQxeUlJOFoxUGxXeGZxZXUyR2hhdlFJSEZ4WEh1ZG93VXk4X2pFV0tpbmhrdThMbUZBNjk0c0FoWGRBQW00UnQ5OEhmbGtteGpYV0xkOTFZ?oc=5",
+    "source": "24/7 Wall St.",
+    "tags": [
+     "매매·포지션"
+    ],
+    "tickers": []
+   },
+   {
     "id": "1956a60dd6e928",
     "date": "2026-11-12",
     "ts": 1794470400,
@@ -2632,6 +2646,18 @@
   ],
   "burry": [
    {
+    "id": "c87d72075f7534",
+    "date": "2026-12-04",
+    "ts": 1796382672,
+    "kind": "substack",
+    "kindLabel": "본인 뉴스레터",
+    "title": "Build-A-Bear Part III: After the Fall, My Analysis",
+    "url": "https://michaeljburry.substack.com/p/build-a-bear-part-iii-after-the-fall",
+    "source": "Substack",
+    "tags": [],
+    "tickers": []
+   },
+   {
     "id": "708fff6853d544",
     "date": "2026-12-04",
     "ts": 1796351940,
@@ -2643,6 +2669,21 @@
     "tags": [
      "인플레이션",
      "매매·포지션"
+    ],
+    "tickers": []
+   },
+   {
+    "id": "be890d87b9a72e",
+    "date": "2026-12-03",
+    "ts": 1796331488,
+    "kind": "substack",
+    "kindLabel": "본인 뉴스레터",
+    "title": "CU Universe Valuation Master Ranking with Complete All Map Update, December 3, 2026",
+    "url": "https://michaeljburry.substack.com/p/cu-universe-valuation-master-ranking",
+    "source": "Substack",
+    "tags": [
+     "거품·하락 경고",
+     "주식시장"
     ],
     "tickers": []
    },
@@ -2674,6 +2715,18 @@
      "주식시장",
      "매매·포지션"
     ],
+    "tickers": []
+   },
+   {
+    "id": "e3b91beb01f3a5",
+    "date": "2026-12-01",
+    "ts": 1796160812,
+    "kind": "substack",
+    "kindLabel": "본인 뉴스레터",
+    "title": "NYC, City of Icons - Artist Lauren Karp Brings 24 Original Artworks & Murals to JFK’s New Terminal 6",
+    "url": "https://michaeljburry.substack.com/p/nyc-city-of-icons-artist-lauren-karp",
+    "source": "Substack",
+    "tags": [],
     "tickers": []
    },
    {
@@ -2734,6 +2787,20 @@
     "source": "Yahoo Finance",
     "tags": [
      "매매·포지션"
+    ],
+    "tickers": []
+   },
+   {
+    "id": "b0003ba9075037",
+    "date": "2026-11-30",
+    "ts": 1796064029,
+    "kind": "substack",
+    "kindLabel": "본인 뉴스레터",
+    "title": "Big, Safe Stocks? Ranking the Stock Market’s Generals",
+    "url": "https://michaeljburry.substack.com/p/big-safe-stocks-ranking-the-stock",
+    "source": "Substack",
+    "tags": [
+     "주식시장"
     ],
     "tickers": []
    },
@@ -2831,6 +2898,46 @@
     "tickers": []
    },
    {
+    "id": "752c0bc9a0c1cb",
+    "date": "2026-11-25",
+    "ts": 1795591707,
+    "kind": "substack",
+    "kindLabel": "본인 뉴스레터",
+    "title": "Portpourri November 25, 2026",
+    "url": "https://michaeljburry.substack.com/p/portpourri-november-25-2026",
+    "source": "Substack",
+    "tags": [
+     "매매·포지션"
+    ],
+    "tickers": []
+   },
+   {
+    "id": "325544d5d9a796",
+    "date": "2026-11-24",
+    "ts": 1795531478,
+    "kind": "substack",
+    "kindLabel": "본인 뉴스레터",
+    "title": "Short Thoughts & Trading Post November 24, 2026",
+    "url": "https://michaeljburry.substack.com/p/short-thoughts-and-trading-post-november",
+    "source": "Substack",
+    "tags": [
+     "매매·포지션"
+    ],
+    "tickers": []
+   },
+   {
+    "id": "9189b68da4ff59",
+    "date": "2026-11-24",
+    "ts": 1795479940,
+    "kind": "substack",
+    "kindLabel": "본인 뉴스레터",
+    "title": "Cassandra Unchained Reaches #1 Bestseller in Finance",
+    "url": "https://michaeljburry.substack.com/p/cassandra-unchained-reaches-1-bestseller",
+    "source": "Substack",
+    "tags": [],
+    "tickers": []
+   },
+   {
     "id": "4fc866cb8f9dc6",
     "date": "2026-11-22",
     "ts": 1795334400,
@@ -2858,6 +2965,18 @@
     "tags": [
      "주식시장"
     ],
+    "tickers": []
+   },
+   {
+    "id": "782bcb6622d177",
+    "date": "2026-11-20",
+    "ts": 1795192512,
+    "kind": "substack",
+    "kindLabel": "본인 뉴스레터",
+    "title": "Trading Post November 20, 2026 - Turn! Turn! Turn! -- Now a Free Post!",
+    "url": "https://michaeljburry.substack.com/p/trading-post-november-20-2026-turn",
+    "source": "Substack",
+    "tags": [],
     "tickers": []
    },
    {
@@ -2908,6 +3027,21 @@
     "tickers": []
    },
    {
+    "id": "aa2676c4b8fb93",
+    "date": "2026-11-19",
+    "ts": 1795109963,
+    "kind": "substack",
+    "kindLabel": "본인 뉴스레터",
+    "title": "Trading Post November 19, 2026",
+    "url": "https://michaeljburry.substack.com/p/trading-post-november-19-2026",
+    "source": "Substack",
+    "tags": [
+     "AI·반도체",
+     "매매·포지션"
+    ],
+    "tickers": []
+   },
+   {
     "id": "1c30583f5d6b19",
     "date": "2026-11-19",
     "ts": 1795075200,
@@ -2952,6 +3086,22 @@
     "tickers": []
    },
    {
+    "id": "789143334e8290",
+    "date": "2026-11-16",
+    "ts": 1794851650,
+    "kind": "substack",
+    "kindLabel": "본인 뉴스레터",
+    "title": "Trading Post November 16, 2026",
+    "url": "https://michaeljburry.substack.com/p/trading-post-november-16-2026",
+    "source": "Substack",
+    "tags": [
+     "매매·포지션"
+    ],
+    "tickers": [
+     "LULU"
+    ]
+   },
+   {
     "id": "47255d10338c5f",
     "date": "2026-11-16",
     "ts": 1794816000,
@@ -2983,6 +3133,34 @@
     "tickers": []
    },
    {
+    "id": "dffaa9a4035253",
+    "date": "2026-11-15",
+    "ts": 1794763726,
+    "kind": "substack",
+    "kindLabel": "본인 뉴스레터",
+    "title": "How NVIDIA’s Changed Asian Revenue Reporting “Disappeared” Singapore - and What Else?",
+    "url": "https://michaeljburry.substack.com/p/how-nvidias-changed-asian-revenue",
+    "source": "Substack",
+    "tags": [
+     "AI·반도체",
+     "매매·포지션",
+     "실적·배당"
+    ],
+    "tickers": []
+   },
+   {
+    "id": "ba306548befa46",
+    "date": "2026-11-15",
+    "ts": 1794702554,
+    "kind": "substack",
+    "kindLabel": "본인 뉴스레터",
+    "title": "Medicinal Whiskey Charity: Making Whiskey Pay in the Fight Against Childhood Illness",
+    "url": "https://michaeljburry.substack.com/p/medicinal-whiskey-charity-making",
+    "source": "Substack",
+    "tags": [],
+    "tickers": []
+   },
+   {
     "id": "0f9a121bfca7ec",
     "date": "2026-11-13",
     "ts": 1794556800,
@@ -2993,6 +3171,37 @@
     "source": "Business Insider",
     "tags": [
      "매매·포지션"
+    ],
+    "tickers": []
+   },
+   {
+    "id": "772f7bba7592c8",
+    "date": "2026-11-13",
+    "ts": 1794552540,
+    "kind": "substack",
+    "kindLabel": "본인 뉴스레터",
+    "title": "Say It Ain’t So - NVIDIA on Fire - Read all About It!",
+    "url": "https://michaeljburry.substack.com/p/say-it-aint-so-nvidia-on-fire-read",
+    "source": "Substack",
+    "tags": [
+     "AI·반도체",
+     "매매·포지션"
+    ],
+    "tickers": []
+   },
+   {
+    "id": "828244dae08158",
+    "date": "2026-11-12",
+    "ts": 1794515162,
+    "kind": "substack",
+    "kindLabel": "본인 뉴스레터",
+    "title": "Trading Post November 12, 2026: Enough is Enough, NVIDIA, SMH vs SOXX, Earnings Quality",
+    "url": "https://michaeljburry.substack.com/p/trading-post-november-12-2026-enough",
+    "source": "Substack",
+    "tags": [
+     "AI·반도체",
+     "매매·포지션",
+     "실적·배당"
     ],
     "tickers": []
    },
@@ -3009,6 +3218,32 @@
      "AI·반도체",
      "주식시장",
      "매매·포지션"
+    ],
+    "tickers": []
+   },
+   {
+    "id": "2019a10a4146af",
+    "date": "2026-11-12",
+    "ts": 1794459985,
+    "kind": "substack",
+    "kindLabel": "본인 뉴스레터",
+    "title": "The Don Goes Down: What Jensen’s Fall Means",
+    "url": "https://michaeljburry.substack.com/p/the-don-goes-down-what-jensens-fall",
+    "source": "Substack",
+    "tags": [],
+    "tickers": []
+   },
+   {
+    "id": "3b0d4af3c48c72",
+    "date": "2026-11-11",
+    "ts": 1794420132,
+    "kind": "substack",
+    "kindLabel": "본인 뉴스레터",
+    "title": "Trading Post & Prattle: November 11, 2026",
+    "url": "https://michaeljburry.substack.com/p/trading-post-and-prattle-november",
+    "source": "Substack",
+    "tags": [
+     "주식시장"
     ],
     "tickers": []
    },
@@ -3044,6 +3279,21 @@
     "tickers": []
    },
    {
+    "id": "74908e769f9198",
+    "date": "2026-11-10",
+    "ts": 1794352969,
+    "kind": "substack",
+    "kindLabel": "본인 뉴스레터",
+    "title": "Portpourri November 10, 2026 - New Portfolio Feature!",
+    "url": "https://michaeljburry.substack.com/p/portpourri-november-10-2026-new-portfolio",
+    "source": "Substack",
+    "tags": [
+     "AI·반도체",
+     "매매·포지션"
+    ],
+    "tickers": []
+   },
+   {
     "id": "db4268a400d7e9",
     "date": "2026-11-10",
     "ts": 1794297600,
@@ -3068,6 +3318,32 @@
     "source": "Barchart.com",
     "tags": [
      "주식시장"
+    ],
+    "tickers": []
+   },
+   {
+    "id": "df4420ab58024e",
+    "date": "2026-11-06",
+    "ts": 1793998028,
+    "kind": "substack",
+    "kindLabel": "본인 뉴스레터",
+    "title": "Trading Post November 6, 2026",
+    "url": "https://michaeljburry.substack.com/p/trading-post-november-6-2026",
+    "source": "Substack",
+    "tags": [],
+    "tickers": []
+   },
+   {
+    "id": "b93ad261b4e698",
+    "date": "2026-11-05",
+    "ts": 1793898339,
+    "kind": "substack",
+    "kindLabel": "본인 뉴스레터",
+    "title": "Trading Post November 5, 2026",
+    "url": "https://michaeljburry.substack.com/p/trading-post-november-5-2026",
+    "source": "Substack",
+    "tags": [
+     "AI·반도체"
     ],
     "tickers": []
    },
@@ -3102,6 +3378,20 @@
     "tickers": []
    },
    {
+    "id": "cd80c0ce11f0cf",
+    "date": "2026-11-04",
+    "ts": 1793825433,
+    "kind": "substack",
+    "kindLabel": "본인 뉴스레터",
+    "title": "Anthropic’s Amended Prospectus Form S-1/A: 3rd Quarter Results & More Questions",
+    "url": "https://michaeljburry.substack.com/p/anthropics-amended-prospectus-form",
+    "source": "Substack",
+    "tags": [
+     "매매·포지션"
+    ],
+    "tickers": []
+   },
+   {
     "id": "49d369f0e793c9",
     "date": "2026-10-27",
     "ts": 1793084400,
@@ -3113,6 +3403,20 @@
     "tags": [
      "주식시장",
      "매매·포지션"
+    ],
+    "tickers": []
+   },
+   {
+    "id": "c6ad34af9323f1",
+    "date": "2026-10-25",
+    "ts": 1792911600,
+    "kind": "news",
+    "kindLabel": "SNS 언급 기사",
+    "title": "Michael Burry Cancels 40% Substack Price Hike Plan After Pushback — Denies ‘Money Grab’ Motive",
+    "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPNWlnZ05Nc21fbVFVZjRWLTh2amNPRTlnZU5XU2hsSXlEM2pPbzVWUkRzTTNvWEl3ZVZleG5kMXpCb0FRaGR3c200NjJ6QkxWX1JfTlotT3l6M0xBNGo5cXJZWVRYMUJhRE9OQUJKbGpRY1Z2cUFHbEMyN1JrZ3Q0bmdnSFJ4WENxMFlZcWNFVjUxRXhtTHdQYnVjZkR0Qmc?oc=5",
+    "source": "Yahoo Finance",
+    "tags": [
+     "인플레이션"
     ],
     "tickers": []
    },
@@ -3725,7 +4029,7 @@
     "kindLabel": "발언 기사",
     "title": "'Big Short' Michael Burry bets $1bn on AI bubble bursting",
     "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9PNmV1WkxvQVZ3T19CQnJkd1lUdTE3WmJTZEJHMGhoTEQyWm10ckNjd0ZMSlNfVWVpWTh1eTRlSjBNLXlGNXEtVHdJUTV4djNwSVlQOE1zNXVNU3dBenFnVU5IUGxWbnVjTmJvM3BFcmhfcmRtMERSQXlnWFVlWTA?oc=5",
-    "source": "LBC",
+    "source": "lbc.co.uk",
     "tags": [
      "AI·반도체",
      "거품·하락 경고",
@@ -5046,6 +5350,21 @@
     "tickers": []
    },
    {
+    "id": "df1670f938565e",
+    "date": "2026-11-13",
+    "ts": 1794556800,
+    "kind": "news",
+    "kindLabel": "발언 기사",
+    "title": "Cathie Wood Was Buying RKLB Stock Into the Dip. Peter Beck’s Neutron Comment Explains Why as the Stock Rebounds.",
+    "url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxNVVlqWHUtTVFRM1ZmWWJoU3U3ZGdwWFRrSUhUaXVzQ0xPR3Q1MVM2cFpxZ1RxblF2V0J3TkFocGdvV05KNW1Zb3FHeFZONXV2dlpVV3VCX1ZQbHVRMWg4Nm5saFJEOUFCdUFfWUw0TkJoSmo2RkdXa0FTd2laY1dfYUM4YUxxNGRuaGJTWG9LbjNtSDByYjNMNWNRU0xHa0lSRnpnZmtXbVlSNkc1dnhGbTZRZW0yUGg2V0lsbTVDVWFORlVmWG4zNERTTktvRjd2Vm53SEpZMmpoS3daVnotMjExeVNtUEJ0?oc=5",
+    "source": "Barchart.com",
+    "tags": [
+     "주식시장",
+     "매매·포지션"
+    ],
+    "tickers": []
+   },
+   {
     "id": "4ee33d278e2402",
     "date": "2026-11-11",
     "ts": 1794384000,
@@ -5084,7 +5403,7 @@
     "kindLabel": "발언 기사",
     "title": "Canada Says Firm That Sold Cathie Wood’s ETFs Took Money From Funds",
     "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQQjdRQjFfSmVhaUk2eEw0VFJZS01yUC0xZUhESmdjS2wwZHJCT2hZTXNkVXhFem0tN1dxS0VQYVoxZGhsZm5IeG4wc1Joc1Q4Qk5QM2pYbWtrYmY4TDExNmFlWnE4UXpjbUtCOERlMVM5bmNmUWd6RFk5U1k4RXVPSjhGTjNUYkJwWmoxS1M5bjNuSDV2eU9NR25LZ2t4Y2hXTjktcEJsQ0dSempTZnpFaEFod3c?oc=5",
-    "source": "Bloomberg",
+    "source": "Bloomberg.com",
     "tags": [
      "매매·포지션"
     ],
@@ -5151,6 +5470,21 @@
     "tickers": []
    },
    {
+    "id": "7aa72de7fae2a5",
+    "date": "2026-11-05",
+    "ts": 1793865600,
+    "kind": "news",
+    "kindLabel": "발언 기사",
+    "title": "Tracking Cathie Wood: Adds Over 510K Veracyte, 390K SpaceX; Trims CoreWeave, 410K+ Broadcom",
+    "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPMkkzSWk2REZxVnhFV0JsaENiMl9aTUVrZXlTeFFjQ0xfMTBVdkxYa0VsRnV4SVQ5YXFkMFprU081dVZfVERya0ZtWEV0Ym1fZHllUGNjM2x3eGZwVERnVXhvT29rdEtzZFF1RUVjdzJGTWh3WklfVVltT2g3TUdUWDBiV1dTUTNGSUk1alNiYkktQ24yaTdLeHF5ZWZaX1ZCM3RVblc2NXVzWWhmbkdsWXllejRhX0NHbmNweENrQ1FHS1k?oc=5",
+    "source": "Moomoo",
+    "tags": [],
+    "tickers": [
+     "CRWV",
+     "AVGO"
+    ]
+   },
+   {
     "id": "085d7b124e1ecc",
     "date": "2026-10-30",
     "ts": 1793343600,
@@ -5196,6 +5530,37 @@
      "달러·환율",
      "매매·포지션",
      "금·코인"
+    ],
+    "tickers": []
+   },
+   {
+    "id": "0888f6e53d9d86",
+    "date": "2026-10-26",
+    "ts": 1792998000,
+    "kind": "news",
+    "kindLabel": "발언 기사",
+    "title": "Tracking Cathie Wood: Buys PACB and FRNM in Precision Medicine, Sells GOOG and CRCL",
+    "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOa3hfN0pCSHVaSUlsa3ZEN3NfU0phNHlMc05CdmZlZ01yRzhEZ2pvRjYyblZGTENGQUVSX0ZBQXFQOThhOE9kYy1Oc08xTGFqSnZwdWR2eXhxekxRdlNmMkhPRmsxaWVuMGtDaEJqNnpWM24xTVBJMmpGVkgxWi0zT01oOEVoZWEtdzFCcEdDbGZMeEIwei12ODZzVTlTLUdsQzN2S3VMLTMtaGFMNnVXUGxWbjM?oc=5",
+    "source": "Moomoo",
+    "tags": [
+     "매매·포지션"
+    ],
+    "tickers": [
+     "CRCL",
+     "GOOG"
+    ]
+   },
+   {
+    "id": "a61cfe722848c9",
+    "date": "2026-10-22",
+    "ts": 1792652400,
+    "kind": "news",
+    "kindLabel": "발언 기사",
+    "title": "Tracking Cathie Wood: Buying highlights in PACB and SCTX, Selling highlights in TER and RBLX",
+    "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPRjlWWnpZbENWdlloS1pYb3lRS2RNU1ZsYUFkQUJBZElJMmlFcGVIaEVuMG9LMm9fb3U4V01aeHE4NHFqRURRZlNKWTdDbzAyRHhiNWdoSXdQZ0xfRzZhZXVPOVIwMFdFWVYwbkEwNmpxSHJJbHNYei1zNnJzampOQzQzbEIzVlNudkRvdmRyNklBaDJvc1NPbW9CWnEtMUVBbDJmdWRLZTJ0OS1KTVQ1Vjg5UzhGUEU?oc=5",
+    "source": "Moomoo",
+    "tags": [
+     "매매·포지션"
     ],
     "tickers": []
    },
@@ -5337,6 +5702,37 @@
     "source": "Bloomberg.com",
     "tags": [
      "AI·반도체"
+    ],
+    "tickers": []
+   },
+   {
+    "id": "fbb708a841161e",
+    "date": "2026-10-13",
+    "ts": 1791874800,
+    "kind": "news",
+    "kindLabel": "발언 기사",
+    "title": "Cathie Wood warns China chip expansion worsens memory cycles",
+    "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5BTjVoYUt5QTFHYWVJdFMzTHNsM2lzMzRNaEFLWldRQzRkUlNUOUVKRFNwM0REZkN2akxwRmdaZllnLVk3ai15VGM1WDNVdDFsMUpFZGplb3VvQUZ4a1VLYlZFNzBYWktJdG85d04tUWctRDcwd21mVw?oc=5",
+    "source": "Quartz",
+    "tags": [
+     "AI·반도체",
+     "해외경제"
+    ],
+    "tickers": []
+   },
+   {
+    "id": "9427dee514c517",
+    "date": "2026-10-13",
+    "ts": 1791874800,
+    "kind": "news",
+    "kindLabel": "발언 기사",
+    "title": "Cathie Wood warns of ‘vicious’ memory chip cycles as China adds capacity (SKHY:NASDAQ)",
+    "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPLWhIRURCUUNhQnhNMThac3p6RTVIRG9DNUh4ZnU3X2tETDJTbmVVaUZ2V0JHSTUtY2RKSElvellqZ01uRlpja0FveDVfMjFldUVzWldnVmJTdFlBVVltQTJMMUpPMVg0U2pPZHZVNlcyQVl2anUxMnRlQkNfbGxMc195QjVOVkYyem9pM2xmTFdkTDdPNHhmNGh3NF9hTXVnWTBjX3BRNEpIUnpo?oc=5",
+    "source": "Seeking Alpha",
+    "tags": [
+     "AI·반도체",
+     "주식시장",
+     "해외경제"
     ],
     "tickers": []
    },
@@ -5542,6 +5938,20 @@
     "source": "Ark Invest",
     "tags": [
      "주식시장"
+    ],
+    "tickers": []
+   },
+   {
+    "id": "3724d2e38d8d25",
+    "date": "2026-07-17",
+    "ts": 1784271600,
+    "kind": "news",
+    "kindLabel": "SNS 언급 기사",
+    "title": "Tracking Cathie Wood: Loading Up on X-Energy and Prime Medicine, Slashing AtaiBeckley",
+    "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPY0pxTlB1RzlhbU96OUp4cUFnVGt3eVVoV01mYUhmX0d4TUpmOEJReGE3cmU2MXU0WlRRZFprSXNFV0xuZ1BrUjJmTVZsdHBGMjVGcXYxa2gzTmZ3RDBWM1RDRVFLYzRxdVBPUnZ4NWhoOXZsbU1rSy1NblN6Nk1TTnR0WVdRXzhISHFCajJqNXpjV1E5VFMxbEs4ZlNWMFpyMzJRamxIQTlPS2M?oc=5",
+    "source": "Moomoo",
+    "tags": [
+     "에너지"
     ],
     "tickers": []
    }
@@ -8509,13 +8919,13 @@
     "kind": "x",
     "label": "X @RayDalio",
     "url": "https://x.com/RayDalio",
-    "ok": false
+    "ok": null
    },
    {
     "kind": "instagram",
     "label": "Instagram @raydalio",
     "url": "https://www.instagram.com/raydalio/",
-    "ok": false
+    "ok": null
    }
   ],
   "ackman": [
@@ -8528,7 +8938,7 @@
     "kind": "x",
     "label": "X @BillAckman",
     "url": "https://x.com/BillAckman",
-    "ok": false
+    "ok": null
    }
   ],
   "burry": [
@@ -8541,13 +8951,13 @@
     "kind": "x",
     "label": "X @michaeljburry",
     "url": "https://x.com/michaeljburry",
-    "ok": false
+    "ok": null
    },
    {
     "kind": "substack",
-    "label": "Substack",
+    "label": "Substack 뉴스레터",
     "url": "https://michaeljburry.substack.com",
-    "ok": false
+    "ok": true
    }
   ],
   "druckenmiller": [
@@ -8567,7 +8977,7 @@
     "kind": "x",
     "label": "X @CathieDWood",
     "url": "https://x.com/CathieDWood",
-    "ok": false
+    "ok": null
    }
   ],
   "griffin": [
@@ -8608,7 +9018,7 @@
     "kind": "x",
     "label": "X @DanielSLoeb1",
     "url": "https://x.com/DanielSLoeb1",
-    "ok": false
+    "ok": null
    }
   ],
   "icahn": [
@@ -8621,7 +9031,7 @@
     "kind": "x",
     "label": "X @Carl_C_Icahn",
     "url": "https://x.com/Carl_C_Icahn",
-    "ok": false
+    "ok": null
    }
   ],
   "klarman": [
