@@ -1,11 +1,10 @@
-"""TOP 20 투자자의 투자 견해(발언·인터뷰·유튜브·팟캐스트·본인 SNS/뉴스레터)를 AI 없이 최대한 모읍니다.
+"""TOP 10 투자자의 투자 견해(발언·인터뷰·유튜브·팟캐스트·본인 SNS/뉴스레터)를 AI 없이 최대한 모읍니다.
 
 저장: social.json(요약·상태) + social/<투자자id>.json(항목 목록). 화면은 고른 투자자 파일만 받습니다.
 
 수집 경로 — 모두 무료·공개 경로, 실패해도 다른 경로는 계속 진행
   1) 구글 뉴스 RSS   : ① 이름 ② 이름+인터뷰/팟캐스트/서한 ③ 이름+SNS 게시 — 세 가지 검색
   2) 빙 뉴스 RSS     : 같은 이름 검색으로 구글이 놓친 기사 보충(최근분)
-  3) GDELT 뉴스 API  : 전 세계 뉴스 색인(최근 3개월)
   4) 애플 팟캐스트   : 공개 검색 API로 투자자가 나온 팟캐스트 에피소드
   5) 유튜브          : 주요 경제 채널의 공개 RSS에서 투자자 이름이 든 영상
                        + (선택) GitHub 비밀값 YOUTUBE_API_KEY가 있으면 YouTube 공식 검색으로 과거 인터뷰까지
@@ -13,8 +12,8 @@
 
 실행 방식
   - 매번(매시간): 최근 5주 뉴스·빙·유튜브 채널 RSS
-  - 깊은 수집(약 6시간마다, 5명씩 차례로): 최근 8개 분기 구간별 과거 뉴스, GDELT, 팟캐스트, 유튜브 검색
-  - python fetch_social.py --deep-all : 20명 전체 깊은 수집(처음 채우기용)
+  - 깊은 수집(약 6시간마다, 5명씩 차례로): 최근 8개 분기 구간별 과거 뉴스, 팟캐스트, 유튜브 검색
+  - python fetch_social.py --deep-all : 전체 투자자 깊은 수집(처음 채우기용)
 경제 관련 판별은 키워드 사전과 보유 종목 티커/회사명으로만 합니다. 이전 실행분은 계속 쌓입니다.
 """
 import hashlib
@@ -108,11 +107,21 @@ SPEECH_RE = re.compile(
     r"speech|remarks?|comments?|weighs in|on x|tweets?|tweeted|posts?|posted|according to|bets?|expects?|"
     r"fears?|worries|worried|cautions?|forecasts?|outlook|views?|thoughts|advice|lessons?|wisdom|rules?|"
     r"strategy|playbook|favorite|prefers?|likes?|loves?|hates?|bullish|bearish|optimistic|pessimistic)\b"
-    r"|[“”\"‘]|^[^:]{3,40}:", re.I)
+    r"|[“”\"‘]", re.I)
+# 본인 말을 옮긴 기사로 볼 수 있는 강한 표현
+STRONG_SPEECH_RE = re.compile(
+    r"\b(says?|said|warns?|warned|warning|predicts?|predicted|believes?|told|tells|calls?|called|urges?|argues?|"
+    r"explains?|reveals?|sees|thinks?|expects?|cautions?|forecasts?|slams?|blasts?|praises?|recalls?|admits?|"
+    r"remarks?|comments?|weighs in|quips?|insists?|according to)\b|[“”\"‘]", re.I)
+TRADE_RE = re.compile(
+    r"\b(just bought|bought|buys|buying|sold|sells|selling|dumps?|dumped|adds?|added|trims?|trimmed|stakes?|"
+    r"portfolio|13f|holdings?|owns|betting|bets? big|exits?|slashes|loads up|piles? into)\b", re.I)
+NON_EN_RE = re.compile(r"\b(het|deze|voor|aandelen|dumpt|und|mit|der|das|aktien|pour|avec|sur|les|para|con|los|las|della|nel|og|och)\b", re.I)
+SUMMARY_RE = re.compile(r"\b(summary|audiobook|book review|animated|explained in \d+|documentary)\b", re.I)
 INTERVIEW_RE = re.compile(
     r"\b(interview|interviewed|podcast|conversation|sits? down|sat down|in his own words|in her own words|"
-    r"keynote|conference|summit|forum|fireside|panel|q&a|speaks|speaking|talks|annual meeting|"
-    r"shareholder letter|annual letter|investor letter|memo|testimony|lecture|commencement|exclusive)\b", re.I)
+    r"keynote|conference|summit|forum|fireside|panel|q&a|speaks|speaking|annual meeting|"
+    r"shareholder letter|annual letter|investor letter|memo|testimony|lecture|commencement)\b", re.I)
 SNS_MENTION_RE = re.compile(r"\b(post(?!-)|on x|tweet(s|ed)?|x post|posted|instagram|linkedin|substack|social media|on twitter)\b", re.I)
 SNS_QUERY = '(tweet OR tweeted OR "on X" OR "X post" OR "posted on" OR Instagram OR LinkedIn OR Substack)'
 INTERVIEW_QUERY = '(interview OR podcast OR "sat down" OR conversation OR conference OR letter OR memo OR CNBC OR Bloomberg)'
@@ -192,6 +201,13 @@ def ticker_matchers(inv):
     return out
 
 
+def orig_year(title, dt):
+    """'(2016)', 'Vintage 1994'처럼 제목에 옛 연도가 있으면 재공개된 과거 발언으로 표시"""
+    ys = [int(y) for y in re.findall(r"(?<!\d)(19[7-9]\d|20[0-2]\d)(?!\d)", title)]
+    ys = [y for y in ys if y < dt.year - 1]
+    return {"origYear": min(ys)} if ys else {}
+
+
 class Ctx:
     def __init__(self, inv):
         self.inv = inv
@@ -210,6 +226,8 @@ class Ctx:
         if not title or not dt:
             return False
         text = f"{title} {extra}"
+        if kind in ("youtube", "podcast") and SUMMARY_RE.search(title):
+            return False
         self.items.append({
             "id": hashlib.md5((self.id + "|" + (url or title)).encode()).hexdigest()[:14],
             "date": dt.strftime("%Y-%m-%d"),
@@ -221,6 +239,7 @@ class Ctx:
             "source": (source or "")[:60],
             "tags": econ_tags(text),
             "tickers": self.tickers(text),
+            **orig_year(title, dt),
         })
         return True
 
@@ -230,13 +249,26 @@ class Ctx:
             return False, ""
         is_sns = bool(SNS_MENTION_RE.search(title))
         is_iv = bool(INTERVIEW_RE.search(title))
+        m = re.match(r"^([^:]{3,60}):", title)
+        # 'Billionaire Stanley Druckenmiller: ...'처럼 콜론 앞이 (수식어+)이름뿐일 때만 본인 말로 봄
+        name_colon = bool(m and self.name_rx.search(m.group(1))
+                          and len(self.name_rx.sub(" ", m.group(1)).split()) <= 3)
+        strong = bool(STRONG_SPEECH_RE.search(title)) or name_colon
         if sns_mode and not is_sns:
-            return False, ""
-        if not (SPEECH_RE.search(title) or is_sns or is_iv):
             return False, ""
         if not (econ_tags(title) or self.tickers(title) or is_iv):
             return False, ""          # 경제와 무관(사생활·정치 등)
-        return True, ("SNS 언급 기사" if is_sns else "인터뷰" if is_iv else "발언 기사")
+        if is_iv:
+            return True, "인터뷰"
+        if is_sns:
+            return True, "SNS 언급 기사"
+        if strong:
+            return True, "발언 기사"
+        if TRADE_RE.search(title):
+            return True, "매매 분석 기사"   # 본인 발언이 아니라 13F 매매를 분석한 기사
+        if SPEECH_RE.search(title):
+            return True, "발언 기사"
+        return False, ""
 
 
 def rss_items(raw):
@@ -337,8 +369,8 @@ def podcasts(c):
         for r in data.get("results", []):
             title = clean_text(r.get("trackName"))
             desc = clean_text(r.get("description") or r.get("shortDescription") or "")[:600]
-            if not c.name_rx.search(title) and not c.name_rx.search(desc[:300]):
-                continue
+            if not c.name_rx.search(title) or SUMMARY_RE.search(title) or NON_EN_RE.search(title):
+                continue                  # 본인이 제목에 없는 회차·책 요약·오디오북·영어 외 방송은 제외
             if c.add("podcast", "팟캐스트", title, r.get("trackViewUrl"), r.get("collectionName") or "Podcast",
                      parse_date(r.get("releaseDate")), desc):
                 n += 1
@@ -474,8 +506,13 @@ def main():
     print("깊은 수집 대상:", sorted(deep_ids) or "없음")
 
     vids = youtube_channel_feeds()
-    channels = meta.get("channels", {})
-    counts = meta.get("counts", {})
+    # 명단에서 빠진 투자자의 기록은 정리(현재 명단만 유지)
+    channels = {k: v for k, v in meta.get("channels", {}).items() if k in ids}
+    counts = {k: v for k, v in meta.get("counts", {}).items() if k in ids}
+    for fn in os.listdir("social"):
+        if fn.endswith(".json") and fn[:-5] not in ids:
+            os.remove(os.path.join("social", fn))
+            print("  명단에서 빠진 투자자 기록 삭제:", fn)
 
     for inv in invs:
         c = Ctx(inv)
@@ -502,11 +539,10 @@ def main():
                 google_news(c, a, b, "plain")
                 google_news(c, a, b, "interview")
             google_news(c, now - timedelta(days=730), now + timedelta(days=1), "sns")
-            gdelt(c)
             podcasts(c)
             youtube_search(c, now - timedelta(days=730))
 
-        chan = [{"kind": "news", "label": "뉴스(구글·빙·GDELT)", "ok": True}]
+        chan = [{"kind": "news", "label": "뉴스(구글·빙)", "ok": True}]
         soc = SOCIAL.get(c.id, {})
         if soc.get("x"):
             chan.append({"kind": "x", "label": f"X @{soc['x']}", "url": f"https://x.com/{soc['x']}", "ok": None})
@@ -522,7 +558,20 @@ def main():
         old = load_json(f"social/{c.id}.json", None)
         if old is None:
             old = (meta.get("items") or {}).get(c.id, [])
-        merged = {i["id"]: i for i in old}
+        merged = {}
+        for i in old:
+            if i.get("kind") == "news":
+                ok, label = c.judge_news(i["title"])
+                if not ok:
+                    continue
+                i["kindLabel"] = label
+            elif i.get("kind") in ("podcast", "youtube"):
+                if SUMMARY_RE.search(i["title"]) or (i["kind"] == "podcast" and (not c.name_rx.search(i["title"]) or NON_EN_RE.search(i["title"]))):
+                    continue
+                dt = datetime.fromtimestamp(i["ts"], tz=timezone.utc)
+                i.pop("origYear", None)
+                i.update(orig_year(i["title"], dt))
+            merged[i["id"]] = i
         for i in c.items:
             merged[i["id"]] = i
         seen, final = set(), []

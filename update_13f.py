@@ -15,26 +15,17 @@ STALE_QUARTERS = 2    # 가장 최근 분기보다 이만큼 이상 뒤처진 �
 SEC_DOLLAR_SWITCH = "2023-01-03"  # 이날부터 접수된 13F는 금액이 달러 단위, 그 전은 천 달러 단위
 
 INVESTORS_META = [
-    {"id": "buffett", "cik": "0001067983", "name": "워런 버핏", "enName": "Warren Buffett", "firm": "Berkshire Hathaway", "style": "value", "styleLabel": "가치투자", "philosophy": "경제적 해자를 가진 우량 기업의 장기 보유 및 현금흐름 중시"},
-    {"id": "dalio", "cik": "0001350694", "name": "레이 달리오", "enName": "Ray Dalio", "firm": "Bridgewater Associates", "style": "macro", "styleLabel": "매크로/헤지", "philosophy": "올웨더(All Weather) 리스크 패리티 및 글로벌 거시경제 분산"},
-    {"id": "ackman", "cik": "0002026053", "name": "빌 애크먼", "enName": "Bill Ackman", "firm": "Pershing Square Capital", "style": "activist", "styleLabel": "행동주의", "philosophy": "소수 우량 기업에 대한 초집중 투자 및 지배구조 개선"},
-    {"id": "burry", "cik": "0001649339", "name": "마이클 버리", "enName": "Michael Burry", "firm": "Scion Asset Management", "style": "value", "styleLabel": "가치투자", "philosophy": "극단적 저평가 역발상 가치투자 및 거시적 리스크 헷징"},
+    # 2026-12: TOP 10으로 축소(버핏 별세, 버리 13F 중단, 사이먼스 별세·퀀트 제외). 드러켄밀러를 맨 위에.
     {"id": "druckenmiller", "cik": "0001536411", "name": "스탠리 드러켄밀러", "enName": "Stanley Druckenmiller", "firm": "Duquesne Family Office", "style": "macro", "styleLabel": "매크로/헤지", "philosophy": "유동성 사이클과 AI·기술 패러다임 변화에 따른 유연한 베팅"},
-    {"id": "wood", "cik": "0001697748", "name": "캐시 우드", "enName": "Cathie Wood", "firm": "ARK Investment Management", "style": "growth", "styleLabel": "성장/혁신", "philosophy": "AI, 유전체학, 로보틱스, 블록체인 등 파괴적 혁신 기업 집중"},
-    {"id": "griffin", "cik": "0001423053", "name": "켄 그리핀", "enName": "Ken Griffin", "firm": "Citadel Advisors", "style": "quant", "styleLabel": "퀀트", "philosophy": "멀티 전략 퀀트 트레이딩, 시장 조성 및 초단기 알파 추구"},
-    {"id": "simons", "cik": "0001037389", "name": "짐 사이먼스", "enName": "Jim Simons", "firm": "Renaissance Technologies", "style": "quant", "styleLabel": "퀀트", "philosophy": "수학적 통계 모델과 알고리즘을 활용한 비선형 시장 패턴 포착"},
+    {"id": "ackman", "cik": "0002026053", "name": "빌 애크먼", "enName": "Bill Ackman", "firm": "Pershing Square Capital", "style": "activist", "styleLabel": "행동주의", "philosophy": "소수 우량 기업에 대한 초집중 투자 및 지배구조 개선"},
+    {"id": "dalio", "cik": "0001350694", "name": "레이 달리오", "enName": "Ray Dalio", "firm": "Bridgewater Associates", "style": "macro", "styleLabel": "매크로/헤지", "philosophy": "올웨더(All Weather) 리스크 패리티 및 글로벌 거시경제 분산"},
     {"id": "tepper", "cik": "0001656456", "name": "데이비드 테퍼", "enName": "David Tepper", "firm": "Appaloosa Management", "style": "macro", "styleLabel": "매크로/헤지", "philosophy": "부실 자산 및 거시적 정책 전환기 고수익 기회 포착"},
-    {"id": "coleman", "cik": "0001167483", "name": "체이스 콜먼", "enName": "Chase Coleman", "firm": "Tiger Global Management", "style": "growth", "styleLabel": "성장/혁신", "philosophy": "글로벌 인터넷·소프트웨어·AI 생태계 승자 독식 기업 장기 투자"},
-    {"id": "loeb", "cik": "0001040273", "name": "댄 롭", "enName": "Daniel Loeb", "firm": "Third Point", "style": "activist", "styleLabel": "행동주의", "philosophy": "이벤트 드리븐 및 행동주의적 개입을 통한 기업 가치 제고"},
-    {"id": "icahn", "cik": "0000921669", "name": "칼 아이칸", "enName": "Carl Icahn", "firm": "Icahn Capital Management", "style": "activist", "styleLabel": "행동주의", "philosophy": "저평가된 자산주 경영권 압박 및 자사주 매입·배당 확대 요구"},
+    {"id": "wood", "cik": "0001697748", "name": "캐시 우드", "enName": "Cathie Wood", "firm": "ARK Investment Management", "style": "growth", "styleLabel": "성장/혁신", "philosophy": "AI, 유전체학, 로보틱스, 블록체인 등 파괴적 혁신 기업 집중"},
     {"id": "klarman", "cik": "0001061768", "name": "세스 클라만", "enName": "Seth Klarman", "firm": "Baupost Group", "style": "value", "styleLabel": "가치투자", "philosophy": "안전마진(Margin of Safety) 극대화 및 하방 리스크 철저 방어"},
     {"id": "marks", "cik": "0000949509", "name": "하워드 막스", "enName": "Howard Marks", "firm": "Oaktree Capital Management", "style": "value", "styleLabel": "가치투자", "philosophy": "시장 사이클 이해와 부실채권·고수익 크레딧 중심의 방어적 투자"},
     {"id": "li_lu", "cik": "0001709323", "name": "리 루", "enName": "Li Lu", "firm": "Himalaya Capital Management", "style": "value", "styleLabel": "가치투자", "philosophy": "찰리 멍거의 파트너, 소수 초우량 가치주 장기 집중 보유"},
-    {"id": "pabrai", "cik": "0001549575", "name": "모니시 파브라이", "enName": "Mohnish Pabrai", "firm": "Dalal Street", "style": "value", "styleLabel": "가치투자", "philosophy": "단순하고 예측 가능한 비즈니스의 복제(Cloning) 및 집중 투자"},
-    {"id": "greenblatt", "cik": "0001510387", "name": "조엘 그린블라트", "enName": "Joel Greenblatt", "firm": "Gotham Asset Management", "style": "quant", "styleLabel": "퀀트", "philosophy": "마법공식(높은 자본수익률 + 높은 이익수익률) 기반 롱숏 전략"},
-    {"id": "singer", "cik": "0001791786", "name": "폴 싱어", "enName": "Paul Singer", "firm": "Elliott Investment Management", "style": "activist", "styleLabel": "행동주의", "philosophy": "글로벌 행동주의 캠페인, 구조조정 및 테크 기업 가치 극대화"},
     {"id": "einhorn", "cik": "0001489933", "name": "데이비드 아인혼", "enName": "David Einhorn", "firm": "Greenlight Capital", "style": "value", "styleLabel": "가치투자", "philosophy": "거시경제 인플레이션 수혜주 및 현금흐름 대비 저평가 종목 매수"},
-    {"id": "laffont", "cik": "0001135730", "name": "필립 라폰트", "enName": "Philippe Laffont", "firm": "Coatue Management", "style": "growth", "styleLabel": "성장/혁신", "philosophy": "데이터 사이언스 기반의 글로벌 테크·AI·클라우드 성장주 투자"}
+    {"id": "loeb", "cik": "0001040273", "name": "댄 롭", "enName": "Daniel Loeb", "firm": "Third Point", "style": "activist", "styleLabel": "행동주의", "philosophy": "이벤트 드리븐 및 행동주의적 개입을 통한 기업 가치 제고"}
 ]
 
 def to_quarter_label(date_str):
