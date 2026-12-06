@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ALPHA13F | 월가 TOP 20 슈퍼투자자 포트폴리오 & 원그래프</title>
+  <title>ALPHA13F | 월가 TOP 10 슈퍼투자자 포트폴리오 & 원그래프</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -29,7 +29,7 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <button onclick="switchTab('investors')" id="tab-investors" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 text-slate-950 transition">TOP 20 투자자</button>
+        <button onclick="switchTab('investors')" id="tab-investors" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 text-slate-950 transition">TOP 10 투자자</button>
         <button onclick="switchTab('consensus')" id="tab-consensus" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">인기 종목 랭킹</button>
       </div>
     </div>
@@ -53,7 +53,6 @@
             <button data-style="growth" class="filter-btn px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800/80 text-slate-400 hover:text-white">성장/혁신</button>
             <button data-style="macro" class="filter-btn px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800/80 text-slate-400 hover:text-white">매크로</button>
             <button data-style="activist" class="filter-btn px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800/80 text-slate-400 hover:text-white">행동주의</button>
-            <button data-style="quant" class="filter-btn px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800/80 text-slate-400 hover:text-white">퀀트</button>
           </div>
         </div>
 
@@ -67,7 +66,7 @@
     <!-- 뷰 2: 공통 보유 인기 종목 랭킹 -->
     <div id="view-consensus" class="hidden space-y-6">
       <div class="glass-card rounded-xl p-6">
-        <h2 class="text-lg font-bold text-white">월가 TOP 20 슈퍼투자자 공통 보유 랭킹</h2>
+        <h2 class="text-lg font-bold text-white">월가 TOP 10 슈퍼투자자 공통 보유 랭킹</h2>
         <p class="text-xs text-slate-400 mt-1">최신 SEC 13F 공시 기준 가장 많은 거물이 동시에 보유 중인 핵심 종목입니다. 각 투자자의 상위 20개 보유 주식만 세며, 풋·콜 옵션과 2분기 이상 늦은 오래된 자료는 뺐습니다. 13F는 분기 말 뒤 최대 45일 늦게 나오는 자료라 지금 보유와 다를 수 있습니다.</p>
         <div id="consensusTable" class="mt-5 overflow-x-auto"></div>
       </div>
@@ -558,7 +557,8 @@
     };
     const KIND_FILTERS = [
       ['all', '전체', () => true],
-      ['speech', '발언·인터뷰 기사', it => it.kind === 'news' && it.kindLabel !== 'SNS 언급 기사'],
+      ['speech', '발언·인터뷰 기사', it => it.kind === 'news' && it.kindLabel !== 'SNS 언급 기사' && it.kindLabel !== '매매 분석 기사'],
+      ['trade', '매매 분석 기사', it => it.kindLabel === '매매 분석 기사'],
       ['youtube', '유튜브', it => it.kind === 'youtube'],
       ['podcast', '팟캐스트', it => it.kind === 'podcast'],
       ['sns', 'SNS·뉴스레터', it => it.kind === 'substack' || it.kind === 'x' || it.kind === 'instagram' || it.kindLabel === 'SNS 언급 기사'],
@@ -600,6 +600,7 @@
           <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
             <span class="px-1.5 py-0.5 rounded border ${KIND_STYLE[it.kind] || KIND_STYLE.news}">${esc(it.kindLabel)}</span>
             <span class="text-slate-500">${esc(it.date)} · ${esc(it.source)}</span>
+            ${it.origYear ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">🕰 ${it.origYear}년 발언 재공개</span>` : ''}
             <span class="ml-auto text-slate-600">${when}</span>
           </div>
           <p class="text-xs text-slate-100 mt-1.5 leading-relaxed">${esc(it.title)}</p>
@@ -681,7 +682,7 @@
         <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
           <div class="min-w-0">
             <h3 class="text-sm sm:text-base font-bold text-white">💬 ${esc(inv.name)}의 투자 견해 <span class="text-emerald-400 text-sm">${all.length}건</span></h3>
-            <p class="text-[11px] text-slate-400 mt-0.5">뉴스 발언·인터뷰 기사, 유튜브 인터뷰, 팟캐스트 출연, 본인 SNS 게시를 다룬 기사·뉴스레터를 최근 약 2년 치 모았습니다(AI 미사용, 원문 영어, 키워드로 경제 관련만). 종목 옆 '→ 13F'는 최근 공시의 실제 매매입니다.</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">뉴스 발언·인터뷰 기사, 유튜브 인터뷰, 팟캐스트 출연, 본인 SNS 게시를 다룬 기사·뉴스레터를 최근 약 2년 치 모았습니다(AI 미사용, 원문 영어, 키워드로 경제 관련만). '매매 분석 기사'는 본인 말이 아니라 13F 매매를 다룬 기사이고, '🕰 재공개'는 옛 인터뷰가 최근 다시 올라온 것입니다. 종목 옆 '→ 13F'는 최근 공시의 실제 매매입니다.</p>
             <div class="flex flex-wrap gap-1 mt-1.5">${chanHtml}</div>
           </div>
         </div>
@@ -693,7 +694,7 @@
         </div>
         ${all.length === 0 && !socialData.lastUpdated
           ? '<p class="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">투자 견해 자료를 아직 받지 않았습니다. Actions 탭에서 \'Update investor remarks & social\'을 실행해 주세요.</p>'
-          : body + `<p class="text-[10px] text-slate-500 mt-3">투자 견해 자료 갱신: ${esc(socialData.lastUpdated || '-')} · 매시간 최신분, 6시간마다 5명씩 과거 2년 치를 다시 훑습니다.</p>`}
+          : body + `<p class="text-[10px] text-slate-500 mt-3">투자 견해 자료 갱신: ${esc(socialData.lastUpdated || '-')} · 매시간 새 견해 수집(화면은 5분마다 자동 반영), 6시간마다 5명씩 과거 2년 치를 다시 훑습니다.</p>`}
       `;
     }
 
@@ -708,6 +709,22 @@
         renderInvestorList();
       });
     });
+
+    // 페이지를 열어 둔 동안 5분마다 새 투자 견해가 있는지 확인해 자동으로 붙입니다(새로고침 불필요).
+    async function pollSocial() {
+      try {
+        const r = await fetch('./social.json?t=' + Date.now());
+        if (!r.ok) return;
+        const meta = await r.json();
+        if (meta.lastUpdated && meta.lastUpdated !== socialData.lastUpdated) {
+          socialData = meta;
+          socialItems = {};
+          if (selectedId) { await ensureSocial(selectedId); refreshSocial(); }
+        }
+      } catch (e) {}
+    }
+    setInterval(pollSocial, 5 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) pollSocial(); });
 
     initApp();
   </script>
