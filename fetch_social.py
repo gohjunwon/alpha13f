@@ -1,44 +1,61 @@
-"""투자자별 '공시 전·후 경제 발언'과 '본인 SNS 게시물'을 AI 없이 모아 social.json에 저장합니다.
+"""TOP 20 투자자의 투자 견해(발언·인터뷰·유튜브·팟캐스트·본인 SNS/뉴스레터)를 AI 없이 최대한 모읍니다.
 
-수집 경로(모두 무료·키 없음, 정식 공개 경로만 사용, 실패해도 다른 경로는 계속 진행)
-  1) 구글 뉴스 RSS  : 투자자 이름으로 검색 → 발언형 제목(says, warns, 인용부호 등)만 남김
-                      13F 분기 시작~공시일(공시 전), 공시일~오늘(공시 후) 두 구간을 따로 검색
-  2) SNS 게시 보도  : '본인이 X·인스타그램 등에 올린 글'을 다룬 기사를 따로 검색
-                      (X·인스타그램은 로그인 없는 자동 수집을 막고 있어 직접 긁어 오지 않습니다)
-  3) 본인 뉴스레터   : 공개 RSS가 있는 경우(예: 마이클 버리 Substack) 그대로 읽음
+저장: social.json(요약·상태) + social/<투자자id>.json(항목 목록). 화면은 고른 투자자 파일만 받습니다.
 
-경제 관련 판별은 키워드 사전(금리·인플레이션·관세·AI 등)과 보유 종목 티커/회사명으로만 합니다.
-이전 실행분을 계속 쌓아 두므로 시간이 지날수록 공시 전·후 기록이 촘촘해집니다.
+수집 경로 — 모두 무료·공개 경로, 실패해도 다른 경로는 계속 진행
+  1) 구글 뉴스 RSS   : ① 이름 ② 이름+인터뷰/팟캐스트/서한 ③ 이름+SNS 게시 — 세 가지 검색
+  2) 빙 뉴스 RSS     : 같은 이름 검색으로 구글이 놓친 기사 보충(최근분)
+  3) GDELT 뉴스 API  : 전 세계 뉴스 색인(최근 3개월)
+  4) 애플 팟캐스트   : 공개 검색 API로 투자자가 나온 팟캐스트 에피소드
+  5) 유튜브          : 주요 경제 채널의 공개 RSS에서 투자자 이름이 든 영상
+                       + (선택) GitHub 비밀값 YOUTUBE_API_KEY가 있으면 YouTube 공식 검색으로 과거 인터뷰까지
+  6) 본인 뉴스레터   : 공개 RSS(마이클 버리 Substack 등)
+
+실행 방식
+  - 매번(매시간): 최근 5주 뉴스·빙·유튜브 채널 RSS
+  - 깊은 수집(약 6시간마다, 5명씩 차례로): 최근 8개 분기 구간별 과거 뉴스, GDELT, 팟캐스트, 유튜브 검색
+  - python fetch_social.py --deep-all : 20명 전체 깊은 수집(처음 채우기용)
+경제 관련 판별은 키워드 사전과 보유 종목 티커/회사명으로만 합니다. 이전 실행분은 계속 쌓입니다.
 """
 import hashlib
 import html
 import json
+import os
 import re
 import sys
 import time
-import urllib.parse
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from xml.etree import ElementTree as ET
 
-KEEP_DAYS = 400        # 이보다 오래된 항목은 버림
-MAX_PER_INVESTOR = 220
+KEEP_DAYS = 800          # 약 2년(13F 8개 분기) 보관
+MAX_PER_INVESTOR = 700
+DEEP_BATCH = 5           # 깊은 수집 1회에 처리할 투자자 수
+DEEP_EVERY_H = 5.5
 UA = "Alpha13F-feed-reader/1.0 (+https://github.com/gohjunwon/alpha13f)"
+YT_KEY = os.environ.get("YOUTUBE_API_KEY", "").strip()
 
-# 이름만으로는 다른 사람과 헷갈리는 투자자는 검색어를 보강합니다.
+# 투자자 이름 판별(제목·설명에 이 이름이 있어야 본인 견해로 인정). 흔한 성은 성+이름으로만.
+NAME_RX = {
+    "buffett": r"\bBuffett", "dalio": r"\bDalio\b", "ackman": r"\bAckman\b", "burry": r"\bBurry\b",
+    "druckenmiller": r"\bDruckenmiller\b", "wood": r"\bCathie\s+Wood\b|\bCathie\b",
+    "griffin": r"\bKen(neth)?\s+Griffin\b", "simons": r"\bJim\s+Simons\b|\bJames\s+Simons\b",
+    "tepper": r"\bTepper\b", "coleman": r"\bChase\s+Coleman\b", "loeb": r"\bDan(iel)?\s+Loeb\b",
+    "icahn": r"\bIcahn\b", "klarman": r"\bKlarman\b", "marks": r"\bHoward\s+Marks\b",
+    "li_lu": r"\bLi\s+Lu\b", "pabrai": r"\bPabrai\b", "greenblatt": r"\bGreenblatt\b",
+    "singer": r"\bPaul\s+Singer\b", "einhorn": r"\bEinhorn\b", "laffont": r"\bLaffont\b",
+}
+# 검색어(따옴표 이름). 동명이인이 많은 경우 회사명을 덧붙임
 NEWS_QUERY = {
-    "li_lu": '"Li Lu" Himalaya',
-    "simons": '"Jim Simons" Renaissance',
-    "griffin": '"Ken Griffin"',
-    "singer": '"Paul Singer" Elliott',
-    "coleman": '"Chase Coleman"',
-    "laffont": '"Philippe Laffont"',
-    "wood": '"Cathie Wood"',
+    "li_lu": '"Li Lu" Himalaya', "simons": '"Jim Simons"', "griffin": '"Ken Griffin"',
+    "singer": '"Paul Singer"', "coleman": '"Chase Coleman"', "wood": '"Cathie Wood"',
+    "loeb": '"Dan Loeb"', "marks": '"Howard Marks"',
 }
 
-# 본인 SNS 채널(확실한 계정만) — 화면에 바로가기 링크로 보여 주고, 공개 RSS가 있으면 읽습니다.
+# 본인 SNS 채널(확실한 계정만) — 화면 바로가기 + 공개 RSS가 있으면 읽음
 SOCIAL = {
     "ackman": {"x": "BillAckman"},
     "wood": {"x": "CathieDWood"},
@@ -48,10 +65,23 @@ SOCIAL = {
     "loeb": {"x": "DanielSLoeb1"},
 }
 
-# 영어 키워드 → 한국어 태그 (경제 관련 판별 + 화면 표시용)
+# 인터뷰가 자주 올라오는 유튜브 채널(공개 RSS). 실행 기록에 채널 이름이 찍히니 틀린 ID는 거기서 확인
+YT_CHANNELS = {
+    "UCrp_UI8XtuYfpiqluWLD7Lw": "CNBC Television",
+    "UCvJJ_dzjViJCoLf5uKUTwoA": "CNBC",
+    "UCIALMKvObZNtJ6AmdCLP7Lg": "Bloomberg Television",
+    "UCUMZ7gohGI9HcU9VNsr2FJQ": "Bloomberg Originals",
+    "UCEAZeUIeJs0IjQiqTCdVSIg": "Yahoo Finance",
+    "UCCXoCcu9Rp7NPbTzIvogpZg": "Fox Business",
+    "UCK7tptUDHh-RYDsdxO1-5QQ": "Wall Street Journal",
+    "UCoUxsWakJucWg46KW5RsvPw": "Financial Times",
+    "UCqvaXJ1K3HheTPNjH-KpwXQ": "Principles by Ray Dalio",
+    "UCK-zlnUfoDHzUwXcbddtnkg": "ARK Invest",
+}
+
 ECON_TAGS = [
-    (r"inflation|cpi|prices?\b", "인플레이션"),
-    (r"\bfed\b|federal reserve|powell|rate cuts?|rate hikes?|interest rates?|\brates\b", "금리·연준"),
+    (r"inflation|\bcpi\b|prices?\b", "인플레이션"),
+    (r"\bfed\b|federal reserve|powell|warsh|rate cuts?|rate hikes?|interest rates?|\brates\b", "금리·연준"),
     (r"recession|slowdown|downturn|hard landing|soft landing", "경기침체"),
     (r"econom(y|ic|ics)|\bgdp\b|growth", "경기"),
     (r"tariffs?|trade war|trade deal|protectionis", "관세·무역"),
@@ -60,12 +90,12 @@ ECON_TAGS = [
     (r"\bai\b|artificial intelligence|nvidia|chips?|semiconductor|data cent", "AI·반도체"),
     (r"bubble|crash|correction|sell-?off|overvalued|valuations?|froth", "거품·하락 경고"),
     (r"undervalued|cheap|bargain|discount", "저평가"),
-    (r"stocks?|equit(y|ies)|s&p|nasdaq|\bdow\b|market", "주식시장"),
-    (r"\bbuy(s|ing)?\b|bought|stake|position|\bsells?\b|sold|selling|portfolio|bet(s|ting)?\b|short(s|ing)?\b", "매매·포지션"),
+    (r"stocks?|equit(y|ies)|s&p|nasdaq|\bdow\b|market|invest", "주식·투자"),
+    (r"\bbuy(s|ing)?\b|bought|stake|position|\bsells?\b|sold|selling|portfolio|bet(s|ting)?\b|short(s|ing)?\b|13f|holdings?", "매매·포지션"),
     (r"\boil\b|crude|energy|\bgas\b", "에너지"),
     (r"\bgold\b|bitcoin|crypto", "금·코인"),
     (r"housing|mortgage|real estate", "부동산"),
-    (r"\bbanks?\b|credit|lending|private credit", "은행·신용"),
+    (r"\bbanks?\b|credit|lending", "은행·신용"),
     (r"china|chinese|japan|europe|emerging", "해외경제"),
     (r"\bjobs?\b|unemployment|labor|payroll|layoffs?", "고용"),
     (r"earnings|profits?|revenue|buybacks?|dividends?", "실적·배당"),
@@ -76,17 +106,33 @@ SPEECH_RE = re.compile(
     r"\b(says?|said|warns?|warned|warning|sees|saw|thinks?|predicts?|predicted|believes?|calls?|called|urges?|"
     r"slams?|argues?|blasts?|praises?|touts?|explains?|reveals?|told|tells|interview|letter|memo|op-ed|podcast|"
     r"speech|remarks?|comments?|weighs in|on x|tweets?|tweeted|posts?|posted|according to|bets?|expects?|"
-    r"fears?|worries|worried|cautions?|forecasts?|outlook|views?|thoughts|advice|lesson|explains)\b"
+    r"fears?|worries|worried|cautions?|forecasts?|outlook|views?|thoughts|advice|lessons?|wisdom|rules?|"
+    r"strategy|playbook|favorite|prefers?|likes?|loves?|hates?|bullish|bearish|optimistic|pessimistic)\b"
     r"|[“”\"‘]|^[^:]{3,40}:", re.I)
-SNS_MENTION_RE = re.compile(r"\b(on x|tweet(s|ed)?|x post|posted|instagram|linkedin|substack|social media|on twitter)\b", re.I)
+INTERVIEW_RE = re.compile(
+    r"\b(interview|interviewed|podcast|conversation|sits? down|sat down|in his own words|in her own words|"
+    r"keynote|conference|summit|forum|fireside|panel|q&a|speaks|speaking|talks|annual meeting|"
+    r"shareholder letter|annual letter|investor letter|memo|testimony|lecture|commencement|exclusive)\b", re.I)
+SNS_MENTION_RE = re.compile(r"\b(post(?!-)|on x|tweet(s|ed)?|x post|posted|instagram|linkedin|substack|social media|on twitter)\b", re.I)
+SNS_QUERY = '(tweet OR tweeted OR "on X" OR "X post" OR "posted on" OR Instagram OR LinkedIn OR Substack)'
+INTERVIEW_QUERY = '(interview OR podcast OR "sat down" OR conversation OR conference OR letter OR memo OR CNBC OR Bloomberg)'
 
 GENERIC_NAME_WORDS = {"bank", "class", "inc", "corp", "american", "general", "united", "first", "capital", "group",
                       "holdings", "global", "energy", "international", "national", "the", "new", "financial",
                       "technologies", "systems", "company", "trust", "fund", "ishares", "spdr", "invesco", "vanguard",
                       "select", "series", "health", "street", "communications", "industries", "partners", "royalty"}
 
+STATS = {}
 
-def http_get(url, headers=None, timeout=20):
+
+def stat(src, n=0, fail=False):
+    s = STATS.setdefault(src, {"req": 0, "ok": 0, "fail": 0, "items": 0})
+    s["req"] += 1
+    s["fail" if fail else "ok"] += 1
+    s["items"] += n
+
+
+def http_get(url, headers=None, timeout=25):
     """요청이 너무 잦다(429)는 답이 오면 잠시 쉬었다가 한 번만 다시 요청합니다."""
     req = urllib.request.Request(url, headers={"User-Agent": UA, **(headers or {})})
     for attempt in range(2):
@@ -101,16 +147,23 @@ def http_get(url, headers=None, timeout=20):
 
 
 def parse_date(s):
+    s = (s or "").strip()
     try:
         d = parsedate_to_datetime(s)
         if d.tzinfo is None:
             d = d.replace(tzinfo=timezone.utc)
         return d.astimezone(timezone.utc)
     except Exception:
+        pass
+    for fmt in ("%Y%m%dT%H%M%SZ", "%Y-%m-%dT%H:%M:%SZ"):
         try:
-            return datetime.fromisoformat(s.replace("Z", "+00:00")).astimezone(timezone.utc)
+            return datetime.strptime(s, fmt).replace(tzinfo=timezone.utc)
         except Exception:
-            return None
+            pass
+    try:
+        return datetime.fromisoformat(s.replace("Z", "+00:00")).astimezone(timezone.utc)
+    except Exception:
+        return None
 
 
 def clean_text(s):
@@ -139,175 +192,371 @@ def ticker_matchers(inv):
     return out
 
 
-def match_tickers(text, matchers):
-    found = []
-    for t, rx in matchers:
-        try:
-            if rx.search(text):
-                found.append(t)
-        except Exception:
-            pass
-    return found[:6]
+class Ctx:
+    def __init__(self, inv):
+        self.inv = inv
+        self.id = inv["id"]
+        self.name_rx = re.compile(NAME_RX.get(inv["id"], re.escape(inv["enName"].split()[-1])), re.I)
+        self.matchers = ticker_matchers(inv)
+        self.query = NEWS_QUERY.get(inv["id"], f'"{inv["enName"]}"')
+        m = re.match(r'"[^"]+"', self.query)
+        self.phrase = m.group(0) if m else f'"{inv["enName"]}"'      # 따옴표 이름만
+        self.items = []
+
+    def tickers(self, text):
+        return [t for t, rx in self.matchers if rx.search(text)][:6]
+
+    def add(self, kind, label, title, url, source, dt, extra=""):
+        if not title or not dt:
+            return False
+        text = f"{title} {extra}"
+        self.items.append({
+            "id": hashlib.md5((self.id + "|" + (url or title)).encode()).hexdigest()[:14],
+            "date": dt.strftime("%Y-%m-%d"),
+            "ts": int(dt.timestamp()),
+            "kind": kind,              # news | youtube | podcast | substack
+            "kindLabel": label,
+            "title": title[:300],
+            "url": url,
+            "source": (source or "")[:60],
+            "tags": econ_tags(text),
+            "tickers": self.tickers(text),
+        })
+        return True
+
+    def judge_news(self, title, sns_mode=False):
+        """기사 제목 → (넣을지, 표시 라벨)"""
+        if not self.name_rx.search(title):
+            return False, ""
+        is_sns = bool(SNS_MENTION_RE.search(title))
+        is_iv = bool(INTERVIEW_RE.search(title))
+        if sns_mode and not is_sns:
+            return False, ""
+        if not (SPEECH_RE.search(title) or is_sns or is_iv):
+            return False, ""
+        if not (econ_tags(title) or self.tickers(title) or is_iv):
+            return False, ""          # 경제와 무관(사생활·정치 등)
+        return True, ("SNS 언급 기사" if is_sns else "인터뷰" if is_iv else "발언 기사")
 
 
-def make_item(inv_id, kind, kind_label, title, url, source, dt, matchers, extra_text=""):
-    text = f"{title} {extra_text}"
-    return {
-        "id": hashlib.md5((inv_id + "|" + (url or title)).encode()).hexdigest()[:14],
-        "date": dt.strftime("%Y-%m-%d"),
-        "ts": int(dt.timestamp()),
-        "kind": kind,              # news | x | substack | instagram
-        "kindLabel": kind_label,
-        "title": title[:400],
-        "url": url,
-        "source": source,
-        "tags": econ_tags(text),
-        "tickers": match_tickers(text, matchers),
-    }
+def rss_items(raw):
+    root = ET.fromstring(raw)
+    for it in root.iter("item"):
+        src = it.find("source")
+        yield {
+            "title": clean_text(it.findtext("title")),
+            "link": (it.findtext("link") or "").strip(),
+            "date": parse_date(it.findtext("pubDate")),
+            "source": clean_text(src.text) if src is not None and src.text else "",
+            "desc": clean_text(it.findtext("description"))[:500],
+        }
 
 
 # ---------- 1) 구글 뉴스 ----------
-SNS_QUERY = '(tweet OR tweeted OR "on X" OR "X post" OR "posted on" OR Instagram OR LinkedIn OR Substack)'
-
-
-def google_news(inv, after, before, matchers, sns=False):
-    q = NEWS_QUERY.get(inv["id"], f'"{inv["enName"]}"')
-    if sns:
+def google_news(c, after, before, variant="plain"):
+    q = c.query
+    if variant == "interview":
+        q = f"{q} {INTERVIEW_QUERY}"
+    elif variant == "sns":
         q = f"{q} {SNS_QUERY}"
     q = f"{q} after:{after:%Y-%m-%d} before:{before:%Y-%m-%d}"
-    url = "https://news.google.com/rss/search?" + urllib.parse.urlencode(
-        {"q": q, "hl": "en-US", "gl": "US", "ceid": "US:en"})
-    root = ET.fromstring(http_get(url))
-    last = inv["enName"].split()[-1].lower()
-    items = []
-    for it in root.iter("item"):
-        title = clean_text(it.findtext("title"))
-        src_el = it.find("source")
-        source = clean_text(src_el.text) if src_el is not None and src_el.text else ""
-        if source and title.endswith(" - " + source):
-            title = title[: -len(source) - 3].strip()
-        dt = parse_date(it.findtext("pubDate") or "")
-        if not title or not dt:
-            continue
-        if last not in title.lower():          # 제목에 본인 이름(성)이 있어야 '본인 발언' 가능성이 높음
-            continue
-        is_sns = bool(SNS_MENTION_RE.search(title))
-        if sns and not is_sns:
-            continue
-        if not (SPEECH_RE.search(title) or is_sns):
-            continue
-        item = make_item(inv["id"], "news", "SNS 언급 기사" if is_sns else "발언 기사",
-                         title, it.findtext("link"), source, dt, matchers)
-        if not item["tags"] and not item["tickers"]:
-            continue                            # 경제와 무관한 기사(사생활·정치 등)는 제외
-        items.append(item)
-    return items
+    url = "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": q, "hl": "en-US", "gl": "US", "ceid": "US:en"})
+    n = 0
+    try:
+        for it in rss_items(http_get(url)):
+            title, source = it["title"], it["source"]
+            if source and title.endswith(" - " + source):
+                title = title[: -len(source) - 3].strip()
+            ok, label = c.judge_news(title, sns_mode=(variant == "sns"))
+            if ok and c.add("news", label, title, it["link"], source or "뉴스", it["date"]):
+                n += 1
+        stat("구글 뉴스", n)
+    except Exception as e:
+        stat("구글 뉴스", fail=True)
+        print(f"    구글 뉴스 실패({variant} {after:%y-%m}): {e}")
+    time.sleep(3)
+    return n
 
 
-# ---------- 2) 본인 뉴스레터(공개 RSS) ----------
-def fetch_rss(url):
-    root = ET.fromstring(http_get(url))
+# ---------- 2) 빙 뉴스 ----------
+def bing_news(c, extra=""):
+    url = "https://www.bing.com/news/search?" + urllib.parse.urlencode({"q": f"{c.query} {extra}".strip(), "format": "rss", "count": "100"})
+    n = 0
+    try:
+        raw = http_get(url)
+        if b"<rss" not in raw[:2000]:
+            raise ValueError("RSS가 아닌 응답")
+        for it in rss_items(raw):
+            link = it["link"]
+            m = re.search(r"[?&]url=([^&]+)", link)
+            if m:
+                link = urllib.parse.unquote(m.group(1))
+            ok, label = c.judge_news(it["title"])
+            src = urllib.parse.urlparse(link).netloc.replace("www.", "") or "Bing"
+            if ok and c.add("news", label, it["title"], link, src, it["date"]):
+                n += 1
+        stat("빙 뉴스", n)
+    except Exception as e:
+        stat("빙 뉴스", fail=True)
+        print(f"    빙 뉴스 실패: {e}")
+    time.sleep(2)
+    return n
+
+
+# ---------- 3) GDELT ----------
+def gdelt(c):
+    url = "https://api.gdeltproject.org/api/v2/doc/doc?" + urllib.parse.urlencode({
+        "query": f"{c.phrase} sourcelang:english", "mode": "artlist", "format": "json",
+        "maxrecords": "250", "timespan": "3months", "sort": "datedesc"})
+    n = 0
+    try:
+        raw = http_get(url).decode("utf-8", "ignore").strip()
+        data = json.loads(raw) if raw.startswith("{") else {}
+        if not raw.startswith("{"):
+            raise ValueError(raw[:120])
+        for a in data.get("articles", []):
+            title = clean_text(a.get("title"))
+            ok, label = c.judge_news(title)
+            if ok and c.add("news", label, title, a.get("url"), a.get("domain", "GDELT"), parse_date(a.get("seendate"))):
+                n += 1
+        stat("GDELT", n)
+    except Exception as e:
+        stat("GDELT", fail=True)
+        print(f"    GDELT 실패: {e}")
+    time.sleep(6)       # GDELT는 5초에 1번 이하로 요청해 달라고 안내함
+    return n
+
+
+# ---------- 4) 애플 팟캐스트 ----------
+def podcasts(c):
+    url = "https://itunes.apple.com/search?" + urllib.parse.urlencode(
+        {"term": c.phrase.strip('"'), "media": "podcast", "entity": "podcastEpisode", "limit": "200", "country": "US"})
+    n = 0
+    try:
+        data = json.loads(http_get(url))
+        for r in data.get("results", []):
+            title = clean_text(r.get("trackName"))
+            desc = clean_text(r.get("description") or r.get("shortDescription") or "")[:600]
+            if not c.name_rx.search(title) and not c.name_rx.search(desc[:300]):
+                continue
+            if c.add("podcast", "팟캐스트", title, r.get("trackViewUrl"), r.get("collectionName") or "Podcast",
+                     parse_date(r.get("releaseDate")), desc):
+                n += 1
+        stat("애플 팟캐스트", n)
+    except Exception as e:
+        stat("애플 팟캐스트", fail=True)
+        print(f"    팟캐스트 실패: {e}")
+    time.sleep(3)
+    return n
+
+
+# ---------- 5) 유튜브 ----------
+def youtube_channel_feeds():
+    """채널 RSS(채널마다 최신 15개)를 한 번만 받아 둡니다."""
+    vids = []
+    ns = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015",
+          "media": "http://search.yahoo.com/mrss/"}
+    for cid, cname in YT_CHANNELS.items():
+        try:
+            root = ET.fromstring(http_get(f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}"))
+            real = root.findtext("a:title", default=cname, namespaces=ns)
+            cnt = 0
+            for e in root.findall("a:entry", ns):
+                vid = e.findtext("yt:videoId", namespaces=ns)
+                desc = e.findtext("media:group/media:description", default="", namespaces=ns) or ""
+                vids.append({"title": clean_text(e.findtext("a:title", namespaces=ns)), "desc": clean_text(desc)[:600],
+                             "date": parse_date(e.findtext("a:published", namespaces=ns)),
+                             "url": f"https://www.youtube.com/watch?v={vid}", "channel": real})
+                cnt += 1
+            stat("유튜브 채널 RSS", cnt)
+            print(f"  유튜브 채널 {cid} = '{real}' {cnt}개")
+        except Exception as e:
+            stat("유튜브 채널 RSS", fail=True)
+            print(f"  유튜브 채널 {cid}({cname}) 실패: {e}")
+        time.sleep(1)
+    return vids
+
+
+def youtube_from_feeds(c, vids):
+    n = 0
+    for v in vids:
+        if c.name_rx.search(v["title"]) or c.name_rx.search(v["desc"][:250]):
+            if c.add("youtube", "유튜브 영상", v["title"], v["url"], v["channel"], v["date"], v["desc"]):
+                n += 1
+    return n
+
+
+def youtube_search(c, after):
+    if not YT_KEY:
+        return 0
+    n = 0
+    for q in (f"{c.phrase} interview", c.phrase):
+        url = "https://www.googleapis.com/youtube/v3/search?" + urllib.parse.urlencode({
+            "part": "snippet", "q": q, "type": "video", "maxResults": "50", "order": "relevance",
+            "publishedAfter": after.strftime("%Y-%m-%dT%H:%M:%SZ"), "relevanceLanguage": "en", "key": YT_KEY})
+        try:
+            data = json.loads(http_get(url))
+            for it in data.get("items", []):
+                sn = it.get("snippet", {})
+                title, desc = clean_text(sn.get("title")), clean_text(sn.get("description"))
+                if not c.name_rx.search(title) and not c.name_rx.search(desc[:250]):
+                    continue
+                vid = it.get("id", {}).get("videoId")
+                if c.add("youtube", "유튜브 영상", title, f"https://www.youtube.com/watch?v={vid}",
+                         sn.get("channelTitle") or "YouTube", parse_date(sn.get("publishedAt")), desc):
+                    n += 1
+            stat("유튜브 검색 API", n)
+        except Exception as e:
+            stat("유튜브 검색 API", fail=True)
+            print(f"    유튜브 검색 실패: {e}")
+            break
+    return n
+
+
+# ---------- 6) 본인 뉴스레터 ----------
+def newsletter(c, url):
+    n = 0
+    try:
+        for it in rss_items(http_get(url)):
+            if c.add("substack", "본인 뉴스레터", it["title"], it["link"], "Substack", it["date"], it["desc"]):
+                n += 1
+        stat("본인 뉴스레터", n)
+        return True
+    except Exception as e:
+        stat("본인 뉴스레터", fail=True)
+        print(f"    뉴스레터 실패: {e}")
+        return False
+
+
+def quarter_windows(now, n=8):
+    """최근 n개 분기(달력 분기) 구간, 최신순"""
     out = []
-    for it in root.iter("item"):
-        dt = parse_date(it.findtext("pubDate") or "")
-        if dt:
-            out.append((dt, clean_text(it.findtext("title")), clean_text(it.findtext("description"))[:400],
-                        it.findtext("link")))
+    y, q = now.year, (now.month - 1) // 3
+    for _ in range(n):
+        start = datetime(y, q * 3 + 1, 1, tzinfo=timezone.utc)
+        end = datetime(y + (q == 3), ((q + 1) % 4) * 3 + 1, 1, tzinfo=timezone.utc)
+        out.append((start, min(end, now + timedelta(days=1))))
+        q -= 1
+        if q < 0:
+            q, y = 3, y - 1
     return out
 
 
-def main():
-    data = json.load(open("data.json", encoding="utf-8"))
+def load_json(path, default):
     try:
-        old = json.load(open("social.json", encoding="utf-8"))
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
     except Exception:
-        old = {}
-    old_items = old.get("items", {})
+        return default
+
+
+def main():
+    data = load_json("data.json", {})
+    meta = load_json("social.json", {})
+    os.makedirs("social", exist_ok=True)
     now = datetime.now(timezone.utc)
-    cutoff = now - timedelta(days=KEEP_DAYS)
-    out_items, channels = {}, {}
+    invs = data.get("investors", [])
+    ids = [i["id"] for i in invs]
 
-    for inv in data.get("investors", []):
-        iid = inv["id"]
-        matchers = ticker_matchers(inv)
-        new = []
-        chan = []
-        print(f"[{inv['enName']}]")
+    # 깊은 수집 대상 고르기(약 6시간마다 5명씩 차례로)
+    deep_ids = set()
+    if "--deep-all" in sys.argv:
+        deep_ids = set(ids)
+    else:
+        last = meta.get("lastDeep")
+        due = not last or (now - datetime.strptime(last, "%Y-%m-%d %H:%M UTC").replace(tzinfo=timezone.utc)) >= timedelta(hours=DEEP_EVERY_H)
+        if due and ids:
+            cur = meta.get("deepCursor", 0) % len(ids)
+            deep_ids = set((ids * 2)[cur:cur + DEEP_BATCH])
+            meta["deepCursor"] = (cur + DEEP_BATCH) % len(ids)
+    if deep_ids:
+        meta["lastDeep"] = now.strftime("%Y-%m-%d %H:%M UTC")
+    print("깊은 수집 대상:", sorted(deep_ids) or "없음")
 
-        # 공시 전 = 보고 분기 시작(보고 기준일-92일) ~ 공시일, 공시 후 = 공시일 ~ 오늘
-        try:
-            period = datetime.strptime(inv["reportPeriod"], "%Y-%m-%d").replace(tzinfo=timezone.utc)
-            filed = datetime.strptime(inv["filingDate"], "%Y-%m-%d").replace(tzinfo=timezone.utc)
-        except Exception:
-            filed = now - timedelta(days=45)
-            period = filed - timedelta(days=45)
-        windows = [(period - timedelta(days=92), filed + timedelta(days=1)), (filed, now + timedelta(days=1))]
-        news_ok = False
-        for a, b in windows:
+    vids = youtube_channel_feeds()
+    channels = meta.get("channels", {})
+    counts = meta.get("counts", {})
+
+    for inv in invs:
+        c = Ctx(inv)
+        deep = c.id in deep_ids
+        print(f"[{inv['enName']}]{' (깊은 수집)' if deep else ''}")
+
+        recent = (now - timedelta(days=35), now + timedelta(days=1))
+        for v in ("plain", "interview", "sns"):
+            google_news(c, *recent, variant=v)
+        bing_news(c)
+        bing_news(c, "interview")
+        youtube_from_feeds(c, vids)
+
+        if deep:
+            # 최근 8개 분기 + 13F 공시 전 구간(보고 분기 시작~공시일)
+            wins = quarter_windows(now, 8)
             try:
-                got = google_news(inv, a, b, matchers)
-                new += got
-                news_ok = True
-                print(f"  뉴스 {a:%m-%d}~{b:%m-%d}: {len(got)}건")
-            except Exception as e:
-                print(f"  뉴스 실패: {e}")
-            time.sleep(3)
-        try:
-            got = google_news(inv, windows[0][0], windows[1][1], matchers, sns=True)
-            new += got
-            print(f"  SNS 게시 보도: {len(got)}건")
-        except Exception as e:
-            print(f"  SNS 게시 보도 실패: {e}")
-        time.sleep(3)
-        chan.append({"kind": "news", "label": "구글 뉴스", "ok": news_ok})
+                period = datetime.strptime(inv["reportPeriod"], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+                filed = datetime.strptime(inv["filingDate"], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+                wins.append((period - timedelta(days=92), filed + timedelta(days=1)))
+            except Exception:
+                pass
+            for a, b in wins:
+                google_news(c, a, b, "plain")
+                google_news(c, a, b, "interview")
+            google_news(c, now - timedelta(days=730), now + timedelta(days=1), "sns")
+            gdelt(c)
+            podcasts(c)
+            youtube_search(c, now - timedelta(days=730))
 
-        soc = SOCIAL.get(iid, {})
+        chan = [{"kind": "news", "label": "뉴스(구글·빙·GDELT)", "ok": True}]
+        soc = SOCIAL.get(c.id, {})
         if soc.get("x"):
             chan.append({"kind": "x", "label": f"X @{soc['x']}", "url": f"https://x.com/{soc['x']}", "ok": None})
         if soc.get("instagram"):
-            u = soc["instagram"]
-            chan.append({"kind": "instagram", "label": f"Instagram @{u}", "url": f"https://www.instagram.com/{u}/", "ok": None})
+            chan.append({"kind": "instagram", "label": f"Instagram @{soc['instagram']}",
+                         "url": f"https://www.instagram.com/{soc['instagram']}/", "ok": None})
         if soc.get("substack"):
-            try:
-                posts = fetch_rss(soc["substack"])
-                for dt, title, desc, link in posts:
-                    new.append(make_item(iid, "substack", "본인 뉴스레터", title, link, "Substack", dt, matchers, desc))
-                ok = True
-                print(f"  Substack: {len(posts)}건")
-            except Exception as e:
-                ok = False
-                print(f"  Substack 실패: {e}")
+            ok = newsletter(c, soc["substack"])
             chan.append({"kind": "substack", "label": "Substack 뉴스레터", "url": soc["substack"].replace("/feed", ""), "ok": ok})
+        channels[c.id] = chan
 
-        # 이전 실행분과 합치기(같은 항목은 새 것으로), 오래된 것 제거
-        merged = {i["id"]: i for i in old_items.get(iid, [])}
-        for i in new:
+        # 이전 기록과 합치기 (예전 social.json 형식도 읽음)
+        old = load_json(f"social/{c.id}.json", None)
+        if old is None:
+            old = (meta.get("items") or {}).get(c.id, [])
+        merged = {i["id"]: i for i in old}
+        for i in c.items:
             merged[i["id"]] = i
-        # 같은 제목(여러 언론사 중복 보도)은 하나만
         seen, final = set(), []
+        cutoff = (now - timedelta(days=KEEP_DAYS)).timestamp()
         for i in sorted(merged.values(), key=lambda x: -x["ts"]):
-            key = re.sub(r"\W+", "", i["title"].lower())[:80]
-            if i["ts"] < cutoff.timestamp() or key in seen:
+            if i.get("kindLabel") == "X 게시물":
+                continue
+            key = re.sub(r"\W+", "", i["title"].lower())[:70]
+            if i["ts"] < cutoff or i["ts"] > now.timestamp() + 86400 or key in seen:
                 continue
             seen.add(key)
             final.append(i)
-        out_items[iid] = final[:MAX_PER_INVESTOR]
-        channels[iid] = chan
+        final = final[:MAX_PER_INVESTOR]
+        with open(f"social/{c.id}.json", "w", encoding="utf-8") as f:
+            json.dump(final, f, ensure_ascii=False, separators=(",", ":"))
+        kinds = {}
+        for i in final:
+            kinds[i["kind"]] = kinds.get(i["kind"], 0) + 1
+        counts[c.id] = {"total": len(final), **kinds}
+        print(f"  이번 수집 {len(c.items)}건 → 누적 {len(final)}건 {kinds}")
 
-    # 이번에 하나도 못 받은 경우(네트워크 장애 등) 기존 파일을 보존
-    if not any(c["ok"] is True for cs in channels.values() for c in cs) and old_items:
-        print("모든 경로가 실패해 기존 social.json을 그대로 둡니다.")
-        return
-
-    result = {
+    meta.pop("items", None)        # 예전 형식(한 파일에 전부) 정리
+    meta.update({
         "lastUpdated": now.strftime("%Y-%m-%d %H:%M UTC"),
-        "items": out_items,
         "channels": channels,
-    }
+        "counts": counts,
+        "sourceStats": STATS,
+        "youtubeSearch": bool(YT_KEY),
+    })
     with open("social.json", "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, indent=1)
-    print("저장 완료:", sum(len(v) for v in out_items.values()), "건")
+        json.dump(meta, f, ensure_ascii=False, indent=1)
+    print("출처별:", json.dumps(STATS, ensure_ascii=False))
+    print("총 누적:", sum(v["total"] for v in counts.values()), "건")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

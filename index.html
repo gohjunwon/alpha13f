@@ -121,7 +121,7 @@
       </div>
 
       <div class="mt-5">
-        <h4 class="text-xs font-bold text-slate-300 mb-2.5">💬 이 종목을 언급한 발언·SNS (공시 전·후)</h4>
+        <h4 class="text-xs font-bold text-slate-300 mb-2.5">💬 이 종목을 언급한 투자 견해 (발언·인터뷰·영상·SNS)</h4>
         <div id="modalSocial" class="space-y-2"></div>
       </div>
     </div>
@@ -133,7 +133,7 @@
     let currentStyle = 'all';
     let portfolioChart = null;
     let chartType = 'pie'; // 'pie' (원그래프) 또는 'doughnut' (도넛그래프)
-    let socialData = { items: {}, channels: {} };  // social.json (공시 전·후 발언 & SNS)
+    let socialData = { channels: {} };  // social.json (투자 견해 요약·상태)
     let socialFilter = 'all';                      // all | speech | sns
 
     const CHART_COLORS = [
@@ -480,7 +480,7 @@
         `;
       }).join('');
 
-      const related = (socialData.items[inv.id] || []).filter(it => (it.tickers || []).includes(h.ticker));
+      const related = (socialItems[inv.id] || (socialData.items || {})[inv.id] || []).filter(it => (it.tickers || []).includes(h.ticker));
       const filed = inv.filingDate;
       document.getElementById('modalSocial').innerHTML = related.length
         ? related.slice(0, 20).map(it => socialItemHtml(it, inv, filed)).join('')
@@ -547,19 +547,41 @@
     }
     function safeUrl(u) { return /^https?:\/\//i.test(u || '') ? u : '#'; }
 
-    // ---------- 공시 전·후 발언 & SNS ----------
+    // ---------- 투자 견해(발언·인터뷰·유튜브·팟캐스트·SNS) ----------
     const KIND_STYLE = {
       news: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
-      x: 'bg-slate-200/10 text-slate-100 border-slate-400/40',
+      youtube: 'bg-red-500/15 text-red-300 border-red-500/30',
+      podcast: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
       substack: 'bg-orange-500/15 text-orange-300 border-orange-500/30',
+      x: 'bg-slate-200/10 text-slate-100 border-slate-400/40',
       instagram: 'bg-pink-500/15 text-pink-300 border-pink-500/30',
     };
-    function isSns(it) { return it.kind !== 'news' || it.kindLabel === 'SNS 언급 기사'; }
+    const KIND_FILTERS = [
+      ['all', '전체', () => true],
+      ['speech', '발언·인터뷰 기사', it => it.kind === 'news' && it.kindLabel !== 'SNS 언급 기사'],
+      ['youtube', '유튜브', it => it.kind === 'youtube'],
+      ['podcast', '팟캐스트', it => it.kind === 'podcast'],
+      ['sns', 'SNS·뉴스레터', it => it.kind === 'substack' || it.kind === 'x' || it.kind === 'instagram' || it.kindLabel === 'SNS 언급 기사'],
+    ];
+    let socialItems = {};          // 투자자 id → 항목 목록 (social/<id>.json, 고를 때 받음)
+    let socialPeriod = 'filing';   // filing(이번 공시 전·후) | all(전체 기록, 분기별)
+    let socialQuery = '';
+
+    async function ensureSocial(id) {
+      if (socialItems[id]) return socialItems[id];
+      if (socialData.items && socialData.items[id]) return (socialItems[id] = socialData.items[id]);  // 예전 형식
+      try {
+        const r = await fetch(`./social/${encodeURIComponent(id)}.json?t=` + Date.now());
+        socialItems[id] = r.ok ? await r.json() : [];
+      } catch (e) { socialItems[id] = []; }
+      return socialItems[id];
+    }
 
     function addDays(iso, n) {
       const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n);
       return d.toISOString().slice(0, 10);
     }
+    function quarterOf(iso) { return `${iso.slice(0, 4)} Q${Math.floor((+iso.slice(5, 7) - 1) / 3) + 1}`; }
 
     function socialItemHtml(it, inv, filed) {
       const holdMap = {};
@@ -585,52 +607,93 @@
         </a>`;
     }
 
-    function setSocialFilter(f) {
-      socialFilter = f;
+    function refreshSocial() {
       const inv = allInvestors.find(i => i.id === selectedId);
-      if (inv) document.getElementById('socialSection').innerHTML = renderSocialSection(inv);
+      const el = document.getElementById('socialSection');
+      if (inv && el) el.innerHTML = renderSocialSection(inv);
+    }
+    function setSocialFilter(f) { socialFilter = f; refreshSocial(); }
+    function setSocialPeriod(p) { socialPeriod = p; refreshSocial(); }
+    function setSocialQuery(q) {
+      socialQuery = q; refreshSocial();
+      const box = document.getElementById('socialSearch');
+      if (box) { box.focus(); box.setSelectionRange(q.length, q.length); }
     }
 
     function renderSocialSection(inv) {
-      const all = (socialData.items && socialData.items[inv.id]) || [];
+      const all = socialItems[inv.id];
+      if (!all) {
+        ensureSocial(inv.id).then(() => { if (selectedId === inv.id) refreshSocial(); });
+        return '<p class="text-xs text-slate-400">투자 견해 불러오는 중…</p>';
+      }
       const chans = (socialData.channels && socialData.channels[inv.id]) || [];
       const filed = inv.filingDate;
       const start = addDays(inv.reportPeriod, -92);
-      const list = all.filter(it => socialFilter === 'all' || (socialFilter === 'sns' ? isSns(it) : !isSns(it)));
-      const before = list.filter(it => it.date >= start && it.date < filed);
-      const after = list.filter(it => it.date >= filed);
-      const btn = (f, label) => `<button onclick="setSocialFilter('${f}')" class="px-2.5 py-1 rounded text-xs font-semibold transition ${socialFilter === f ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}">${label}</button>`;
-      const chanHtml = chans.filter(c => c.kind !== 'news').map(c => c.url
-        ? `<a href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded border text-[10px] ${c.ok === false ? 'border-slate-700 text-slate-500' : 'border-emerald-500/40 text-emerald-300'}">${esc(c.label)} ${c.ok === null ? '바로가기 ↗' : (c.ok ? '수집 중' : '이번엔 수집 실패')}</a>`
-        : '').join(' ');
-      const col = (title, sub, items) => `
-        <div>
-          <div class="flex items-baseline justify-between mb-2">
-            <h4 class="text-xs font-bold text-white">${title} <span class="text-emerald-400">${items.length}건</span></h4>
-            <span class="text-[10px] text-slate-500">${sub}</span>
-          </div>
-          <div class="space-y-2 max-h-96 overflow-y-auto pr-1">
-            ${items.length ? items.slice(0, 40).map(it => socialItemHtml(it, inv, filed)).join('') : '<p class="text-[11px] text-slate-500 py-3">이 기간에 수집된 경제 발언이 없습니다.</p>'}
-          </div>
-        </div>`;
+      const kf = (KIND_FILTERS.find(k => k[0] === socialFilter) || KIND_FILTERS[0])[2];
+      const q = socialQuery.trim().toLowerCase();
+      const list = all.filter(it => kf(it) && (!q || (it.title + ' ' + it.source + ' ' + (it.tags || []).join(' ') + ' ' + (it.tickers || []).join(' ')).toLowerCase().includes(q)));
+
+      const fBtn = ([f, label, fn]) => {
+        const n = all.filter(fn).length;
+        return `<button onclick="setSocialFilter('${f}')" class="px-2 py-1 rounded text-[11px] font-semibold transition ${socialFilter === f ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}">${label} <span class="opacity-70">${n}</span></button>`;
+      };
+      const pBtn = (p, label) => `<button onclick="setSocialPeriod('${p}')" class="px-2.5 py-1 rounded text-xs font-semibold transition ${socialPeriod === p ? 'bg-sky-500 text-slate-950' : 'text-slate-400 hover:text-white'}">${label}</button>`;
+      const chanHtml = chans.filter(c => c.kind !== 'news' && c.url).map(c =>
+        `<a href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded border text-[10px] ${c.ok === false ? 'border-slate-700 text-slate-500' : 'border-emerald-500/40 text-emerald-300'}">${esc(c.label)} ${c.ok === null ? '바로가기 ↗' : (c.ok ? '수집 중' : '이번엔 수집 실패')}</a>`).join(' ');
+      const empty = '<p class="text-[11px] text-slate-500 py-3">조건에 맞는 투자 견해가 없습니다.</p>';
+
+      let body;
+      if (socialPeriod === 'filing') {
+        const before = list.filter(it => it.date >= start && it.date < filed);
+        const after = list.filter(it => it.date >= filed);
+        const col = (title, sub, items) => `
+          <div>
+            <div class="flex items-baseline justify-between mb-2">
+              <h4 class="text-xs font-bold text-white">${title} <span class="text-emerald-400">${items.length}건</span></h4>
+              <span class="text-[10px] text-slate-500">${sub}</span>
+            </div>
+            <div class="space-y-2 max-h-[28rem] overflow-y-auto pr-1">
+              ${items.length ? items.slice(0, 80).map(it => socialItemHtml(it, inv, filed)).join('') : empty}
+            </div>
+          </div>`;
+        body = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${col('◀ 공시 전', `${start} ~ ${addDays(filed, -1)} (매매가 일어난 분기)`, before)}
+            ${col('공시 후 ▶', `${filed} ~ 오늘`, after)}
+          </div>`;
+      } else {
+        // 분기별 묶음 + 그 분기 매매가 공시된 13F 공시일
+        const fileOf = {};
+        inv.holdings.forEach(h => (h.timeline || []).forEach(t => { if (t.quarter && t.filingDate) fileOf[t.quarter] = t.filingDate; }));
+        const groups = {};
+        list.forEach(it => { (groups[quarterOf(it.date)] = groups[quarterOf(it.date)] || []).push(it); });
+        const qs = Object.keys(groups).sort().reverse();
+        body = qs.length ? `<div class="space-y-4 max-h-[40rem] overflow-y-auto pr-1">${qs.map(qk => `
+            <div>
+              <div class="sticky top-0 z-10 bg-slate-950/95 backdrop-blur py-1.5 flex flex-wrap items-baseline gap-2 border-b border-slate-800 mb-2">
+                <h4 class="text-xs font-bold text-white">${qk} <span class="text-emerald-400">${groups[qk].length}건</span></h4>
+                <span class="text-[10px] text-slate-500">${fileOf[qk] ? `이 분기 매매 → ${fileOf[qk]} 13F 공시` : '13F 이력 범위 밖이거나 아직 공시 전'}</span>
+              </div>
+              <div class="space-y-2">${groups[qk].slice(0, 120).map(it => socialItemHtml(it, inv, filed)).join('')}</div>
+            </div>`).join('')}</div>` : empty;
+      }
+
       return `
         <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
-          <div>
-            <h3 class="text-sm sm:text-base font-bold text-white">💬 13F 공시 전·후 경제 발언 & 본인 SNS</h3>
-            <p class="text-[11px] text-slate-400 mt-0.5">뉴스에 실린 본인 발언, 본인이 X·인스타그램 등에 올린 글을 다룬 기사, 본인 뉴스레터 중 경제 관련만 키워드로 골랐습니다(AI 미사용, 원문 영어). X·인스타그램 원문은 계정 바로가기로 확인하세요. 종목 옆 '→ 13F'는 이번 공시의 실제 매매입니다.</p>
-            <div class="flex flex-wrap gap-1 mt-1.5">${chanHtml || '<span class="text-[10px] text-slate-500">확인된 본인 SNS 계정이 없어 뉴스 속 발언만 모읍니다.</span>'}</div>
-          </div>
-          <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800">
-            ${btn('all', '전체')}${btn('speech', '발언 기사')}${btn('sns', 'SNS')}
+          <div class="min-w-0">
+            <h3 class="text-sm sm:text-base font-bold text-white">💬 ${esc(inv.name)}의 투자 견해 <span class="text-emerald-400 text-sm">${all.length}건</span></h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">뉴스 발언·인터뷰 기사, 유튜브 인터뷰, 팟캐스트 출연, 본인 SNS 게시를 다룬 기사·뉴스레터를 최근 약 2년 치 모았습니다(AI 미사용, 원문 영어, 키워드로 경제 관련만). 종목 옆 '→ 13F'는 최근 공시의 실제 매매입니다.</p>
+            <div class="flex flex-wrap gap-1 mt-1.5">${chanHtml}</div>
           </div>
         </div>
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800">${pBtn('filing', '이번 공시 전·후')}${pBtn('all', '전체 기록(분기별)')}</div>
+          <div class="flex flex-wrap items-center gap-0.5 bg-slate-900 p-1 rounded-lg border border-slate-800">${KIND_FILTERS.map(fBtn).join('')}</div>
+          <input id="socialSearch" value="${esc(socialQuery)}" oninput="setSocialQuery(this.value)" placeholder="견해 검색 (예: Fed, AI, AAPL, 금리)"
+            class="flex-1 min-w-[160px] bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+        </div>
         ${all.length === 0 && !socialData.lastUpdated
-          ? '<p class="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">발언·SNS 자료를 아직 받지 않았습니다. Actions 탭에서 \'Update investor remarks & social\'을 실행해 주세요.</p>'
-          : `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              ${col('◀ 공시 전', `${start} ~ ${addDays(filed, -1)} (매매가 일어난 분기)`, before)}
-              ${col('공시 후 ▶', `${filed} ~ 오늘`, after)}
-            </div>
-            <p class="text-[10px] text-slate-500 mt-3">발언·SNS 자료 갱신: ${esc(socialData.lastUpdated || '-')}</p>`}
+          ? '<p class="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">투자 견해 자료를 아직 받지 않았습니다. Actions 탭에서 \'Update investor remarks & social\'을 실행해 주세요.</p>'
+          : body + `<p class="text-[10px] text-slate-500 mt-3">투자 견해 자료 갱신: ${esc(socialData.lastUpdated || '-')} · 매시간 최신분, 6시간마다 5명씩 과거 2년 치를 다시 훑습니다.</p>`}
       `;
     }
 
