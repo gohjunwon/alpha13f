@@ -17,6 +17,7 @@ import re
 import sys
 import time
 import urllib.parse
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -86,9 +87,17 @@ GENERIC_NAME_WORDS = {"bank", "class", "inc", "corp", "american", "general", "un
 
 
 def http_get(url, headers=None, timeout=20):
+    """요청이 너무 잦다(429)는 답이 오면 잠시 쉬었다가 한 번만 다시 요청합니다."""
     req = urllib.request.Request(url, headers={"User-Agent": UA, **(headers or {})})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and attempt == 0:
+                time.sleep(30)
+                continue
+            raise
 
 
 def parse_date(s):
@@ -242,14 +251,14 @@ def main():
                 print(f"  뉴스 {a:%m-%d}~{b:%m-%d}: {len(got)}건")
             except Exception as e:
                 print(f"  뉴스 실패: {e}")
-            time.sleep(1.5)
+            time.sleep(3)
         try:
             got = google_news(inv, windows[0][0], windows[1][1], matchers, sns=True)
             new += got
             print(f"  SNS 게시 보도: {len(got)}건")
         except Exception as e:
             print(f"  SNS 게시 보도 실패: {e}")
-        time.sleep(1.5)
+        time.sleep(3)
         chan.append({"kind": "news", "label": "구글 뉴스", "ok": news_ok})
 
         soc = SOCIAL.get(iid, {})
