@@ -601,7 +601,7 @@
       const after = list.filter(it => it.date >= filed);
       const btn = (f, label) => `<button onclick="setSocialFilter('${f}')" class="px-2.5 py-1 rounded text-xs font-semibold transition ${socialFilter === f ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}">${label}</button>`;
       const chanHtml = chans.filter(c => c.kind !== 'news').map(c => c.url
-        ? `<a href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded border text-[10px] ${c.ok ? 'border-emerald-500/40 text-emerald-300' : 'border-slate-700 text-slate-500'}">${esc(c.label)} ${c.ok ? '수집 중' : '이번엔 수집 실패'}</a>`
+        ? `<a href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded border text-[10px] ${c.ok === false ? 'border-slate-700 text-slate-500' : 'border-emerald-500/40 text-emerald-300'}">${esc(c.label)} ${c.ok === null ? '바로가기 ↗' : (c.ok ? '수집 중' : '이번엔 수집 실패')}</a>`
         : '').join(' ');
       const col = (title, sub, items) => `
         <div>
@@ -617,7 +617,7 @@
         <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-white">💬 13F 공시 전·후 경제 발언 & 본인 SNS</h3>
-            <p class="text-[11px] text-slate-400 mt-0.5">뉴스에 실린 본인 발언과 X·뉴스레터·인스타그램에 본인이 올린 글 중 경제 관련만 키워드로 골랐습니다(AI 미사용, 원문 영어). 종목 옆 '→ 13F'는 이번 공시의 실제 매매입니다.</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">뉴스에 실린 본인 발언, 본인이 X·인스타그램 등에 올린 글을 다룬 기사, 본인 뉴스레터 중 경제 관련만 키워드로 골랐습니다(AI 미사용, 원문 영어). X·인스타그램 원문은 계정 바로가기로 확인하세요. 종목 옆 '→ 13F'는 이번 공시의 실제 매매입니다.</p>
             <div class="flex flex-wrap gap-1 mt-1.5">${chanHtml || '<span class="text-[10px] text-slate-500">확인된 본인 SNS 계정이 없어 뉴스 속 발언만 모읍니다.</span>'}</div>
           </div>
           <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800">
