@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '17 * * * *'    # 매시간 (뉴스·X는 자주 바뀌므로 13F와 따로 갱신)
   workflow_dispatch:
+    inputs:
+      deep_all:
+        description: '20명 전체 과거 2년 깊은 수집(처음 채우기용, 30~50분)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -15,7 +20,7 @@ concurrency:
 jobs:
   update-social:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -25,14 +30,17 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Collect remarks & social posts (no AI, no API key)
-        run: python fetch_social.py
+      - name: Collect investor views (no AI)
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}   # 선택: 있으면 유튜브 과거 인터뷰 검색
+        run: |
+          if [ "${{ inputs.deep_all }}" = "true" ]; then python fetch_social.py --deep-all; else python fetch_social.py; fi
 
       - name: Commit and push social.json
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add social.json
+          git add social.json social/
           git diff --staged --quiet && exit 0
           git commit -q -m "chore: update investor remarks & social"
           for i in 1 2 3; do
