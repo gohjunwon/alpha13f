@@ -1,14 +1,14 @@
 """투자자별 '공시 전·후 경제 발언'과 '본인 SNS 게시물'을 AI 없이 모아 social.json에 저장합니다.
 
-수집 경로(모두 무료·키 없음, 실패해도 다른 경로는 계속 진행)
+수집 경로(모두 무료·키 없음, 정식 공개 경로만 사용, 실패해도 다른 경로는 계속 진행)
   1) 구글 뉴스 RSS  : 투자자 이름으로 검색 → 발언형 제목(says, warns, 인용부호 등)만 남김
                       13F 분기 시작~공시일(공시 전), 공시일~오늘(공시 후) 두 구간을 따로 검색
-  2) X(트위터)       : 계정을 아는 투자자만, nitter 계열 공개 RSS 미러를 차례로 시도
-  3) Substack       : 마이클 버리(Cassandra Unchained) 등 본인 뉴스레터 RSS
-  4) Instagram      : 공개 프로필 정보(로그인 없이) 시도 — 막히면 건너뜀
+  2) SNS 게시 보도  : '본인이 X·인스타그램 등에 올린 글'을 다룬 기사를 따로 검색
+                      (X·인스타그램은 로그인 없는 자동 수집을 막고 있어 직접 긁어 오지 않습니다)
+  3) 본인 뉴스레터   : 공개 RSS가 있는 경우(예: 마이클 버리 Substack) 그대로 읽음
 
 경제 관련 판별은 키워드 사전(금리·인플레이션·관세·AI 등)과 보유 종목 티커/회사명으로만 합니다.
-X는 최근 게시물만 보이므로, 이전 실행분을 계속 쌓아 두어 공시 전 구간도 채워지게 합니다.
+이전 실행분을 계속 쌓아 두므로 시간이 지날수록 공시 전·후 기록이 촘촘해집니다.
 """
 import hashlib
 import html
@@ -24,7 +24,7 @@ from xml.etree import ElementTree as ET
 
 KEEP_DAYS = 400        # 이보다 오래된 항목은 버림
 MAX_PER_INVESTOR = 220
-UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+UA = "Alpha13F-feed-reader/1.0 (+https://github.com/gohjunwon/alpha13f)"
 
 # 이름만으로는 다른 사람과 헷갈리는 투자자는 검색어를 보강합니다.
 NEWS_QUERY = {
@@ -37,7 +37,7 @@ NEWS_QUERY = {
     "wood": '"Cathie Wood"',
 }
 
-# 본인 SNS 채널 (확실한 계정만). 필요하면 여기에 추가하세요.
+# 본인 SNS 채널(확실한 계정만) — 화면에 바로가기 링크로 보여 주고, 공개 RSS가 있으면 읽습니다.
 SOCIAL = {
     "ackman": {"x": "BillAckman"},
     "wood": {"x": "CathieDWood"},
@@ -46,15 +46,6 @@ SOCIAL = {
     "icahn": {"x": "Carl_C_Icahn"},
     "loeb": {"x": "DanielSLoeb1"},
 }
-
-NITTER_MIRRORS = [
-    "https://xcancel.com",
-    "https://nitter.poast.org",
-    "https://nitter.privacyredirect.com",
-    "https://lightbrd.com",
-    "https://nitter.tiekoetter.com",
-    "https://nitter.net",
-]
 
 # 영어 키워드 → 한국어 태그 (경제 관련 판별 + 화면 표시용)
 ECON_TAGS = [
@@ -167,8 +158,13 @@ def make_item(inv_id, kind, kind_label, title, url, source, dt, matchers, extra_
 
 
 # ---------- 1) 구글 뉴스 ----------
-def google_news(inv, after, before, matchers):
+SNS_QUERY = '(tweet OR tweeted OR "on X" OR "X post" OR "posted on" OR Instagram OR LinkedIn OR Substack)'
+
+
+def google_news(inv, after, before, matchers, sns=False):
     q = NEWS_QUERY.get(inv["id"], f'"{inv["enName"]}"')
+    if sns:
+        q = f"{q} {SNS_QUERY}"
     q = f"{q} after:{after:%Y-%m-%d} before:{before:%Y-%m-%d}"
     url = "https://news.google.com/rss/search?" + urllib.parse.urlencode(
         {"q": q, "hl": "en-US", "gl": "US", "ceid": "US:en"})
@@ -187,6 +183,8 @@ def google_news(inv, after, before, matchers):
         if last not in title.lower():          # 제목에 본인 이름(성)이 있어야 '본인 발언' 가능성이 높음
             continue
         is_sns = bool(SNS_MENTION_RE.search(title))
+        if sns and not is_sns:
+            continue
         if not (SPEECH_RE.search(title) or is_sns):
             continue
         item = make_item(inv["id"], "news", "SNS 언급 기사" if is_sns else "발언 기사",
@@ -197,37 +195,7 @@ def google_news(inv, after, before, matchers):
     return items
 
 
-# ---------- 2) X ----------
-def fetch_x(handle):
-    """nitter 계열 미러를 차례로 시도. (게시물 목록, 성공한 미러) 반환"""
-    for base in NITTER_MIRRORS:
-        try:
-            raw = http_get(f"{base}/{handle}/rss", timeout=15)
-            if b"<rss" not in raw[:600]:
-                continue
-            root = ET.fromstring(raw)
-            posts = []
-            for it in root.iter("item"):
-                title = clean_text(it.findtext("title"))
-                if not title or "whitelist" in title.lower():
-                    continue
-                if title.startswith("RT by") or title.startswith("RT @"):
-                    continue                    # 남의 글 리트윗은 '본인이 올린 정보'가 아니므로 제외
-                desc = clean_text(it.findtext("description"))
-                dt = parse_date(it.findtext("pubDate") or "")
-                link = it.findtext("link") or ""
-                link = re.sub(r"^https?://[^/]+", "https://x.com", link).split("#")[0]
-                if dt:
-                    posts.append((dt, title, desc, link))
-            if posts:
-                return posts, base
-        except Exception as e:
-            print(f"    X {handle} @ {base}: {e}")
-        time.sleep(1)
-    return [], None
-
-
-# ---------- 3) Substack ----------
+# ---------- 2) 본인 뉴스레터(공개 RSS) ----------
 def fetch_rss(url):
     root = ET.fromstring(http_get(url))
     out = []
@@ -236,22 +204,6 @@ def fetch_rss(url):
         if dt:
             out.append((dt, clean_text(it.findtext("title")), clean_text(it.findtext("description"))[:400],
                         it.findtext("link")))
-    return out
-
-
-# ---------- 4) Instagram ----------
-def fetch_instagram(user):
-    raw = http_get(f"https://i.instagram.com/api/v1/users/web_profile_info/?username={user}",
-                   headers={"x-ig-app-id": "936619743392459", "Accept": "application/json"}, timeout=15)
-    data = json.loads(raw)
-    edges = data["data"]["user"]["edge_owner_to_timeline_media"]["edges"]
-    out = []
-    for e in edges:
-        n = e["node"]
-        cap = n.get("edge_media_to_caption", {}).get("edges", [])
-        text = clean_text(cap[0]["node"]["text"]) if cap else ""
-        dt = datetime.fromtimestamp(n["taken_at_timestamp"], tz=timezone.utc)
-        out.append((dt, text[:300] or "(사진/영상 게시물)", text, f"https://www.instagram.com/p/{n['shortcode']}/"))
     return out
 
 
@@ -291,47 +243,32 @@ def main():
             except Exception as e:
                 print(f"  뉴스 실패: {e}")
             time.sleep(1.5)
+        try:
+            got = google_news(inv, windows[0][0], windows[1][1], matchers, sns=True)
+            new += got
+            print(f"  SNS 게시 보도: {len(got)}건")
+        except Exception as e:
+            print(f"  SNS 게시 보도 실패: {e}")
+        time.sleep(1.5)
         chan.append({"kind": "news", "label": "구글 뉴스", "ok": news_ok})
 
         soc = SOCIAL.get(iid, {})
         if soc.get("x"):
-            h = soc["x"]
-            posts, mirror = fetch_x(h)
-            kept = 0
-            for dt, title, desc, link in posts:
-                it = make_item(iid, "x", "X 게시물", title, link, f"X @{h}", dt, matchers, desc)
-                if it["tags"] or it["tickers"]:
-                    new.append(it)
-                    kept += 1
-            print(f"  X @{h}: {len(posts)}건 중 경제 관련 {kept}건 ({mirror or '수집 실패'})")
-            chan.append({"kind": "x", "label": f"X @{h}", "url": f"https://x.com/{h}", "ok": bool(posts)})
+            chan.append({"kind": "x", "label": f"X @{soc['x']}", "url": f"https://x.com/{soc['x']}", "ok": None})
+        if soc.get("instagram"):
+            u = soc["instagram"]
+            chan.append({"kind": "instagram", "label": f"Instagram @{u}", "url": f"https://www.instagram.com/{u}/", "ok": None})
         if soc.get("substack"):
             try:
                 posts = fetch_rss(soc["substack"])
                 for dt, title, desc, link in posts:
-                    new.append(make_item(iid, "substack", "뉴스레터", title, link, "Substack", dt, matchers, desc))
+                    new.append(make_item(iid, "substack", "본인 뉴스레터", title, link, "Substack", dt, matchers, desc))
                 ok = True
                 print(f"  Substack: {len(posts)}건")
             except Exception as e:
                 ok = False
                 print(f"  Substack 실패: {e}")
-            chan.append({"kind": "substack", "label": "Substack", "url": soc["substack"].replace("/feed", ""), "ok": ok})
-        if soc.get("instagram"):
-            u = soc["instagram"]
-            try:
-                posts = fetch_instagram(u)
-                kept = 0
-                for dt, title, desc, link in posts:
-                    it = make_item(iid, "instagram", "인스타그램", title, link, f"Instagram @{u}", dt, matchers, desc)
-                    if it["tags"] or it["tickers"]:
-                        new.append(it)
-                        kept += 1
-                ok = True
-                print(f"  Instagram @{u}: {len(posts)}건 중 경제 관련 {kept}건")
-            except Exception as e:
-                ok = False
-                print(f"  Instagram 실패: {e}")
-            chan.append({"kind": "instagram", "label": f"Instagram @{u}", "url": f"https://www.instagram.com/{u}/", "ok": ok})
+            chan.append({"kind": "substack", "label": "Substack 뉴스레터", "url": soc["substack"].replace("/feed", ""), "ok": ok})
 
         # 이전 실행분과 합치기(같은 항목은 새 것으로), 오래된 것 제거
         merged = {i["id"]: i for i in old_items.get(iid, [])}
@@ -349,7 +286,7 @@ def main():
         channels[iid] = chan
 
     # 이번에 하나도 못 받은 경우(네트워크 장애 등) 기존 파일을 보존
-    if not any(c["ok"] for cs in channels.values() for c in cs) and old_items:
+    if not any(c["ok"] is True for cs in channels.values() for c in cs) and old_items:
         print("모든 경로가 실패해 기존 social.json을 그대로 둡니다.")
         return
 
