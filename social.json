@@ -1,17 +1,10 @@
 {
- "lastUpdated": "2026-12-06 15:46 UTC",
+ "lastUpdated": "2026-12-06 16:38 UTC",
  "channels": {
-  "buffett": [
-   {
-    "kind": "news",
-    "label": "뉴스(구글·빙·GDELT)",
-    "ok": true
-   }
-  ],
   "dalio": [
    {
     "kind": "news",
-    "label": "뉴스(구글·빙·GDELT)",
+    "label": "뉴스(구글·빙)",
     "ok": true
    },
    {
@@ -30,7 +23,7 @@
   "ackman": [
    {
     "kind": "news",
-    "label": "뉴스(구글·빙·GDELT)",
+    "label": "뉴스(구글·빙)",
     "ok": true
    },
    {
@@ -40,36 +33,17 @@
     "ok": null
    }
   ],
-  "burry": [
-   {
-    "kind": "news",
-    "label": "뉴스(구글·빙·GDELT)",
-    "ok": true
-   },
-   {
-    "kind": "x",
-    "label": "X @michaeljburry",
-    "url": "https://x.com/michaeljburry",
-    "ok": null
-   },
-   {
-    "kind": "substack",
-    "label": "Substack 뉴스레터",
-    "url": "https://michaeljburry.substack.com",
-    "ok": false
-   }
-  ],
   "druckenmiller": [
    {
     "kind": "news",
-    "label": "뉴스(구글·빙·GDELT)",
+    "label": "뉴스(구글·빙)",
     "ok": true
    }
   ],
   "wood": [
    {
     "kind": "news",
-    "label": "뉴스(구글·빙·GDELT)",
+    "label": "뉴스(구글·빙)",
     "ok": true
    },
    {
@@ -79,38 +53,17 @@
     "ok": null
    }
   ],
-  "griffin": [
-   {
-    "kind": "news",
-    "label": "뉴스(구글·빙·GDELT)",
-    "ok": true
-   }
-  ],
-  "simons": [
-   {
-    "kind": "news",
-    "label": "뉴스(구글·빙·GDELT)",
-    "ok": true
-   }
-  ],
   "tepper": [
    {
     "kind": "news",
-    "label": "뉴스(구글·빙·GDELT)",
-    "ok": true
-   }
-  ],
-  "coleman": [
-   {
-    "kind": "news",
-    "label": "뉴스(구글·빙·GDELT)",
+    "label": "뉴스(구글·빙)",
     "ok": true
    }
   ],
   "loeb": [
    {
     "kind": "news",
-    "label": "뉴스(구글·빙·GDELT)",
+    "label": "뉴스(구글·빙)",
     "ok": true
    },
    {
@@ -120,181 +73,88 @@
     "ok": null
    }
   ],
-  "icahn": [
-   {
-    "kind": "news",
-    "label": "뉴스(구글·빙·GDELT)",
-    "ok": true
-   },
-   {
-    "kind": "x",
-    "label": "X @Carl_C_Icahn",
-    "url": "https://x.com/Carl_C_Icahn",
-    "ok": null
-   }
-  ],
   "klarman": [
    {
     "kind": "news",
-    "label": "뉴스(구글·빙·GDELT)",
+    "label": "뉴스(구글·빙)",
     "ok": true
    }
   ],
   "marks": [
    {
     "kind": "news",
-    "label": "뉴스(구글·빙·GDELT)",
+    "label": "뉴스(구글·빙)",
     "ok": true
    }
   ],
   "li_lu": [
    {
     "kind": "news",
-    "label": "뉴스(구글·빙·GDELT)",
-    "ok": true
-   }
-  ],
-  "pabrai": [
-   {
-    "kind": "news",
-    "label": "뉴스(구글·빙·GDELT)",
-    "ok": true
-   }
-  ],
-  "greenblatt": [
-   {
-    "kind": "news",
-    "label": "뉴스(구글·빙·GDELT)",
-    "ok": true
-   }
-  ],
-  "singer": [
-   {
-    "kind": "news",
-    "label": "뉴스(구글·빙·GDELT)",
+    "label": "뉴스(구글·빙)",
     "ok": true
    }
   ],
   "einhorn": [
    {
     "kind": "news",
-    "label": "뉴스(구글·빙·GDELT)",
-    "ok": true
-   }
-  ],
-  "laffont": [
-   {
-    "kind": "news",
-    "label": "뉴스(구글·빙·GDELT)",
+    "label": "뉴스(구글·빙)",
     "ok": true
    }
   ]
  },
- "lastDeep": "2026-12-06 15:46 UTC",
+ "lastDeep": "2026-12-06 16:38 UTC",
  "counts": {
-  "buffett": {
-   "total": 485,
-   "podcast": 62,
-   "news": 420,
-   "youtube": 3
-  },
   "dalio": {
-   "total": 451,
+   "total": 465,
    "podcast": 54,
-   "news": 382,
+   "news": 396,
    "youtube": 15
   },
   "ackman": {
-   "total": 371,
-   "podcast": 58,
-   "news": 313
-  },
-  "burry": {
-   "total": 543,
-   "podcast": 59,
-   "news": 464,
-   "substack": 20
+   "total": 475,
+   "podcast": 51,
+   "news": 424
   },
   "druckenmiller": {
-   "total": 149,
-   "podcast": 36,
-   "news": 113
+   "total": 264,
+   "podcast": 24,
+   "news": 240
   },
   "wood": {
-   "total": 353,
-   "podcast": 54,
-   "news": 293,
+   "total": 659,
+   "podcast": 48,
+   "news": 605,
    "youtube": 6
   },
-  "griffin": {
-   "total": 197,
-   "podcast": 54,
-   "news": 143
-  },
-  "simons": {
-   "total": 44,
-   "podcast": 35,
-   "news": 9
-  },
   "tepper": {
-   "total": 81,
-   "podcast": 25,
-   "news": 56
-  },
-  "coleman": {
-   "total": 25,
-   "podcast": 17,
-   "news": 8
+   "total": 160,
+   "podcast": 24,
+   "news": 136
   },
   "loeb": {
-   "total": 36,
-   "podcast": 7,
-   "news": 29
-  },
-  "icahn": {
-   "total": 85,
-   "podcast": 31,
-   "news": 54
+   "total": 71,
+   "news": 65,
+   "podcast": 6
   },
   "klarman": {
-   "total": 66,
-   "podcast": 40,
-   "news": 26
+   "total": 83,
+   "podcast": 36,
+   "news": 47
   },
   "marks": {
-   "total": 144,
-   "podcast": 38,
-   "news": 106
+   "total": 131,
+   "podcast": 24,
+   "news": 107
   },
   "li_lu": {
-   "total": 27,
-   "news": 13,
-   "podcast": 14
-  },
-  "pabrai": {
-   "total": 80,
-   "podcast": 45,
-   "news": 35
-  },
-  "greenblatt": {
-   "total": 40,
-   "podcast": 29,
-   "news": 11
-  },
-  "singer": {
-   "total": 15,
-   "news": 8,
-   "podcast": 7
+   "total": 29,
+   "news": 16,
+   "podcast": 13
   },
   "einhorn": {
-   "total": 74,
-   "podcast": 25,
-   "news": 49
-  },
-  "laffont": {
-   "total": 41,
-   "podcast": 14,
-   "news": 27
+   "total": 81,
+   "podcast": 17,
+   "news": 64
   }
  },
  "sourceStats": {
@@ -305,34 +165,22 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 440,
-   "ok": 440,
+   "req": 220,
+   "ok": 220,
    "fail": 0,
-   "items": 4632
+   "items": 4030
   },
   "빙 뉴스": {
-   "req": 40,
-   "ok": 34,
-   "fail": 6,
-   "items": 124
-  },
-  "GDELT": {
-   "req": 20,
-   "ok": 6,
-   "fail": 14,
-   "items": 0
-  },
-  "애플 팟캐스트": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 1332
+   "items": 116
   },
-  "본인 뉴스레터": {
-   "req": 1,
-   "ok": 0,
-   "fail": 1,
-   "items": 0
+  "애플 팟캐스트": {
+   "req": 10,
+   "ok": 10,
+   "fail": 0,
+   "items": 529
   }
  },
  "youtubeSearch": false
