@@ -119,6 +119,11 @@
           </table>
         </div>
       </div>
+
+      <div class="mt-5">
+        <h4 class="text-xs font-bold text-slate-300 mb-2.5">💬 이 종목을 언급한 발언·SNS (공시 전·후)</h4>
+        <div id="modalSocial" class="space-y-2"></div>
+      </div>
     </div>
   </div>
 
@@ -128,6 +133,8 @@
     let currentStyle = 'all';
     let portfolioChart = null;
     let chartType = 'pie'; // 'pie' (원그래프) 또는 'doughnut' (도넛그래프)
+    let socialData = { items: {}, channels: {} };  // social.json (공시 전·후 발언 & SNS)
+    let socialFilter = 'all';                      // all | speech | sns
 
     const CHART_COLORS = [
       '#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ec4899',
@@ -158,6 +165,11 @@
         document.getElementById('syncStatus').innerHTML = 
           `<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1"></span>마지막 확인 ${checked} · 자료 기준 ${qLabel} 13F (자료 갱신 ${json.lastUpdated})`;
         
+        try {
+          const so = await fetch('./social.json?t=' + Date.now());
+          if (so.ok) socialData = await so.json();
+        } catch (e) {}
+
         selectedId = allInvestors[0].id;
         renderInvestorList();
         renderInvestorDetail();
@@ -272,6 +284,9 @@
             </div>
           </div>
         </div>
+
+        <!-- 공시 전·후 발언 & SNS -->
+        <div class="glass-card rounded-xl p-5 sm:p-6" id="socialSection">${renderSocialSection(inv)}</div>
 
         <!-- 핵심 원그래프(파이 차트) 섹션 -->
         <div class="glass-card rounded-xl p-5 sm:p-6">
@@ -465,6 +480,12 @@
         `;
       }).join('');
 
+      const related = (socialData.items[inv.id] || []).filter(it => (it.tickers || []).includes(h.ticker));
+      const filed = inv.filingDate;
+      document.getElementById('modalSocial').innerHTML = related.length
+        ? related.slice(0, 20).map(it => socialItemHtml(it, inv, filed)).join('')
+        : '<p class="text-[11px] text-slate-500">수집된 발언 중 이 종목을 직접 언급한 것은 아직 없습니다.</p>';
+
       document.getElementById('timelineModal').classList.remove('hidden');
     }
 
@@ -520,6 +541,98 @@
     }
 
     function round2(n) { return Math.round(n * 100) / 100; }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function safeUrl(u) { return /^https?:\/\//i.test(u || '') ? u : '#'; }
+
+    // ---------- 공시 전·후 발언 & SNS ----------
+    const KIND_STYLE = {
+      news: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+      x: 'bg-slate-200/10 text-slate-100 border-slate-400/40',
+      substack: 'bg-orange-500/15 text-orange-300 border-orange-500/30',
+      instagram: 'bg-pink-500/15 text-pink-300 border-pink-500/30',
+    };
+    function isSns(it) { return it.kind !== 'news' || it.kindLabel === 'SNS 언급 기사'; }
+
+    function addDays(iso, n) {
+      const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function socialItemHtml(it, inv, filed) {
+      const holdMap = {};
+      inv.holdings.forEach(h => { if (h.timeline && h.timeline[0]) holdMap[h.ticker] = h.timeline[0]; });
+      const tickers = (it.tickers || []).map(t => {
+        const tl = holdMap[t];
+        const act = tl ? tl.action : '';
+        const col = /매수/.test(act) ? 'text-emerald-300' : (/축소|매도/.test(act) ? 'text-rose-300' : 'text-slate-400');
+        return `<span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px]"><b class="text-emerald-400">${esc(t)}</b>${act ? ` <span class="${col}">→ 13F ${esc(act)}</span>` : ''}</span>`;
+      }).join(' ');
+      const tags = (it.tags || []).slice(0, 4).map(t => `<span class="px-1.5 py-0.5 rounded bg-slate-800/70 text-slate-400 text-[10px]">#${esc(t)}</span>`).join(' ');
+      const when = it.date < filed ? '공시 전' : '공시 후';
+      return `
+        <a href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer"
+           class="block bg-slate-900/80 border border-slate-800 hover:border-slate-600 rounded-lg px-3 py-2.5 transition">
+          <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+            <span class="px-1.5 py-0.5 rounded border ${KIND_STYLE[it.kind] || KIND_STYLE.news}">${esc(it.kindLabel)}</span>
+            <span class="text-slate-500">${esc(it.date)} · ${esc(it.source)}</span>
+            <span class="ml-auto text-slate-600">${when}</span>
+          </div>
+          <p class="text-xs text-slate-100 mt-1.5 leading-relaxed">${esc(it.title)}</p>
+          ${(tickers || tags) ? `<div class="flex flex-wrap gap-1 mt-1.5">${tickers} ${tags}</div>` : ''}
+        </a>`;
+    }
+
+    function setSocialFilter(f) {
+      socialFilter = f;
+      const inv = allInvestors.find(i => i.id === selectedId);
+      if (inv) document.getElementById('socialSection').innerHTML = renderSocialSection(inv);
+    }
+
+    function renderSocialSection(inv) {
+      const all = (socialData.items && socialData.items[inv.id]) || [];
+      const chans = (socialData.channels && socialData.channels[inv.id]) || [];
+      const filed = inv.filingDate;
+      const start = addDays(inv.reportPeriod, -92);
+      const list = all.filter(it => socialFilter === 'all' || (socialFilter === 'sns' ? isSns(it) : !isSns(it)));
+      const before = list.filter(it => it.date >= start && it.date < filed);
+      const after = list.filter(it => it.date >= filed);
+      const btn = (f, label) => `<button onclick="setSocialFilter('${f}')" class="px-2.5 py-1 rounded text-xs font-semibold transition ${socialFilter === f ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}">${label}</button>`;
+      const chanHtml = chans.filter(c => c.kind !== 'news').map(c => c.url
+        ? `<a href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded border text-[10px] ${c.ok ? 'border-emerald-500/40 text-emerald-300' : 'border-slate-700 text-slate-500'}">${esc(c.label)} ${c.ok ? '수집 중' : '이번엔 수집 실패'}</a>`
+        : '').join(' ');
+      const col = (title, sub, items) => `
+        <div>
+          <div class="flex items-baseline justify-between mb-2">
+            <h4 class="text-xs font-bold text-white">${title} <span class="text-emerald-400">${items.length}건</span></h4>
+            <span class="text-[10px] text-slate-500">${sub}</span>
+          </div>
+          <div class="space-y-2 max-h-96 overflow-y-auto pr-1">
+            ${items.length ? items.slice(0, 40).map(it => socialItemHtml(it, inv, filed)).join('') : '<p class="text-[11px] text-slate-500 py-3">이 기간에 수집된 경제 발언이 없습니다.</p>'}
+          </div>
+        </div>`;
+      return `
+        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white">💬 13F 공시 전·후 경제 발언 & 본인 SNS</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">뉴스에 실린 본인 발언과 X·뉴스레터·인스타그램에 본인이 올린 글 중 경제 관련만 키워드로 골랐습니다(AI 미사용, 원문 영어). 종목 옆 '→ 13F'는 이번 공시의 실제 매매입니다.</p>
+            <div class="flex flex-wrap gap-1 mt-1.5">${chanHtml || '<span class="text-[10px] text-slate-500">확인된 본인 SNS 계정이 없어 뉴스 속 발언만 모읍니다.</span>'}</div>
+          </div>
+          <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800">
+            ${btn('all', '전체')}${btn('speech', '발언 기사')}${btn('sns', 'SNS')}
+          </div>
+        </div>
+        ${all.length === 0 && !socialData.lastUpdated
+          ? '<p class="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">발언·SNS 자료를 아직 받지 않았습니다. Actions 탭에서 \'Update investor remarks & social\'을 실행해 주세요.</p>'
+          : `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${col('◀ 공시 전', `${start} ~ ${addDays(filed, -1)} (매매가 일어난 분기)`, before)}
+              ${col('공시 후 ▶', `${filed} ~ 오늘`, after)}
+            </div>
+            <p class="text-[10px] text-slate-500 mt-3">발언·SNS 자료 갱신: ${esc(socialData.lastUpdated || '-')}</p>`}
+      `;
+    }
 
     document.getElementById('searchInput').addEventListener('input', renderInvestorList);
     document.querySelectorAll('.filter-btn').forEach(btn => {
