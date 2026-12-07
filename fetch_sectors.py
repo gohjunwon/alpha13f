@@ -5,7 +5,8 @@
                     돈이 평소보다 얼마나 몰리는지 (100 = 평소 수준)
   - 상대강도      : (ETF ÷ S&P 500)을 1달 전 = 100으로 맞춘 값
                     시장보다 얼마나 더 오르는지 (100 = 시장과 같음)
-1달 전 대비 지수가 가장 많이 오른 섹터 3개와, 그 섹터의 모든 세부섹터를 보여 줍니다.
+최근 1달 평균 관심도가 평소(100)보다 가장 높았던 섹터 3개와, 그 섹터의 모든 세부섹터를 보여 줍니다.
+(평소 거래대금은 일시적 급증에 덜 흔들리도록 중앙값으로 잡습니다.)
 """
 import json
 import time
@@ -62,7 +63,8 @@ def attention(rows, spy):
         return None
     dv = [c * v for _, c, v in rows]
     start = len(rows) - WINDOW - 1                      # 1달 전 지점
-    base_dv = sum(dv[start - BASE:start]) / BASE
+    base = sorted(dv[start - BASE:start])
+    base_dv = base[len(base) // 2]                      # 중앙값: 지수 재조정일 같은 일시적 급증에 덜 흔들림
     rs0 = rows[start][1] / spy_map[rows[start][0]]
     series = []
     for i in range(start, len(rows)):
@@ -73,7 +75,9 @@ def attention(rows, spy):
                        "vol": round(vol_idx, 1), "rs": round(rs_idx, 2)})
     last, first = series[-1], series[0]
     ret = (rows[-1][1] / rows[start][1] - 1) * 100
+    avg = sum(p["v"] for p in series) / len(series)
     return {"series": series, "now": last["v"], "start": first["v"], "chg": round(last["v"] - first["v"], 1),
+            "avg": round(avg, 1),
             "volX": round(last["vol"] / 100, 2), "rel": round(last["rs"] - 100, 2), "ret": round(ret, 2),
             "price": round(rows[-1][1], 2), "asOf": rows[-1][0]}
 
@@ -107,17 +111,17 @@ def main():
             sa = attention(hist.get(ssym, []), spy)
             if sa:
                 sub_out.append({"sym": ssym, "name": sname, **sa})
-        sub_out.sort(key=lambda x: -x["chg"])
+        sub_out.sort(key=lambda x: -x["avg"])
         out.append({"sym": sym, "name": name, **a, "subs": sub_out})
-    out.sort(key=lambda x: -x["chg"])
+    out.sort(key=lambda x: -x["avg"])                  # 최근 1달 평균 관심도(평소=100)가 높은 순
     for k, s in enumerate(out, 1):
-        print(f"  {k}. {s['name']}({s['sym']}) 지수 {s['now']} ({s['chg']:+}) · 세부 {len(s['subs'])}개")
+        print(f"  {k}. {s['name']}({s['sym']}) 1달 평균 {s['avg']} · 현재 {s['now']} · 세부 {len(s['subs'])}개")
 
     result = {
         "lastUpdated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "window": WINDOW,
         "top": out[:3],
-        "others": [{k: s[k] for k in ("sym", "name", "now", "chg")} for s in out[3:]],
+        "others": [{k: s[k] for k in ("sym", "name", "now", "avg")} for s in out[3:]],
     }
     with open("sectors.json", "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, separators=(",", ":"))

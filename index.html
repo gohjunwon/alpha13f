@@ -103,7 +103,7 @@
           <h2 class="text-lg font-bold text-white">🔥 최근 1달 월가 관심 상승 섹터 TOP 3</h2>
           <span id="secUpdated" class="text-[11px] text-slate-500"></span>
         </div>
-        <p class="text-xs text-slate-400 mt-1"><b class="text-slate-200">관심도 지수</b> = 거래대금 지수 50% + 상대강도 50% (AI 미사용). 거래대금 지수는 최근 5거래일 거래대금이 평소(1달 전 이전 60거래일 평균)의 몇 배인지(평소=100), 상대강도는 S&amp;P 500보다 얼마나 더 올랐는지(1달 전=100)입니다. 1달 전보다 지수가 가장 많이 오른 섹터 3개와 그 안의 세부섹터 전체를 보여 줍니다. 섹터·세부섹터는 대표 ETF로 잽니다.</p>
+        <p class="text-xs text-slate-400 mt-1"><b class="text-slate-200">관심도 지수</b> = 거래대금 지수 50% + 상대강도 50% (AI 미사용). 거래대금 지수는 최근 5거래일 거래대금이 평소(1달 전 이전 60거래일 중앙값)의 몇 배인지(평소=100), 상대강도는 S&amp;P 500보다 얼마나 더 올랐는지(1달 전=100)입니다. 최근 1달 평균 관심도가 평소(100)보다 가장 높았던 섹터 3개와 그 안의 세부섹터 전체를 보여 줍니다. 섹터·세부섹터는 대표 ETF로 잽니다.</p>
         <div id="secCards" class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4"></div>
         <p id="secOthers" class="text-[11px] text-slate-500 mt-3"></p>
       </div>
@@ -275,6 +275,7 @@
       } catch (e) { secData = { top: [] }; }
       renderSectors();
     }
+    function vsNormal(avg) { const d = avg - 100; return `<span class="${d >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold">평소 대비 ${d >= 0 ? '+' : ''}${d.toFixed(1)}</span>`; }
     function chgTxt(v) { return `<span class="${v >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold">${v >= 0 ? '▲' : '▼'} ${Math.abs(v).toFixed(1)}</span>`; }
     function pctTxt(v) { return `<span class="${v >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${v >= 0 ? '+' : ''}${v.toFixed(1)}%</span>`; }
     function idxSpark(series, w, h) {
@@ -297,17 +298,18 @@
         <button onclick="secSel=${i}; renderSectors()" class="text-left rounded-xl border p-4 transition ${i === secSel ? 'border-emerald-500/70 bg-slate-800/80' : 'border-slate-700 bg-slate-900/70 hover:border-slate-500'}">
           <div class="flex items-baseline justify-between gap-2">
             <p class="text-sm font-bold text-white">${i + 1}위 · ${esc(s.name)} <span class="text-[11px] font-normal text-slate-400">${esc(s.sym)}</span></p>
-            <p class="text-[11px] text-slate-400">1달 전 ${s.start.toFixed(0)}</p>
+            <p class="text-[11px] text-slate-400">현재 ${s.now.toFixed(1)}</p>
           </div>
           <div class="flex items-baseline gap-2 mt-1">
-            <p class="text-2xl font-bold text-white tabular">${s.now.toFixed(1)}</p>
-            <p class="text-sm">${chgTxt(s.chg)}</p>
+            <p class="text-2xl font-bold text-white tabular">${s.avg.toFixed(1)}</p>
+            <p class="text-sm">${vsNormal(s.avg)}</p>
           </div>
+          <p class="text-[11px] text-slate-500 -mt-0.5">1달 평균 관심도 (평소=100)</p>
           ${idxSpark(s.series, 240, 44)}
           <p class="text-[11px] text-slate-400 mt-1">거래대금 평소의 ${s.volX}배 · S&amp;P 대비 ${pctTxt(s.rel)} · 세부섹터 ${s.subs.length}개</p>
         </button>`).join('');
       const others = (secData.others || []);
-      document.getElementById('secOthers').innerHTML = others.length ? '나머지 섹터(1달 변화): ' + others.map(o => `${esc(o.name)} ${o.chg >= 0 ? '+' : ''}${o.chg.toFixed(1)}`).join(' · ') : '';
+      document.getElementById('secOthers').innerHTML = others.length ? '나머지 섹터(1달 평균 관심도): ' + others.map(o => `${esc(o.name)} ${o.avg.toFixed(1)}`).join(' · ') : '';
       renderSecDetail(top[secSel]);
     }
     function renderSecDetail(s) {
@@ -316,21 +318,21 @@
       el.innerHTML = `
         <div class="flex flex-wrap items-baseline justify-between gap-2">
           <h3 class="text-base font-bold text-white">${esc(s.name)} 섹터의 세부섹터 관심도 (1달)</h3>
-          <span class="text-[11px] text-slate-400">그래프: 상승 상위 ${shown.length}개 + 섹터 평균(회색 점선) · 표: 세부섹터 전체 ${s.subs.length}개</span>
+          <span class="text-[11px] text-slate-400">그래프: 관심도 상위 ${shown.length}개 + 섹터 평균(회색 점선) · 표: 세부섹터 전체 ${s.subs.length}개</span>
         </div>
         <div class="relative mt-3" style="height:300px"><canvas id="secCanvas" role="img" aria-label="${esc(s.name)} 세부섹터 관심도 지수 추이"></canvas></div>
         <div class="overflow-x-auto mt-5">
           <table class="w-full text-left">
             <thead><tr class="border-b border-slate-700">
-              <th class="py-2 pr-3">순위</th><th class="py-2 pr-3">세부섹터 (ETF)</th><th class="py-2 pr-3 text-right whitespace-nowrap">지수</th>
-              <th class="py-2 pr-3 text-right whitespace-nowrap">1달 변화</th><th class="hidden sm:table-cell py-2 pr-3 text-right">거래대금</th><th class="hidden sm:table-cell py-2 pr-3 text-right">S&amp;P 대비</th>
+              <th class="py-2 pr-3">순위</th><th class="py-2 pr-3">세부섹터 (ETF)</th><th class="py-2 pr-3 text-right whitespace-nowrap">1달 평균</th>
+              <th class="py-2 pr-3 text-right whitespace-nowrap">현재</th><th class="hidden sm:table-cell py-2 pr-3 text-right">거래대금</th><th class="hidden sm:table-cell py-2 pr-3 text-right">S&amp;P 대비</th>
               <th class="hidden sm:table-cell py-2 pr-3 text-right">1달 수익률</th><th class="py-2" style="min-width:90px">추이</th></tr></thead>
             <tbody class="divide-y divide-slate-800">
               ${s.subs.map((x, i) => `<tr>
                 <td class="py-2 pr-3 text-slate-400">${i + 1}</td>
                 <td class="py-2 pr-3"><span class="inline-block w-2.5 h-2.5 rounded-sm mr-1.5 align-middle shrink-0" style="background:${i < 5 ? SERIES[i] : '#475569'}"></span><span class="text-slate-100">${esc(x.name)}</span> <span class="text-slate-500 text-[12px]">${esc(x.sym)}</span></td>
-                <td class="py-2 pr-3 text-right font-semibold text-white">${x.now.toFixed(1)}</td>
-                <td class="py-2 pr-3 text-right whitespace-nowrap">${chgTxt(x.chg)}</td>
+                <td class="py-2 pr-3 text-right font-semibold whitespace-nowrap ${x.avg >= 100 ? 'text-emerald-400' : 'text-rose-400'}">${x.avg.toFixed(1)}</td>
+                <td class="py-2 pr-3 text-right text-slate-200">${x.now.toFixed(1)}</td>
                 <td class="hidden sm:table-cell py-2 pr-3 text-right text-slate-200">${x.volX}배</td>
                 <td class="hidden sm:table-cell py-2 pr-3 text-right">${pctTxt(x.rel)}</td>
                 <td class="hidden sm:table-cell py-2 pr-3 text-right">${pctTxt(x.ret)}</td>
@@ -339,7 +341,7 @@
           </table>
         </div>
         <p class="text-[11px] text-slate-500 mt-2 sm:hidden">거래대금·S&amp;P 대비·수익률은 화면을 가로로 돌리거나 PC에서 보입니다.</p>
-        <p class="text-[11px] text-slate-500 mt-3">거래대금 = 최근 5거래일 거래대금 ÷ 평소(60거래일 평균). 1.0배가 평소 수준입니다. 지수 100 근처는 평소 관심, 높을수록 돈이 몰리고 시장보다 강하다는 뜻입니다. 투자 권유 아님.</p>`;
+        <p class="text-[11px] text-slate-500 mt-3">거래대금 = 최근 5거래일 거래대금 ÷ 평소(60거래일 평균). 1.0배가 평소 수준입니다. 지수 100은 평소 수준이며, 높을수록 돈이 몰리고 시장보다 강하다는 뜻입니다. 순위는 최근 1달 평균 관심도 순입니다. 투자 권유 아님.</p>`;
       if (!window.Chart) return;
       if (secChart) secChart.destroy();
       const labels = s.series.map(p => p.d.slice(5));
