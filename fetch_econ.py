@@ -22,7 +22,7 @@ EN_QUERIES = ["economy", '"Federal Reserve" OR Fed rates', "inflation OR CPI", '
               '"Treasury yields" OR bonds', "tariffs OR trade", '"jobs report" OR unemployment OR payrolls',
               '"oil prices" OR OPEC', "earnings results", "recession OR slowdown", "dollar OR currency",
               '"AI stocks" OR semiconductors']
-KO_QUERIES = ["경제", "증시 코스피", "금리 한국은행", "환율", "물가", "미국 증시", "연준", "반도체 수출", "부동산 시장", "관세"]
+KO_QUERIES = ["경제 전망 성장률", "증시 코스피", "금리 한국은행", "환율", "물가", "미국 증시", "연준", "반도체 수출", "부동산 시장", "관세"]
 
 KO_TAGS = [
     (r"금리|기준금리|한은|한국은행|연준|FOMC|파월", "금리·연준"), (r"물가|인플레|CPI|소비자물가", "인플레이션"),
@@ -32,8 +32,12 @@ KO_TAGS = [
     (r"국채|채권|재정|적자|국가부채", "국채·재정"), (r"고용|실업|일자리|취업", "고용"),
     (r"유가|원유|OPEC|에너지|가스", "에너지"), (r"금값|금 가격|비트코인|가상자산|코인", "금·코인"),
     (r"경기침체|침체|경기 둔화|성장 둔화|불황", "경기침체"), (r"실적|영업이익|매출|배당", "실적·배당"),
-    (r"중국|일본|유럽|신흥국", "해외경제"), (r"(?<!한국)(?<!중앙)은행|대출|신용|가계부채", "은행·신용"), (r"성장률|GDP|경기", "경기"),
+    (r"중국|일본|유럽|신흥국", "해외경제"), (r"(?<!한국)(?<!중앙)은행|대출|신용|가계부채", "은행·신용"), (r"성장률|GDP|경기(?=\s?(침체|둔화|회복|부양|전망|지표|하강|반등|활성))|경기가|경기는", "경기"),
 ]
+# 광고·스포츠 베팅·쿠폰 등 경제뉴스가 아닌 것
+JUNK_RE = re.compile(r"promo code|bonus code|coupon|sportsbook|betting odds|\bodds\b|\bvs\.|\bpicks?\b|"
+                     r"horoscope|lottery|powerball|giveaway|deal of the day|black friday deals?|"
+                     r"쿠폰|할인 ?코드|경품|이벤트 당첨|운세|로또", re.I)
 KO_TAG_RE = [(re.compile(p, re.I), t) for p, t in KO_TAGS]
 
 # 시장 지표(야후 파이낸스 기호, 표시 이름, 단위)
@@ -105,11 +109,15 @@ def fetch_news(lang, queries, invs_m, now):
     cutoff = now - timedelta(hours=HOURS)
     for it in items:
         dt = it.pop("dt")
-        if not dt or dt < cutoff or dt > now + timedelta(hours=1) or not it["title"]:
+        if not dt or dt < cutoff or dt > now + timedelta(hours=1) or not it["title"] or JUNK_RE.search(it["title"]):
             continue
         t = it["title"]
         tags = econ_tags(t) if lang == "en" else ko_tags(t)
-        tags = [x for x in tags if x not in ("주식·투자", "매매·포지션")] or (["경제 일반"])
+        tags = [x for x in tags if x not in ("주식·투자", "매매·포지션")]
+        if not tags:
+            if lang == "ko":
+                continue          # 국내 기사 중 경제 주제가 안 잡히는 것(지역 행사 등)은 제외
+            tags = ["경제 일반"]
         investors = [iid for iid, rx in name_rx.items() if rx.search(t)]
         tick = [tk for tk, rx in pats if rx.search(t)][:5]
         out.append({**it, "ts": int(dt.timestamp()), "date": dt.strftime("%Y-%m-%d %H:%M"), "kind": "news",
@@ -152,7 +160,15 @@ def main():
     for lang, qs in (("en", EN_QUERIES), ("ko", KO_QUERIES)):
         new = fetch_news(lang, qs, m, now)
         # 이전 실행분(48시간 안) + 새로 받은 것 → 같은 소식 묶기
-        prev = [i for i in old.get(lang, []) if i.get("ts", 0) >= cutoff]
+        prev = []
+        for i in old.get(lang, []):
+            if i.get("ts", 0) < cutoff or JUNK_RE.search(i.get("title", "")):
+                continue
+            if lang == "ko":                       # 바뀐 기준으로 주제 다시 판정
+                i["tags"] = ko_tags(i["title"])[:4]
+                if not i["tags"]:
+                    continue
+            prev.append(i)
         merged = dedup.cluster(prev + new, window_days=2, entities=ents)
         # 보도한 곳이 많을수록 중요 → 'hot' 점수
         for i in merged:
