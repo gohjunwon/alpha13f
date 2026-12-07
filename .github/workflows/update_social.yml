@@ -58,6 +58,17 @@ jobs:
           done
           exit 1
 
+      # 13F 수집(auto_update.yml)도 예약 실행이 밀리므로, 마지막 실행이 20시간보다 오래되면 여기서 대신 실행
+      - name: Kick 13F check if overdue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(gh api "repos/${{ github.repository }}/actions/workflows/auto_update.yml/runs?per_page=1" --jq '.workflow_runs[0].created_at // ""')
+          age=$(( ( $(date +%s) - $(date -d "${last:-1970-01-01T00:00:00Z}" +%s) ) / 3600 ))
+          echo "마지막 13F 확인: ${last:-없음} (${age}시간 전)"
+          if [ "$age" -ge 20 ]; then gh workflow run auto_update.yml -R ${{ github.repository }} --ref main && echo "13F 확인 실행"; fi
+
       # GitHub 예약 실행은 자주 밀리거나 건너뛰므로, 끝난 뒤 약 45분 쉬고 다음 실행을 직접 예약합니다.
       # 이미 대기 중인 실행이 있으면 예약하지 않아 이어달리기가 둘로 갈라지지 않습니다.
       # (위의 예약 실행은 이어달리기가 끊겼을 때 다시 잇는 예비용)
