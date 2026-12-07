@@ -38,6 +38,8 @@ KO_TAGS = [
 JUNK_RE = re.compile(r"promo code|bonus code|coupon|sportsbook|betting odds|\bodds\b|\bvs\.|\bpicks?\b|"
                      r"horoscope|lottery|powerball|giveaway|deal of the day|black friday deals?|"
                      r"쿠폰|할인 ?코드|경품|이벤트 당첨|운세|로또", re.I)
+# 번역 기사 사이트·경제와 거리가 먼 업계지
+JUNK_SOURCE_RE = re.compile(r"vietnam|\.vn\b|영농|농업|축산|수산|반려|뷰티|패션", re.I)
 KO_TAG_RE = [(re.compile(p, re.I), t) for p, t in KO_TAGS]
 
 # 시장 지표(야후 파이낸스 기호, 표시 이름, 단위)
@@ -111,6 +113,9 @@ def fetch_news(lang, queries, invs_m, now):
         dt = it.pop("dt")
         if not dt or dt < cutoff or dt > now + timedelta(hours=1) or not it["title"] or JUNK_RE.search(it["title"]):
             continue
+        it["source"] = re.sub(r"^www\.", "", it["source"] or "")
+        if JUNK_SOURCE_RE.search(it["source"]):
+            continue
         t = it["title"]
         tags = econ_tags(t) if lang == "en" else ko_tags(t)
         tags = [x for x in tags if x not in ("주식·투자", "매매·포지션")]
@@ -162,8 +167,9 @@ def main():
         # 이전 실행분(48시간 안) + 새로 받은 것 → 같은 소식 묶기
         prev = []
         for i in old.get(lang, []):
-            if i.get("ts", 0) < cutoff or JUNK_RE.search(i.get("title", "")):
+            if i.get("ts", 0) < cutoff or JUNK_RE.search(i.get("title", "")) or JUNK_SOURCE_RE.search(i.get("source", "")):
                 continue
+            i["source"] = re.sub(r"^www\.", "", i.get("source") or "")
             if lang == "ko":                       # 바뀐 기준으로 주제 다시 판정
                 i["tags"] = ko_tags(i["title"])[:4]
                 if not i["tags"]:
