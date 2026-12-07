@@ -24,8 +24,21 @@ RECENT_DAYS = 3        # 최근 며칠
 QUIET_DAYS = 62        # 그 전 조용했어야 하는 기간(약 2달)
 QUIET_MAX = 1          # 조용한 기간에 허용하는 기사 수
 RESCAN_H = 20
-NEWS_MIN_X = 1.5       # 후보: 뉴스 급증 최소 배수
-FLOW_MIN_X = 1.2       # 후보: 수급(거래대금) 급증 최소 배수
+NEWS_MIN_X = 2.0       # 후보: 뉴스 급증 최소 배수
+FLOW_MIN_X = 1.3       # 후보: 수급(거래대금) 급증 최소 배수
+RECENT_MIN = 2         # 후보: 최근 3일 진짜 뉴스 최소 건수
+CAP = 90               # 검색 결과가 이만큼 차면 '늘 뉴스가 많은 종목'(평소 대비 계산 불가)
+
+# 시세·차트·옵션·공시 양식 같은 정보 페이지(뉴스 아님)
+PAGE_RE = re.compile(r"stock price, news|news, quote|quote & history|stock chart|interactive stock chart|options chain|"
+                     r"seasonal returns|\bform (144|4|3|8-k|10-q|13g|13d)\b|\d{6}[cp]\d{8}|\b(put|call)\b \(|dividend history|"
+                     r"stock forum|advanced charts|earnings call transcript|tokenized|live chart|price today|quotes & news|"
+                     r"stock quote|historical prices|market cap|financials|\bcdr\b|\.[a-z]{1,2}\)", re.I)
+# 회사 이야기로 볼 수 있는 표현(이름이 사람·지명·행사와 겹치는 경우 거르기)
+BIZ_RE = re.compile(r"stock|shares|\binc\b|corp|company|\bco\b|earnings|revenue|profit|sales|guidance|outlook|ceo|cfo|"
+                    r"deal|acqui|merger|contract|investor|analyst|quarter|\bq[1-4]\b|nyse|nasdaq|dividend|ipo|launch|"
+                    r"announc|partner|lawsuit|fda|approv|trial|billion|million|\$\d|layoff|plant|factory|order|"
+                    r"expan|invest|chip|ai\b|data center|customer|product|recall|probe|price|tariff|buyback|spin", re.I)
 
 # '별다른 뉴스'가 아닌 자동 생성 기사(기관 보유 변경·목표가·평범한 주가 등락·거래량 등)
 NOISE_RE = re.compile(
@@ -51,6 +64,8 @@ CATALYST_RE = re.compile(r"earnings|results|guidance|revenue|profit|contract|dea
 
 
 def real_news(title, src):
+    if NOISE_SOURCES.search(src or "") or PAGE_RE.search(title):
+        return False
     if NOISE_SOURCES.search(src or ""):
         return False
     if NOISE_RE.search(title):
@@ -75,23 +90,30 @@ def scan_ticker(tk, name, now):
     ① 조용했어야 할 2달 구간을 먼저 보고, 기사가 많으면 바로 제외 ② 조용했던 종목만 최근 3일 검색"""
     name_rx = re.compile(r"\b" + re.escape(name) + r"\b", re.I)
     tk_rx = re.compile(r"(?<![A-Za-z])\$?" + re.escape(tk) + r"(?![A-Za-z])")
-    hit = lambda t: name_rx.search(t) or (len(tk) >= 2 and tk_rx.search(t))
+    paren_rx = re.compile(r"[($:]\s*" + re.escape(tk) + r"\b")
+    # 제목에 '(티커)'·'$티커'가 있거나, 회사명 + 회사 이야기 표현이 함께 있어야 인정
+    hit = lambda t: bool(paren_rx.search(t)) or (bool(name_rx.search(t)) and bool(BIZ_RE.search(name_rx.sub(" ", t))))
+    norm = lambda t: re.sub(r"[^a-z0-9]+", "", t.lower())[:60]
     today = now.astimezone(KST).date()
     q_start = now - timedelta(days=RECENT_DAYS + QUIET_DAYS + 1)
     q_end = now - timedelta(days=RECENT_DAYS)
     items = _search(name, q_start, q_end)
-    quiet = 0
+    quiet, seen_q = 0, set()
     for title, it, src in items:
-        if not it["date"] or not hit(title) or not real_news(title, src):
+        if not it["date"] or not hit(title) or not real_news(title, src) or norm(title) in seen_q:
             continue
+        seen_q.add(norm(title))
         days = (today - it["date"].astimezone(KST).date()).days
         if RECENT_DAYS < days <= RECENT_DAYS + QUIET_DAYS:
             quiet += 1
+    if len(items) >= CAP:
+        return [], quiet, len(items)          # 늘 뉴스가 많은 종목: 평소 대비 급증을 잴 수 없어 제외
     time.sleep(2.5)
-    recent = []
+    recent, seen_r = [], set()
     for title, it, src in _search(name, now - timedelta(days=RECENT_DAYS + 1)):
-        if not it["date"] or not hit(title) or not real_news(title, src):
+        if not it["date"] or not hit(title) or not real_news(title, src) or norm(title) in seen_r:
             continue
+        seen_r.add(norm(title))
         days = (today - it["date"].astimezone(KST).date()).days
         if 0 <= days <= RECENT_DAYS:
             recent.append({"title": title[:200], "url": it["link"], "source": src or "뉴스", "days": days,
@@ -107,7 +129,7 @@ def main():
     sectors = [s["sym"] for s in top]
     last = old.get("scannedAt")
     fresh = last and (now - datetime.strptime(last, "%Y-%m-%d %H:%M UTC").replace(tzinfo=timezone.utc)) < timedelta(hours=RESCAN_H)
-    if fresh and old.get("sectors") == sectors and old.get("v") == 5:
+    if fresh and old.get("sectors") == sectors and old.get("v") == 6:
         print("최근 검사 결과가 있어 건너뜁니다(하루 한 번).")
         return
 
@@ -171,10 +193,11 @@ def main():
             recent, quiet, _ = r
             news_x = (len(recent) / RECENT_DAYS) / (max(quiet, 1) / QUIET_DAYS)
             flow_x, ex5 = f
-            if news_x < NEWS_MIN_X or flow_x < FLOW_MIN_X:
+            if news_x < NEWS_MIN_X or flow_x < FLOW_MIN_X or len(recent) < RECENT_MIN:
                 continue
-            first = max(x["days"] for x in recent)
-            hits.append({"t": tk, "name": name, "days": first, "quiet": quiet, "recentN": len(recent),
+            by_day = [sum(1 for x in recent if x["days"] == k) for k in range(RECENT_DAYS + 1)]
+            first = min(k for k in range(RECENT_DAYS + 1) if by_day[k] == max(by_day))   # 기사가 가장 많이 나온 날(같으면 최근)
+            hits.append({"t": tk, "name": name, "days": first, "byDay": by_day, "quiet": quiet, "recentN": len(recent),
                          "newsX": round(news_x, 1), "flowX": flow_x, "ex5": ex5,
                          "score": score(news_x, flow_x, ex5),
                          "news": sorted(recent, key=lambda x: x["days"])[:3]})
@@ -189,8 +212,8 @@ def main():
         return
     with open("newsflash.json", "w", encoding="utf-8") as f:
         stats = {tk: ([len(r[0]), r[1], r[2]] + list(fcache.get(tk) or []) if r else None) for tk, r in cache.items()}   # [최근3일, 그전2달, 전체, 수급배수, 5일초과] 진단용
-        json.dump({"scannedAt": now.strftime("%Y-%m-%d %H:%M UTC"), "sectors": sectors, "stats": stats, "subNames": sub_names, "v": 5,
-                   "rule": {"recentDays": RECENT_DAYS, "quietDays": QUIET_DAYS, "newsMinX": NEWS_MIN_X, "flowMinX": FLOW_MIN_X},
+        json.dump({"scannedAt": now.strftime("%Y-%m-%d %H:%M UTC"), "sectors": sectors, "stats": stats, "subNames": sub_names, "v": 6,
+                   "rule": {"recentDays": RECENT_DAYS, "quietDays": QUIET_DAYS, "newsMinX": NEWS_MIN_X, "flowMinX": FLOW_MIN_X, "recentMin": RECENT_MIN},
                    "subs": out}, f, ensure_ascii=False, separators=(",", ":"))
     print(f"검사 종목 {len(cache)}개, 해당 {sum(len(v) for v in out.values())}건 — newsflash.json 저장")
 
