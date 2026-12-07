@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-07 03:54 UTC",
+ "lastUpdated": "2026-12-07 04:19 UTC",
  "channels": {
   "dalio": [
    {
@@ -102,12 +102,12 @@
    }
   ]
  },
- "lastDeep": "2026-12-06 22:47 UTC",
+ "lastDeep": "2026-12-07 04:19 UTC",
  "counts": {
   "dalio": {
-   "total": 414,
+   "total": 415,
    "podcast": 56,
-   "news": 343,
+   "news": 344,
    "youtube": 15
   },
   "ackman": {
@@ -116,9 +116,9 @@
    "podcast": 50
   },
   "druckenmiller": {
-   "total": 247,
+   "total": 248,
    "podcast": 24,
-   "news": 223
+   "news": 224
   },
   "wood": {
    "total": 669,
@@ -132,29 +132,29 @@
    "podcast": 25
   },
   "loeb": {
-   "total": 70,
-   "news": 64,
+   "total": 71,
+   "news": 65,
    "podcast": 6
   },
   "klarman": {
-   "total": 83,
+   "total": 84,
    "podcast": 36,
-   "news": 47
+   "news": 48
   },
   "marks": {
-   "total": 128,
-   "news": 106,
-   "podcast": 22
+   "total": 130,
+   "news": 107,
+   "podcast": 23
   },
   "li_lu": {
-   "total": 28,
-   "news": 15,
+   "total": 29,
+   "news": 16,
    "podcast": 13
   },
   "einhorn": {
-   "total": 74,
+   "total": 75,
    "podcast": 13,
-   "news": 61
+   "news": 62
   }
  },
  "sourceStats": {
@@ -165,20 +165,26 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 30,
-   "ok": 30,
+   "req": 125,
+   "ok": 125,
    "fail": 0,
-   "items": 624
+   "items": 1202
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 17,
-   "fail": 3,
-   "items": 107
+   "ok": 20,
+   "fail": 0,
+   "items": 118
+  },
+  "애플 팟캐스트": {
+   "req": 5,
+   "ok": 5,
+   "fail": 0,
+   "items": 171
   }
  },
  "youtubeSearch": false,
- "deepCursor": 5,
+ "deepCursor": 0,
  "stance": {
   "druckenmiller": {
    "label": "🎯 경계 속 저가 매수",
@@ -226,11 +232,11 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(68/120건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
+   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(69/121건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
    "evidence": {
-    "items90": 120,
+    "items90": 121,
     "bull": 6,
-    "bear": 68,
+    "bear": 69,
     "buyW": 8.5,
     "trimW": 25.6
    },
@@ -306,9 +312,9 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q2",
-   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(10/39건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
+   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(10/40건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
    "evidence": {
-    "items90": 39,
+    "items90": 40,
     "bull": 3,
     "bear": 10,
     "buyW": 17.1,
