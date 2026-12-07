@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-07 01:19 UTC",
+ "lastUpdated": "2026-12-07 01:32 UTC",
  "channels": {
   "dalio": [
    {
@@ -116,20 +116,20 @@
    "podcast": 50
   },
   "druckenmiller": {
-   "total": 248,
+   "total": 247,
    "podcast": 24,
-   "news": 224
+   "news": 223
   },
   "wood": {
-   "total": 665,
-   "news": 612,
+   "total": 666,
+   "news": 613,
    "podcast": 47,
    "youtube": 6
   },
   "tepper": {
-   "total": 159,
-   "podcast": 25,
-   "news": 134
+   "total": 160,
+   "news": 135,
+   "podcast": 25
   },
   "loeb": {
    "total": 68,
@@ -168,13 +168,13 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 624
+   "items": 623
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 120
+   "items": 123
   }
  },
  "youtubeSearch": false,
