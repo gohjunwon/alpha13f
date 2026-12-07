@@ -1,0 +1,128 @@
+"""월가 섹터 관심도 지수(최근 1달) — AI 미사용, 섹터·세부섹터 ETF의 시장 자료로 계산해 sectors.json에 저장.
+
+관심도 지수 = 거래대금 지수 50% + 상대강도 50%
+  - 거래대금 지수 : 최근 5거래일 평균 거래대금 ÷ (1달 전 이전 60거래일 평균 거래대금) × 100
+                    돈이 평소보다 얼마나 몰리는지 (100 = 평소 수준)
+  - 상대강도      : (ETF ÷ S&P 500)을 1달 전 = 100으로 맞춘 값
+                    시장보다 얼마나 더 오르는지 (100 = 시장과 같음)
+1달 전 대비 지수가 가장 많이 오른 섹터 3개와, 그 섹터의 모든 세부섹터를 보여 줍니다.
+"""
+import json
+import time
+import urllib.parse
+from datetime import datetime, timezone
+
+from fetch_social import http_get
+
+WINDOW = 21        # 약 1달(거래일)
+BASE = 60          # 비교 기준 기간(거래일)
+
+# 섹터(SPDR 섹터 ETF)와 세부섹터(테마·업종 ETF)
+SECTORS = [
+    ("XLK", "기술", [("SMH", "반도체"), ("IGV", "소프트웨어"), ("CIBR", "사이버보안"), ("SKYY", "클라우드"),
+                    ("AIQ", "인공지능"), ("BOTZ", "로봇·자동화"), ("QTUM", "양자컴퓨팅"), ("DTCR", "데이터센터·디지털 인프라"),
+                    ("SNSR", "사물인터넷")]),
+    ("XLC", "커뮤니케이션", [("FDN", "인터넷"), ("SOCL", "소셜미디어"), ("IYZ", "통신"), ("ESPO", "게임·e스포츠")]),
+    ("XLY", "임의소비재", [("XRT", "소매"), ("ITB", "주택건설"), ("DRIV", "전기차·자율주행"), ("PEJ", "레저·엔터테인먼트"),
+                        ("IBUY", "온라인 쇼핑"), ("BJK", "카지노·게임")]),
+    ("XLF", "금융", [("KRE", "지역은행"), ("KBE", "은행"), ("KIE", "보험"), ("IAI", "증권·거래소"), ("KCE", "자본시장"),
+                    ("FINX", "핀테크"), ("BLOK", "블록체인"), ("WGMI", "비트코인 채굴")]),
+    ("XLV", "헬스케어", [("XBI", "바이오(중소형)"), ("IBB", "바이오(대형)"), ("PPH", "제약"), ("IHI", "의료기기"),
+                      ("IHF", "헬스케어 서비스"), ("ARKG", "유전체")]),
+    ("XLI", "산업재", [("ITA", "방산·항공우주"), ("XAR", "항공우주·방산(동일가중)"), ("SHLD", "방산 기술"), ("UFO", "우주"),
+                     ("IYT", "운송"), ("JETS", "항공사"), ("PAVE", "인프라 건설"), ("GRID", "전력망·스마트그리드"),
+                     ("AIRR", "미국 제조업 부흥")]),
+    ("XLE", "에너지", [("XOP", "석유·가스 생산"), ("OIH", "원유 서비스"), ("CRAK", "정유"), ("AMLP", "파이프라인(MLP)"),
+                     ("URA", "우라늄"), ("NLR", "원자력"), ("TAN", "태양광"), ("FAN", "풍력"), ("ICLN", "청정에너지")]),
+    ("XLB", "소재", [("GDX", "금광"), ("SIL", "은광"), ("COPX", "구리"), ("LIT", "리튬·배터리"), ("REMX", "희토류·전략금속"),
+                    ("SLX", "철강"), ("PICK", "금속·광업"), ("MOO", "농업"), ("WOOD", "목재")]),
+    ("XLP", "필수소비재", [("PBJ", "식음료"), ("MOO", "농업"), ("KXI", "글로벌 필수소비재")]),
+    ("XLU", "유틸리티", [("NLR", "원자력"), ("GRID", "전력망·스마트그리드"), ("FIW", "수도·물"), ("PHO", "물 인프라"),
+                       ("ICLN", "청정에너지")]),
+    ("XLRE", "부동산", [("SRVR", "데이터센터·통신탑 리츠"), ("INDS", "물류 리츠"), ("REZ", "주거 리츠"), ("REM", "모기지 리츠")]),
+]
+
+
+def history(sym):
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?range=6mo&interval=1d"
+    r = json.loads(http_get(url))["chart"]["result"][0]
+    q = r["indicators"]["quote"][0]
+    rows = []
+    for t, c, v in zip(r["timestamp"], q["close"], q["volume"]):
+        if c is not None and v:
+            rows.append((datetime.fromtimestamp(t, tz=timezone.utc).strftime("%Y-%m-%d"), c, v))
+    return rows
+
+
+def attention(rows, spy):
+    """날짜별 관심도 지수 시계열(최근 WINDOW+1 거래일)"""
+    spy_map = dict((d, c) for d, c, _ in spy)
+    rows = [r for r in rows if r[0] in spy_map]
+    if len(rows) < WINDOW + BASE + 5:
+        return None
+    dv = [c * v for _, c, v in rows]
+    start = len(rows) - WINDOW - 1                      # 1달 전 지점
+    base_dv = sum(dv[start - BASE:start]) / BASE
+    rs0 = rows[start][1] / spy_map[rows[start][0]]
+    series = []
+    for i in range(start, len(rows)):
+        d, c, _ = rows[i]
+        vol_idx = sum(dv[i - 4:i + 1]) / 5 / base_dv * 100
+        rs_idx = (c / spy_map[d]) / rs0 * 100
+        series.append({"d": d, "v": round(0.5 * vol_idx + 0.5 * rs_idx, 1),
+                       "vol": round(vol_idx, 1), "rs": round(rs_idx, 2)})
+    last, first = series[-1], series[0]
+    ret = (rows[-1][1] / rows[start][1] - 1) * 100
+    return {"series": series, "now": last["v"], "start": first["v"], "chg": round(last["v"] - first["v"], 1),
+            "volX": round(last["vol"] / 100, 2), "rel": round(last["rs"] - 100, 2), "ret": round(ret, 2),
+            "price": round(rows[-1][1], 2), "asOf": rows[-1][0]}
+
+
+def main():
+    syms = {"SPY"}
+    for s, _, subs in SECTORS:
+        syms.add(s)
+        syms.update(x for x, _ in subs)
+    hist = {}
+    for sym in sorted(syms):
+        try:
+            hist[sym] = history(sym)
+        except Exception as e:
+            print(f"  {sym} 실패: {e}")
+        time.sleep(0.8)
+    print(f"받은 ETF {len(hist)}/{len(syms)}개")
+    spy = hist.get("SPY")
+    if not spy:
+        print("S&P 500 자료가 없어 계산하지 않습니다.")
+        return
+
+    out = []
+    for sym, name, subs in SECTORS:
+        a = attention(hist.get(sym, []), spy)
+        if not a:
+            print(f"  {name}({sym}) 계산 불가")
+            continue
+        sub_out = []
+        for ssym, sname in subs:
+            sa = attention(hist.get(ssym, []), spy)
+            if sa:
+                sub_out.append({"sym": ssym, "name": sname, **sa})
+        sub_out.sort(key=lambda x: -x["chg"])
+        out.append({"sym": sym, "name": name, **a, "subs": sub_out})
+    out.sort(key=lambda x: -x["chg"])
+    for k, s in enumerate(out, 1):
+        print(f"  {k}. {s['name']}({s['sym']}) 지수 {s['now']} ({s['chg']:+}) · 세부 {len(s['subs'])}개")
+
+    result = {
+        "lastUpdated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "window": WINDOW,
+        "top": out[:3],
+        "others": [{k: s[k] for k in ("sym", "name", "now", "chg")} for s in out[3:]],
+    }
+    with open("sectors.json", "w", encoding="utf-8") as f:
+        json.dump(result, f, ensure_ascii=False, separators=(",", ":"))
+    print("sectors.json 저장 완료")
+
+
+if __name__ == "__main__":
+    main()
