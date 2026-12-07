@@ -103,7 +103,7 @@
           <h2 class="text-lg font-bold text-white">🔥 최근 1달 월가 관심 상승 섹터 TOP 3</h2>
           <span id="secUpdated" class="text-[11px] text-slate-500"></span>
         </div>
-        <p class="text-xs text-slate-400 mt-1"><b class="text-slate-200">관심도 지수</b> = 거래대금 지수 50% + 상대강도 50% (AI 미사용). 거래대금 지수는 최근 5거래일 거래대금이 평소(1달 전 이전 60거래일 중앙값)의 몇 배인지(평소=100), 상대강도는 S&amp;P 500보다 얼마나 더 올랐는지(1달 전=100)입니다. 최근 1달 평균 관심도가 평소(100)보다 가장 높았던 섹터 3개와 그 안의 세부섹터 전체를 보여 줍니다. 섹터·세부섹터는 대표 ETF로 잽니다.</p>
+        <p class="text-xs text-slate-400 mt-1"><b class="text-slate-200">관심도 지수</b> = 거래대금 쏠림 50% + 상대강도 50% (AI 미사용). 거래대금 쏠림은 평소(1달 전 이전 60거래일) 대비 거래대금 증가율이 시장 전체(S&amp;P 500)보다 얼마나 큰지(시장과 같으면 100), 상대강도는 S&amp;P 500보다 얼마나 더 올랐는지(1달 전=100)입니다. 하루짜리 급증에 흔들리지 않도록 5거래일 중앙값을 씁니다. 최근 1달 평균 관심도가 평소(100)보다 가장 높았던 섹터 3개와 그 안의 세부섹터 전체를 보여 줍니다. 섹터·세부섹터는 대표 ETF로 잽니다.</p>
         <div id="secCards" class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4"></div>
         <p id="secOthers" class="text-[11px] text-slate-500 mt-3"></p>
       </div>
@@ -306,7 +306,7 @@
           </div>
           <p class="text-[11px] text-slate-500 -mt-0.5">1달 평균 관심도 (평소=100)</p>
           ${idxSpark(s.series, 240, 44)}
-          <p class="text-[11px] text-slate-400 mt-1">거래대금 평소의 ${s.volX}배 · S&amp;P 대비 ${pctTxt(s.rel)} · 세부섹터 ${s.subs.length}개</p>
+          <p class="text-[11px] text-slate-400 mt-1">거래대금 쏠림 ${s.volX}배 · S&amp;P 대비 ${pctTxt(s.rel)} · 세부섹터 ${s.subs.length}개</p>
         </button>`).join('');
       const others = (secData.others || []);
       document.getElementById('secOthers').innerHTML = others.length ? '나머지 섹터(1달 평균 관심도): ' + others.map(o => `${esc(o.name)} ${o.avg.toFixed(1)}`).join(' · ') : '';
@@ -325,7 +325,7 @@
           <table class="w-full text-left">
             <thead><tr class="border-b border-slate-700">
               <th class="py-2 pr-3">순위</th><th class="py-2 pr-3">세부섹터 (ETF)</th><th class="py-2 pr-3 text-right whitespace-nowrap">1달 평균</th>
-              <th class="py-2 pr-3 text-right whitespace-nowrap">현재</th><th class="hidden sm:table-cell py-2 pr-3 text-right">거래대금</th><th class="hidden sm:table-cell py-2 pr-3 text-right">S&amp;P 대비</th>
+              <th class="py-2 pr-3 text-right whitespace-nowrap">현재</th><th class="hidden sm:table-cell py-2 pr-3 text-right">거래대금 쏠림</th><th class="hidden sm:table-cell py-2 pr-3 text-right">S&amp;P 대비</th>
               <th class="hidden sm:table-cell py-2 pr-3 text-right">1달 수익률</th><th class="py-2" style="min-width:90px">추이</th></tr></thead>
             <tbody class="divide-y divide-slate-800">
               ${s.subs.map((x, i) => `<tr>
@@ -341,7 +341,7 @@
           </table>
         </div>
         <p class="text-[11px] text-slate-500 mt-2 sm:hidden">거래대금·S&amp;P 대비·수익률은 화면을 가로로 돌리거나 PC에서 보입니다.</p>
-        <p class="text-[11px] text-slate-500 mt-3">거래대금 = 최근 5거래일 거래대금 ÷ 평소(60거래일 평균). 1.0배가 평소 수준입니다. 지수 100은 평소 수준이며, 높을수록 돈이 몰리고 시장보다 강하다는 뜻입니다. 순위는 최근 1달 평균 관심도 순입니다. 투자 권유 아님.</p>`;
+        <p class="text-[11px] text-slate-500 mt-3">거래대금 쏠림 = (평소 대비 거래대금 증가율) ÷ (S&amp;P 500의 증가율). 1.0배면 시장과 같고, 2.0배면 시장보다 두 배로 돈이 몰렸다는 뜻입니다. 지수 100은 평소 수준이며, 높을수록 돈이 몰리고 시장보다 강하다는 뜻입니다. 순위는 최근 1달 평균 관심도 순입니다. 투자 권유 아님.</p>`;
       if (!window.Chart) return;
       if (secChart) secChart.destroy();
       const labels = s.series.map(p => p.d.slice(5));
