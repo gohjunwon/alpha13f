@@ -67,6 +67,35 @@ CATALYST_RE = re.compile(r"earnings|results|guidance|revenue|profit|contract|dea
                          r"lawsuit|probe|investigation|recall|bankrupt|spin.?off|ipo|offering|tariff|ban|sanction", re.I)
 
 
+# 악재·호재 판별(제목 표현)
+BAD_RE = re.compile(
+    r"layoff|lay off|job cuts?|workforce reduction|cuts? \d+%? (of )?(jobs|staff|workforce)|restructur|"
+    r"lawsuit|class action|sued|sues|investigat|probe|subpoena|sec charges|fraud|indict|settle(ment)?|"
+    r"data breach|breach|hack|cyberattack|outage|recall|warning letter|fda rejects|complete response letter|crl\b|"
+    r"fails?|failed|halt|suspend|delay|postpone|terminat|cancel|withdraw|"
+    r"miss(es|ed)?\b|below (estimates|expectations)|disappoint|weak|slump|plunge|tumble|sink|slide|falls?\b|drops?\b|"
+    r"cuts? (its |full-year )?(guidance|outlook|forecast|dividend)|lowers? (guidance|outlook|forecast)|dividend cut|"
+    r"suspends? dividend|loss widens|wider loss|impairment|write-?down|going concern|bankrupt|chapter 11|default|"
+    r"downgrad|short seller|short report|delist|dilut|at-the-market|atm offering|share offering|stock offering|"
+    r"secondary offering|convertible notes|notes offering|resigns|steps down|ousted|exits? as ceo|tariff hit|ban on|"
+    r"cuts? (q\\d |its )?(output|production|capacity|shipments)|idles?|closes? (plant|mill|facility|stores)",
+    re.I)
+GOOD_RE = re.compile(
+    r"wins?\b|won\b|award|contract|deal\b|order|partner|collaborat|agreement|approv|clearance|cleared|"
+    r"beats?\b|tops?\b|above (estimates|expectations)|record|raises? (guidance|outlook|forecast|dividend)|"
+    r"boosts? (guidance|outlook)|upgrad|launch|unveil|introduc|expands?|expansion|growth|surges?|jumps?|soars?|"
+    r"rall(y|ies)|buyback|repurchase|acquires|to acquire|breakthrough|positive (data|results)|meets primary endpoint|"
+    r"strong|accelerat|milestone|selected|adopt|first\b",
+    re.I)
+
+
+def news_tone(titles):
+    bad = sum(1 for t in titles if BAD_RE.search(t) and not GOOD_RE.search(t))
+    good = sum(1 for t in titles if GOOD_RE.search(t) and not BAD_RE.search(t))
+    mixed = sum(1 for t in titles if GOOD_RE.search(t) and BAD_RE.search(t))
+    return good, bad, mixed
+
+
 def real_news(title, src):
     if NOISE_SOURCES.search(src or "") or PAGE_RE.search(title):
         return False
@@ -133,7 +162,7 @@ def main():
     sectors = [s["sym"] for s in top]
     last = old.get("scannedAt")
     fresh = last and (now - datetime.strptime(last, "%Y-%m-%d %H:%M UTC").replace(tzinfo=timezone.utc)) < timedelta(hours=RESCAN_H)
-    if fresh and old.get("sectors") == sectors and old.get("v") == 6:
+    if fresh and old.get("sectors") == sectors and old.get("v") == 7:
         print("최근 검사 결과가 있어 건너뜁니다(하루 한 번).")
         return
 
@@ -170,6 +199,7 @@ def main():
         return round(s_news + s_flow + s_room, 1)
 
     cache, fcache, out, fails = {}, {}, {}, 0
+    skipped_bad = []
     for ssym, sname, xsym, xname in subs:
         hits = []
         for tk, name in MEMBERS.get(xsym, []):
@@ -203,9 +233,15 @@ def main():
             flow_x, ex5 = f
             if news_x < NEWS_MIN_X or flow_x < FLOW_MIN_X or len(recent) < RECENT_MIN:
                 continue
+            # 악재로 뉴스·거래가 몰린 종목은 제외
+            good, bad, mixed = news_tone([x["title"] for x in recent])
+            if bad > good or (bad and ex5 < 0) or ex5 < -8:
+                skipped_bad.append((tk, good, bad, ex5, recent[0]["title"][:70]))
+                continue
             by_day = [sum(1 for x in recent if x["days"] == k) for k in range(RECENT_DAYS + 1)]
             first = min(k for k in range(RECENT_DAYS + 1) if by_day[k] == max(by_day))   # 기사가 가장 많이 나온 날(같으면 최근)
             hits.append({"t": tk, "name": name, "days": first, "byDay": by_day, "quiet": quiet, "recentN": len(recent),
+                         "good": good, "bad": bad,
                          "newsX": round(news_x, 1), "flowX": flow_x, "ex5": ex5,
                          "score": score(news_x, flow_x, ex5),
                          "news": sorted(recent, key=lambda x: x["days"])[:3]})
@@ -218,9 +254,12 @@ def main():
     if searched and fails > searched * 0.5 and old:
         print("절반 넘게 실패해 기존 결과를 유지합니다.")
         return
+    for x in skipped_bad:
+        print("  악재로 제외:", x)
     with open("newsflash.json", "w", encoding="utf-8") as f:
         stats = {tk: ([len(r[0]), r[1], r[2]] + list(fcache.get(tk) or []) if r else None) for tk, r in cache.items()}   # [최근3일, 그전2달, 전체, 수급배수, 5일초과] 진단용
-        json.dump({"scannedAt": now.strftime("%Y-%m-%d %H:%M UTC"), "sectors": sectors, "stats": stats, "subNames": sub_names, "v": 6,
+        json.dump({"scannedAt": now.strftime("%Y-%m-%d %H:%M UTC"), "sectors": sectors, "stats": stats, "subNames": sub_names,
+                   "skippedBad": [{"t": t, "good": g, "bad": b, "ex5": e, "title": ti} for t, g, b, e, ti in skipped_bad], "v": 7,
                    "rule": {"recentDays": RECENT_DAYS, "quietDays": QUIET_DAYS, "newsMinX": NEWS_MIN_X, "flowMinX": FLOW_MIN_X, "recentMin": RECENT_MIN},
                    "subs": out}, f, ensure_ascii=False, separators=(",", ":"))
     print(f"검사 종목 {len(cache)}개, 해당 {sum(len(v) for v in out.values())}건 — newsflash.json 저장")
