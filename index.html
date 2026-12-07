@@ -107,6 +107,7 @@
         <div id="secCards" class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4"></div>
         <p id="secOthers" class="text-[11px] text-slate-500 mt-3"></p>
       </div>
+      <div class="glass-card rounded-xl p-5 sm:p-6" id="flashTop"></div>
       <div class="glass-card rounded-xl p-5 sm:p-6" id="secDetail"></div>
     </div>
 
@@ -317,38 +318,63 @@
         </button>`).join('');
       const others = (secData.others || []);
       document.getElementById('secOthers').innerHTML = others.length ? '나머지 섹터(관심 점수): ' + others.map(o => `${esc(o.name)} ${o.score >= 0 ? '+' : ''}${o.score.toFixed(1)}`).join(' · ') : '';
+      flashTop();
       renderSecDetail(top[secSel]);
     }
     // 2달 넘게 조용하다 최근 3일 안에 뉴스가 나온 종목
     function dayLabel(d) { return d === 0 ? '오늘' : `${d}일 전`; }
     function flashChips(sym) {
       const hits = (flashData && flashData.subs && flashData.subs[sym]) || [];
-      return hits.map(h => `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/40 text-[11px] whitespace-nowrap"><b class="text-amber-200">${esc(h.t)}</b><span class="text-amber-300/90">${dayLabel(h.days)}</span></span>`).join(' ');
+      return hits.slice(0, 3).map(h => `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/40 text-[11px] whitespace-nowrap"><b class="text-amber-200">${esc(h.t)}</b><span class="text-amber-300/90">${h.score ?? ''}점·${dayLabel(h.days)}</span></span>`).join(' ') + (hits.length > 3 ? ` <span class="text-[11px] text-slate-500">외 ${hits.length - 3}</span>` : '');
     }
+    function flashCard(h, sub) {
+      const bar = (v, max, col) => `<span class="inline-block h-1.5 rounded-full align-middle" style="width:${Math.max(4, Math.min(v / max, 1) * 56)}px;background:${col}"></span>`;
+      return `
+        <div class="bg-slate-900/80 border border-slate-800 rounded-lg px-3 py-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-lg font-bold text-white tabular">${h.score}<span class="text-[11px] font-normal text-slate-400">점</span></span>
+            <b class="text-emerald-400 text-sm">${esc(h.t)}</b><span class="text-[12px] text-slate-300">${esc(h.name)}</span>
+            ${sub ? `<span class="text-[11px] text-slate-500">${esc(sub)}</span>` : ''}
+            <span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-200 text-[11px] font-semibold">${dayLabel(h.days)}부터 뉴스</span>
+          </div>
+          <div class="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-[12px] text-slate-300">
+            <span>📰 뉴스 평소의 <b class="text-white">${h.newsX}배</b> ${bar(h.newsX - 1, 3, '#338ced')} <span class="text-slate-500">(최근 3일 ${h.recentN}건 · 그 전 2달 ${h.quiet}건)</span></span>
+            <span>💰 거래대금 시장 대비 <b class="text-white">${h.flowX}배</b> ${bar(h.flowX - 1, 1.5, '#00a888')}</span>
+            <span>📈 5일 S&amp;P 대비 ${pctTxt(h.ex5)} ${h.ex5 <= 3 ? '<span class="text-emerald-300">(덜 반영)</span>' : h.ex5 >= 10 ? '<span class="text-amber-300">(이미 반영)</span>' : ''}</span>
+          </div>
+          ${h.news.map(n => `<a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener noreferrer" class="block text-[12px] text-slate-200 hover:text-emerald-300 mt-1">· ${esc(n.title)} <span class="text-slate-500">(${esc(n.source)}, ${dayLabel(n.days)})</span></a>`).join('')}
+        </div>`;
+    }
+    const FLASH_NOTE = () => `종목마다 <b class="text-slate-200">뉴스 급증</b>(최근 3일 하루 기사 수 ÷ 그 전 2달 평균, 40점) + <b class="text-slate-200">수급 급증</b>(최근 3거래일 거래대금 ÷ 평소, 시장 대비, 40점) + <b class="text-slate-200">주가 덜 반영</b>(5일 S&amp;P 대비가 낮을수록, 20점)으로 점수를 매깁니다. 뉴스 ${flashData && flashData.rule ? flashData.rule.newsMinX : 1.5}배·거래대금 ${flashData && flashData.rule ? flashData.rule.flowMinX : 1.2}배 이상만 후보입니다. 기관 보유 변경·목표가·평범한 주가 등락 같은 자동 생성 기사는 뉴스로 치지 않습니다(AI 미사용). 검사 ${esc((flashData && flashData.scannedAt) || '-')} · 하루 한 번`;
     function flashSection(s) {
       if (!flashData) return '';
       const rows = s.subs.map(x => ({ x, hits: (flashData.subs || {})[x.sym] || [] })).filter(r => r.hits.length);
       const scanned = s.subs.some(x => (flashData.subs || {})[x.sym] !== undefined);
       return `
         <div class="mt-6 border-t border-slate-800 pt-5">
-          <h4 class="text-sm font-bold text-white">🆕 2달 넘게 조용(또는 뜸)하다가 최근 3일 안에 뉴스가 나온 종목</h4>
-          <p class="text-[11px] text-slate-400 mt-0.5 mb-3">세부섹터 대표 종목마다 최근 65일 기사를 검사했습니다. 최근 3일(한국 날짜 기준 오늘~3일 전)에 기사가 나왔고, 그 전 약 2달 동안 기사가 ${flashData.rule ? flashData.rule.quietMax : 1}건 이하(<b class="text-amber-200">조용</b>)이거나 ${flashData.rule && flashData.rule.looseMax ? flashData.rule.looseMax : 6}건 이하(<b class="text-sky-300">뜸함</b>, 최근 2건 이상일 때만)였던 종목입니다. 기관 보유 변경·목표가·평범한 주가 등락 같은 자동 생성 기사는 뉴스로 치지 않습니다. '○일 전'은 이번에 처음 기사가 나온 날입니다. 검사 ${esc(flashData.scannedAt || '-')} (하루 한 번)</p>
+          <h4 class="text-sm font-bold text-white">🆕 뉴스 + 수급이 함께 늘고 아직 덜 오른 종목 — ${esc(s.name)}</h4>
+          <p class="text-[11px] text-slate-400 mt-0.5 mb-3">${FLASH_NOTE()}</p>
           ${!scanned ? '<p class="text-[12px] text-slate-500">이 섹터는 아직 검사 전입니다(다음 정기 검사 때 반영).</p>' :
-            rows.length ? `<div class="space-y-3">${rows.map(({ x, hits }) => `
+            rows.length ? `<div class="space-y-4">${rows.map(({ x, hits }) => `
               <div>
-                <p class="text-[12px] font-semibold text-slate-300 mb-1.5">${esc(x.name)} <span class="text-slate-500 font-normal">${esc(x.sym)}</span></p>
-                <div class="space-y-1.5">${hits.map(h => `
-                  <div class="bg-slate-900/80 border border-slate-800 rounded-lg px-3 py-2">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <b class="text-emerald-400 text-sm">${esc(h.t)}</b><span class="text-[12px] text-slate-300">${esc(h.name)}</span>
-                      <span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-200 text-[11px] font-semibold">${dayLabel(h.days)} 첫 기사</span>
-                      <span class="px-1.5 py-0.5 rounded text-[11px] border ${h.strict === false ? 'border-sky-500/40 text-sky-300' : 'border-amber-500/40 text-amber-200'}">${h.strict === false ? '뜸함' : '조용'}</span>
-                      <span class="text-[11px] text-slate-500">그 전 2달 기사 ${h.quiet}건</span>
-                    </div>
-                    ${h.news.map(n => `<a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener noreferrer" class="block text-[12px] text-slate-200 hover:text-emerald-300 mt-1">· ${esc(n.title)} <span class="text-slate-500">(${esc(n.source)}, ${dayLabel(n.days)})</span></a>`).join('')}
-                  </div>`).join('')}</div>
+                <p class="text-[12px] font-semibold text-slate-300 mb-1.5">${esc(x.name)} <span class="text-slate-500 font-normal">${esc(x.sym)} · ${hits.length}종목</span></p>
+                <div class="space-y-1.5">${hits.map(h => flashCard(h)).join('')}</div>
               </div>`).join('')}</div>` : '<p class="text-[12px] text-slate-500">조건에 맞는 종목이 없습니다.</p>'}
         </div>`;
+    }
+    function flashTop() {
+      const el = document.getElementById('flashTop');
+      if (!el) return;
+      if (!flashData || !secData) { el.innerHTML = ''; return; }
+      const names = {}; (secData.top || []).forEach(t => t.subs.forEach(x => names[x.sym] = `${t.name} › ${x.name}`));
+      const seen = new Set(), all = [];
+      Object.entries(flashData.subs || {}).forEach(([sym, hs]) => hs.forEach(h => { if (!seen.has(h.t)) { seen.add(h.t); all.push({ h, sub: names[sym] || sym }); } }));
+      all.sort((a, b) => b.h.score - a.h.score);
+      el.innerHTML = `
+        <h3 class="text-base font-bold text-white">🆕 뉴스·수급 동시 급증 종목 종합 TOP 10 <span class="text-sm font-normal text-slate-400">(상위 3개 섹터 전체)</span></h3>
+        <p class="text-[11px] text-slate-400 mt-0.5 mb-3">${FLASH_NOTE()}</p>
+        ${all.length ? `<div class="grid grid-cols-1 lg:grid-cols-2 gap-2">${all.slice(0, 10).map(({ h, sub }) => flashCard(h, sub)).join('')}</div>` : '<p class="text-[12px] text-slate-500">조건에 맞는 종목이 없습니다.</p>'}
+        <p class="text-[11px] text-slate-500 mt-3">참고용 신호이며 투자 권유가 아닙니다. 뉴스·수급이 함께 늘어난 뒤 주가가 따라가는 경우가 많지만, 악재 뉴스로 거래가 몰린 경우도 섞일 수 있으니 기사 제목을 꼭 확인하세요.</p>`;
     }
 
     function renderSecDetail(s) {
