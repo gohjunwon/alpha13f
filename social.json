@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-07 14:44 UTC",
+ "lastUpdated": "2026-12-07 15:36 UTC",
  "channels": {
   "dalio": [
    {
@@ -102,7 +102,7 @@
    }
   ]
  },
- "lastDeep": "2026-12-07 10:05 UTC",
+ "lastDeep": "2026-12-07 15:36 UTC",
  "counts": {
   "dalio": {
    "total": 419,
@@ -116,13 +116,13 @@
    "news": 401
   },
   "druckenmiller": {
-   "total": 251,
-   "news": 226,
+   "total": 252,
+   "news": 227,
    "podcast": 25
   },
   "wood": {
-   "total": 677,
-   "news": 624,
+   "total": 679,
+   "news": 626,
    "podcast": 47,
    "youtube": 6
   },
@@ -132,23 +132,23 @@
    "podcast": 25
   },
   "loeb": {
-   "total": 71,
-   "news": 65,
+   "total": 73,
+   "news": 67,
    "podcast": 6
   },
   "klarman": {
-   "total": 84,
+   "total": 86,
    "podcast": 36,
-   "news": 48
+   "news": 50
   },
   "marks": {
-   "total": 130,
-   "news": 108,
-   "podcast": 22
+   "total": 135,
+   "news": 112,
+   "podcast": 23
   },
   "li_lu": {
-   "total": 29,
-   "news": 16,
+   "total": 30,
+   "news": 17,
    "podcast": 13
   },
   "einhorn": {
@@ -162,23 +162,29 @@
    "req": 10,
    "ok": 10,
    "fail": 0,
-   "items": 149
+   "items": 150
   },
   "구글 뉴스": {
-   "req": 30,
-   "ok": 30,
+   "req": 125,
+   "ok": 125,
    "fail": 0,
-   "items": 609
+   "items": 1185
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 17,
-   "fail": 3,
-   "items": 106
+   "ok": 19,
+   "fail": 1,
+   "items": 109
+  },
+  "애플 팟캐스트": {
+   "req": 5,
+   "ok": 5,
+   "fail": 0,
+   "items": 171
   }
  },
  "youtubeSearch": false,
- "deepCursor": 5,
+ "deepCursor": 0,
  "stance": {
   "druckenmiller": {
    "label": "🎯 경계 속 저가 매수",
@@ -306,10 +312,10 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q2",
-   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(10/39건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
+   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(10/41건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
    "evidence": {
-    "items90": 39,
-    "bull": 3,
+    "items90": 41,
+    "bull": 4,
     "bear": 10,
     "buyW": 17.1,
     "trimW": 25.6
