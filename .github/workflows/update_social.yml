@@ -49,11 +49,15 @@ jobs:
         continue-on-error: true
         run: python fetch_sectors.py
 
+      - name: Quiet-then-news stocks in top sectors (daily, no AI)
+        continue-on-error: true
+        run: python fetch_newsflash.py
+
       - name: Commit and push social.json
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A social.json social/ economy.json sectors.json
+          git add -A social.json social/ economy.json sectors.json newsflash.json
           git diff --staged --quiet && exit 0
           git commit -q -m "chore: update investor remarks & social"
           for i in 1 2 3; do
