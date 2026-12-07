@@ -30,6 +30,8 @@ from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from xml.etree import ElementTree as ET
 
+import dedup
+
 KEEP_DAYS = 800          # 약 2년(13F 8개 분기) 보관
 MAX_PER_INVESTOR = 700
 DEEP_BATCH = 5           # 깊은 수집 1회에 처리할 투자자 수
@@ -132,6 +134,7 @@ GENERIC_NAME_WORDS = {"bank", "class", "inc", "corp", "american", "general", "un
                       "select", "series", "health", "street", "communications", "industries", "partners", "royalty"}
 
 STATS = {}
+LABEL_PRIO = {"인터뷰": 5, "SNS 언급 기사": 4, "본인 뉴스레터": 4, "유튜브 영상": 3, "팟캐스트": 3, "발언 기사": 2, "매매 분석 기사": 1}
 
 
 def stat(src, n=0, fail=False):
@@ -558,6 +561,23 @@ def compute_stance(inv, items, now):
     }
 
 
+ENTITIES = frozenset()
+
+
+def company_entities(invs):
+    """보유 종목의 티커·회사 첫 단어(중복 판정 때 '어느 회사 이야기인지' 구분용)"""
+    out = set()
+    for inv in invs:
+        for h in inv.get("holdings", []):
+            t = (h.get("ticker") or "").lower()
+            if len(t) >= 3:
+                out.add(t)
+            w = re.findall(r"[A-Za-z]+", h.get("name") or "")
+            if w and len(w[0]) >= 4 and w[0].lower() not in GENERIC_NAME_WORDS:
+                out.add(w[0].lower())
+    return frozenset(out - dedup.STOP)
+
+
 def load_json(path, default):
     try:
         with open(path, encoding="utf-8") as f:
@@ -588,6 +608,8 @@ def main():
     if deep_ids:
         meta["lastDeep"] = now.strftime("%Y-%m-%d %H:%M UTC")
     print("깊은 수집 대상:", sorted(deep_ids) or "없음")
+    global ENTITIES
+    ENTITIES = company_entities(invs)
 
     vids = youtube_channel_feeds()
     # 명단에서 빠진 투자자의 기록은 정리(현재 명단만 유지)
@@ -669,7 +691,11 @@ def main():
                 continue
             seen.add(key)
             final.append(i)
-        final = final[:MAX_PER_INVESTOR]
+        # 같은 내용을 여러 곳이 보도한 것은 하나로 묶기(대표 1건 + 다른 보도 목록)
+        name_words = {w.lower() for w in re.findall(r"[A-Za-z]+", inv["enName"])}
+        final = dedup.cluster(final, window_days=3, priority=lambda x: LABEL_PRIO.get(x.get("kindLabel"), 1),
+                              remove=name_words | {"billionaire", "investor", "hedge", "fund", "manager"},
+                              entities=ENTITIES)[:MAX_PER_INVESTOR]
         with open(f"social/{c.id}.json", "w", encoding="utf-8") as f:
             json.dump(final, f, ensure_ascii=False, separators=(",", ":"))
         kinds = {}

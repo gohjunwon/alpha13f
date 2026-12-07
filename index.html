@@ -31,6 +31,7 @@
       <div class="flex items-center gap-2">
         <button onclick="switchTab('investors')" id="tab-investors" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 text-slate-950 transition">TOP 10 투자자</button>
         <button onclick="switchTab('consensus')" id="tab-consensus" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">인기 종목 랭킹</button>
+        <button onclick="switchTab('news')" id="tab-news" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">48시간 경제뉴스</button>
       </div>
     </div>
   </header>
@@ -64,6 +65,19 @@
     </div>
 
     <!-- 뷰 2: 공통 보유 인기 종목 랭킹 -->
+    <!-- 48시간 경제뉴스 -->
+    <div id="view-news" class="hidden space-y-5">
+      <div class="glass-card rounded-xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="text-lg font-bold text-white">📰 최근 48시간 경제뉴스</h2>
+          <span id="newsUpdated" class="text-[11px] text-slate-500"></span>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">구글·빙 뉴스에서 금리·물가·증시·관세·고용·유가·AI 등 주제별로 모았습니다(AI 미사용). 같은 소식을 여러 언론이 보도하면 하나로 묶어 '외 n곳'으로 표시하고, 많이 보도될수록 🔥가 붙습니다. TOP 10 투자자 이름이나 그들의 보유 종목이 나오면 따로 표시합니다.</p>
+        <div id="marketStrip" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2 mt-4"></div>
+      </div>
+      <div class="glass-card rounded-xl p-5 sm:p-6" id="newsSection"><p class="text-xs text-slate-400">불러오는 중…</p></div>
+    </div>
+
     <div id="view-consensus" class="hidden space-y-6">
       <div class="glass-card rounded-xl p-6">
         <h2 class="text-lg font-bold text-white">월가 TOP 10 슈퍼투자자 공통 보유 랭킹</h2>
@@ -182,12 +196,121 @@
     function switchTab(tab) {
       document.getElementById('view-investors').classList.toggle('hidden', tab !== 'investors');
       document.getElementById('view-consensus').classList.toggle('hidden', tab !== 'consensus');
+      document.getElementById('view-news').classList.toggle('hidden', tab !== 'news');
+      document.getElementById('tab-news').className = tab === 'news' ? TAB_ON : TAB_OFF;
+      if (tab === 'news') loadEconomy();
       document.getElementById('tab-investors').className = tab === 'investors'
         ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 text-slate-950 transition'
         : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition';
       document.getElementById('tab-consensus').className = tab === 'consensus'
         ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 text-slate-950 transition'
         : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition';
+    }
+
+    const TAB_ON = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 text-slate-950 transition';
+    const TAB_OFF = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition';
+
+    // ---------- 48시간 경제뉴스 ----------
+    let econData = null;
+    let newsLang = 'ko', newsSort = 'new', newsTag = 'all', newsQuery = '', newsOnlyInv = false;
+    async function loadEconomy(force) {
+      if (econData && !force) return renderNews();
+      try {
+        const r = await fetch('./economy.json?t=' + Date.now());
+        econData = r.ok ? await r.json() : { ko: [], en: [], markets: [] };
+      } catch (e) { econData = { ko: [], en: [], markets: [] }; }
+      renderMarkets();
+      renderNews();
+    }
+    function timeAgo(ts) {
+      const m = Math.max(0, Math.round((Date.now() / 1000 - ts) / 60));
+      return m < 60 ? `${m}분 전` : (m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`);
+    }
+    function fmtNum(v) { return Math.abs(v) >= 1000 ? v.toLocaleString(undefined, { maximumFractionDigits: 0 }) : v.toLocaleString(undefined, { maximumFractionDigits: 2 }); }
+    function sparkSvg(arr, up) {
+      if (!arr || arr.length < 2) return '';
+      const mn = Math.min(...arr), mx = Math.max(...arr), w = 100, h = 24;
+      const pts = arr.map((v, i) => `${(i / (arr.length - 1) * w).toFixed(1)},${(h - (mx === mn ? h / 2 : (v - mn) / (mx - mn) * h)).toFixed(1)}`).join(' ');
+      return `<svg viewBox="0 0 ${w} ${h}" class="w-full h-6 mt-1" preserveAspectRatio="none"><polyline fill="none" stroke="${up ? '#34d399' : '#fb7185'}" stroke-width="1.5" points="${pts}"/></svg>`;
+    }
+    function renderMarkets() {
+      const el = document.getElementById('marketStrip');
+      const mk = (econData && econData.markets) || [];
+      el.innerHTML = mk.length ? mk.map(m => {
+        const up = m.chg >= 0;
+        return `<div class="bg-slate-900/80 border border-slate-800 rounded-lg px-2.5 py-2">
+          <p class="text-[10px] text-slate-400 truncate">${esc(m.name)}</p>
+          <p class="text-sm font-bold text-white">${m.unit === '$' ? '$' : ''}${fmtNum(m.price)}${m.unit === '%' ? '%' : (m.unit === '원' ? '원' : '')}</p>
+          <p class="text-[11px] font-semibold ${up ? 'text-emerald-400' : 'text-rose-400'}">${up ? '▲' : '▼'} ${Math.abs(m.chg)}% <span class="text-slate-500 font-normal">48시간</span></p>
+          ${sparkSvg(m.spark, up)}
+        </div>`;
+      }).join('') : '<p class="text-xs text-slate-500 col-span-full">시장 지표를 아직 받지 않았습니다.</p>';
+      document.getElementById('newsUpdated').textContent = econData && econData.lastUpdated ? `갱신: ${econData.lastUpdated}` : '';
+    }
+    function setNews(k, v) {
+      if (k === 'lang') { newsLang = v; newsTag = 'all'; }
+      if (k === 'sort') newsSort = v;
+      if (k === 'tag') newsTag = v;
+      if (k === 'inv') newsOnlyInv = !newsOnlyInv;
+      if (k === 'q') newsQuery = v;
+      renderNews();
+      if (k === 'q') { const b = document.getElementById('newsSearch'); if (b) { b.focus(); b.setSelectionRange(v.length, v.length); } }
+    }
+    function alsoHtml(it) {
+      if (!it.also || !it.also.length) return '';
+      return `<details class="mt-1.5"><summary class="text-[10px] text-slate-400 cursor-pointer select-none">같은 소식 ${it.alsoCount || it.also.length}곳 더 보도 ▾</summary>
+        <div class="flex flex-wrap gap-1 mt-1">${it.also.map(a => `<a href="${esc(safeUrl(a.u))}" target="_blank" rel="noopener noreferrer" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 hover:text-white">${esc(a.s || '링크')}</a>`).join('')}</div></details>`;
+    }
+    function renderNews() {
+      const el = document.getElementById('newsSection');
+      if (!econData) return;
+      const all = econData[newsLang] || [];
+      const holders = econData.holders || {};
+      const invName = id => (allInvestors.find(i => i.id === id) || {}).name || id;
+      const tagCount = {};
+      all.forEach(it => (it.tags || []).forEach(t => tagCount[t] = (tagCount[t] || 0) + 1));
+      const tags = Object.entries(tagCount).sort((a, b) => b[1] - a[1]).slice(0, 12);
+      const q = newsQuery.trim().toLowerCase();
+      let list = all.filter(it => (newsTag === 'all' || (it.tags || []).includes(newsTag))
+        && (!newsOnlyInv || (it.investors || []).length || (it.tickers || []).length)
+        && (!q || (it.title + ' ' + it.source + ' ' + (it.tags || []).join(' ') + ' ' + (it.tickers || []).join(' ')).toLowerCase().includes(q)));
+      list = newsSort === 'hot' ? [...list].sort((a, b) => (b.hot || 1) - (a.hot || 1) || b.ts - a.ts) : list;
+      const btn = (on, label, call, color) => `<button onclick="${call}" class="px-2.5 py-1 rounded text-[11px] font-semibold transition ${on ? (color || 'bg-emerald-500 text-slate-950') : 'text-slate-400 hover:text-white'}">${label}</button>`;
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <div class="flex gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800">
+            ${btn(newsLang === 'ko', `국내(한국어) ${(econData.ko || []).length}`, "setNews('lang','ko')", 'bg-sky-500 text-slate-950')}
+            ${btn(newsLang === 'en', `해외(영어) ${(econData.en || []).length}`, "setNews('lang','en')", 'bg-sky-500 text-slate-950')}
+          </div>
+          <div class="flex gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800">
+            ${btn(newsSort === 'new', '최신순', "setNews('sort','new')")}${btn(newsSort === 'hot', '많이 보도된 순 🔥', "setNews('sort','hot')")}
+          </div>
+          ${btn(newsOnlyInv, '⭐ TOP 10 투자자·보유 종목 관련만', "setNews('inv')", 'bg-amber-400 text-slate-950')}
+          <input id="newsSearch" value="${esc(newsQuery)}" oninput="setNews('q', this.value)" placeholder="뉴스 검색 (예: 금리, Nvidia, 관세)"
+            class="flex-1 min-w-[160px] bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div class="flex flex-wrap gap-1 mb-4">
+          ${btn(newsTag === 'all', `전체 ${all.length}`, "setNews('tag','all')", 'bg-slate-200 text-slate-950')}
+          ${tags.map(([t, n]) => btn(newsTag === t, `#${esc(t)} ${n}`, `setNews('tag','${esc(t)}')`, 'bg-slate-200 text-slate-950')).join('')}
+        </div>
+        <p class="text-[11px] text-slate-500 mb-2">${list.length}건 표시</p>
+        <div class="space-y-2 max-h-[70vh] overflow-y-auto pr-1">
+          ${list.length ? list.slice(0, 200).map(it => {
+            const fire = (it.hot || 1) >= 6 ? '🔥🔥' : ((it.hot || 1) >= 3 ? '🔥' : '');
+            const invs = (it.investors || []).map(id => `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px]">⭐ ${esc(invName(id))}</span>`).join(' ');
+            const ticks = (it.tickers || []).map(t => `<span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px]"><b class="text-emerald-400">${esc(t)}</b> <span class="text-slate-400">${esc((holders[t] || []).slice(0, 3).join('·'))} 보유</span></span>`).join(' ');
+            const tg = (it.tags || []).map(t => `<span class="px-1.5 py-0.5 rounded bg-slate-800/70 text-slate-400 text-[10px]">#${esc(t)}</span>`).join(' ');
+            return `<div class="bg-slate-900/80 border border-slate-800 hover:border-slate-600 rounded-lg px-3 py-2.5 transition">
+              <div class="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500">
+                <span>${timeAgo(it.ts)}</span><span>· ${esc(it.source)}</span>
+                ${it.alsoCount ? `<span class="text-slate-400">외 ${it.alsoCount}곳</span>` : ''}${fire ? `<span>${fire}</span>` : ''}
+              </div>
+              <a href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer" class="block text-xs sm:text-sm text-slate-100 hover:text-emerald-300 mt-1 leading-relaxed">${esc(it.title)}</a>
+              <div class="flex flex-wrap gap-1 mt-1.5">${invs} ${ticks} ${tg}</div>
+              ${alsoHtml(it)}
+            </div>`;
+          }).join('') : '<p class="text-xs text-slate-500 py-4">조건에 맞는 뉴스가 없습니다.</p>'}
+        </div>`;
     }
 
     function setChartType(type) {
@@ -632,6 +755,7 @@
           </div>
           <p class="text-xs text-slate-100 mt-1.5 leading-relaxed">${esc(it.title)}</p>
           ${(tickers || tags) ? `<div class="flex flex-wrap gap-1 mt-1.5">${tickers} ${tags}</div>` : ''}
+          ${it.alsoCount ? `<p class="text-[10px] text-slate-500 mt-1">같은 소식 ${it.alsoCount}곳 더 보도 · 하나로 묶음</p>` : ''}
         </a>`;
     }
 
@@ -752,6 +876,7 @@
       } catch (e) {}
     }
     setInterval(pollSocial, 5 * 60 * 1000);
+    setInterval(() => { if (!document.getElementById('view-news').classList.contains('hidden')) loadEconomy(true); }, 5 * 60 * 1000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pollSocial(); });
 
     initApp();
