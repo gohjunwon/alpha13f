@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-07 15:36 UTC",
+ "lastUpdated": "2026-12-07 16:32 UTC",
  "channels": {
   "dalio": [
    {
@@ -116,8 +116,8 @@
    "news": 401
   },
   "druckenmiller": {
-   "total": 252,
-   "news": 227,
+   "total": 255,
+   "news": 230,
    "podcast": 25
   },
   "wood": {
@@ -127,8 +127,8 @@
    "youtube": 6
   },
   "tepper": {
-   "total": 160,
-   "news": 135,
+   "total": 163,
+   "news": 138,
    "podcast": 25
   },
   "loeb": {
@@ -142,9 +142,9 @@
    "news": 50
   },
   "marks": {
-   "total": 135,
+   "total": 134,
    "news": 112,
-   "podcast": 23
+   "podcast": 22
   },
   "li_lu": {
    "total": 30,
@@ -165,22 +165,16 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 125,
-   "ok": 125,
+   "req": 30,
+   "ok": 30,
    "fail": 0,
-   "items": 1185
+   "items": 608
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 19,
-   "fail": 1,
-   "items": 109
-  },
-  "애플 팟캐스트": {
-   "req": 5,
-   "ok": 5,
+   "ok": 20,
    "fail": 0,
-   "items": 171
+   "items": 113
   }
  },
  "youtubeSearch": false,
@@ -192,11 +186,11 @@
    "tone": "경계",
    "flow": "매수 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 톤은 경계(11/37건) / 2026 Q3 13F에서 신규 SGI·NEM·B, 추가 STX·AMZN·FOXA 매수 / 축소 EWZ·INSM·TBBB",
+   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 톤은 경계(12/38건) / 2026 Q3 13F에서 신규 SGI·NEM·B, 추가 STX·AMZN·FOXA 매수 / 축소 EWZ·INSM·TBBB",
    "evidence": {
-    "items90": 37,
+    "items90": 38,
     "bull": 3,
-    "bear": 11,
+    "bear": 12,
     "buyW": 37.5,
     "trimW": 12.9
    },
@@ -312,9 +306,9 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q2",
-   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(10/41건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
+   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(10/40건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
    "evidence": {
-    "items90": 41,
+    "items90": 40,
     "bull": 4,
     "bear": 10,
     "buyW": 17.1,
