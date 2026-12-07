@@ -78,7 +78,7 @@ BAD_RE = re.compile(
     r"suspends? dividend|loss widens|wider loss|impairment|write-?down|going concern|bankrupt|chapter 11|default|"
     r"downgrad|short seller|short report|delist|dilut|at-the-market|atm offering|share offering|stock offering|"
     r"secondary offering|convertible notes|notes offering|resigns|steps down|ousted|exits? as ceo|tariff hit|ban on|"
-    r"cuts? (q\\d |its )?(output|production|capacity|shipments)|idles?|closes? (plant|mill|facility|stores)",
+    r"cuts? (q\d |its )?(output|production|capacity|shipments)|idles?|closes? (plant|mill|facility|stores)",
     re.I)
 GOOD_RE = re.compile(
     r"wins?\b|won\b|award|contract|deal\b|order|partner|collaborat|agreement|approv|clearance|cleared|"
