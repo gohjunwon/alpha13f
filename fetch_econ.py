@@ -12,7 +12,7 @@ import urllib.parse
 from datetime import datetime, timedelta, timezone
 
 import dedup
-from fetch_social import (NAME_RX, GENERIC_NAME_WORDS, clean_text, econ_tags, http_get, load_json, parse_date,
+from fetch_social import (BULL_RE, BEAR_RE, NAME_RX, GENERIC_NAME_WORDS, clean_text, econ_tags, http_get, load_json, parse_date,
                           rss_items)
 
 HOURS = 48
@@ -149,6 +149,122 @@ def fetch_markets():
     return res
 
 
+# ---------- 48시간 경제 브리핑(규칙 기반 문장, AI 미사용) ----------
+def _dir(c, flat=0.1):
+    return "보합" if abs(c) < flat else ("상승" if c > 0 else "하락")
+
+
+def _num(v):
+    return f"{v:,.0f}" if abs(v) >= 1000 else f"{v:,.2f}"
+
+
+def build_report(items, markets, invs):
+    paras = []
+    mk = {m["sym"]: m for m in markets}
+    g = lambda s: mk.get(s)
+
+    # 1) 시장 개관
+    sp, nq, dj, tnx, vix, dxy, oil, gold, btc, krw, ks = (g(x) for x in ("^GSPC", "^IXIC", "^DJI", "^TNX", "^VIX", "DX-Y.NYB", "CL=F", "GC=F", "BTC-USD", "KRW=X", "^KS11"))
+    if sp and nq:
+        t = f"[시장 개관] 최근 48시간 동안 S&P 500은 {_num(sp['price'])}로 {abs(sp['chg'])}% {_dir(sp['chg'])}했고, 나스닥은 {_num(nq['price'])}로 {abs(nq['chg'])}% {_dir(nq['chg'])}했습니다"
+        t += f"(다우 {dj['chg']:+.2f}%)." if dj else "."
+        if sp["chg"] < 0 and nq["chg"] < sp["chg"] - 0.3:
+            t += " 나스닥 낙폭이 더 커 기술주 중심의 약세였습니다."
+        elif sp["chg"] > 0 and nq["chg"] > sp["chg"] + 0.3:
+            t += " 나스닥이 더 크게 올라 기술주가 상승을 이끌었습니다."
+        if tnx:
+            t += f" 미국 10년물 국채 금리는 {tnx['price']:.2f}%로 {_dir(tnx['chg'], 0.3)}"
+            t += ("해, 금리 부담이 주식에 압력으로 작용했습니다." if tnx["chg"] > 0.3 and sp["chg"] < 0
+                  else "했습니다.")
+        if vix:
+            t += f" 공포지수(VIX)는 {vix['price']:.1f}"
+            t += (f"로 {vix['chg']:.0f}% 뛰어 불안 심리가 커졌습니다." if vix["chg"] >= 10
+                  else f"로 {abs(vix['chg']):.0f}% 내려 시장이 안정을 찾았습니다." if vix["chg"] <= -10
+                  else f"({vix['chg']:+.1f}%) 수준입니다.")
+        sub = []
+        if dxy: sub.append(f"달러 인덱스 {dxy['chg']:+.2f}%")
+        if krw: sub.append(f"원/달러 {_num(krw['price'])}원({krw['chg']:+.2f}%)")
+        if oil: sub.append(f"WTI 유가 ${oil['price']:.1f}({oil['chg']:+.2f}%)")
+        if gold: sub.append(f"금 ${_num(gold['price'])}({gold['chg']:+.2f}%)")
+        if btc: sub.append(f"비트코인 ${_num(btc['price'])}({btc['chg']:+.2f}%)")
+        if ks: sub.append(f"코스피 {_num(ks['price'])}({ks['chg']:+.2f}%)")
+        if sub:
+            t += " 그 밖에 " + ", ".join(sub) + "를 기록했습니다."
+        sp_t = datetime.strptime(sp["asOf"], "%Y-%m-%d %H:%M UTC").replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) - sp_t > timedelta(hours=20):
+            kst = sp_t + timedelta(hours=9)
+            t += f" (미국 증시는 아직 열리지 않아 한국시간 {kst.month}월 {kst.day}일 마감 기준입니다.)"
+        paras.append(t)
+
+    # 2) 주요 이슈 — 주제별 기사 수(보도 언론 수 가중)와 대표 헤드라인
+    n = len(items)
+    weight = {}
+    for it in items:
+        for tg in it.get("tags", []):
+            weight[tg] = weight.get(tg, 0) + it.get("hot", 1)
+    cnt = {k: sum(1 for i in items if k in i.get("tags", [])) for k in weight}
+    tops = sorted(weight.items(), key=lambda x: (-cnt[x[0]], -x[1]))[:4]
+    if tops:
+        t = f"[주요 이슈] 같은 소식을 하나로 묶은 기사 {n}건을 주제별로 보면 "
+        t += ", ".join(f"{k}({sum(1 for i in items if k in i.get('tags', []))}건)" for k, _ in tops)
+        t += " 순으로 많이 다뤄졌습니다."
+        for k, _ in tops[:3]:
+            hs = sorted([i for i in items if k in i.get("tags", [])], key=lambda x: (-x.get("hot", 1), -x["ts"]))[:2]
+            if hs:
+                t += f" {k} 분야에서는 " + ", ".join(
+                    f"“{h['title']}”" + (f"({h['source']} 외 {h['alsoCount']}곳)" if h.get("alsoCount") else f"({h['source']})") for h in hs) + " 등이 눈에 띕니다."
+        paras.append(t)
+
+    # 3) 가장 많이 보도된 소식
+    hot = sorted(items, key=lambda x: (-x.get("hot", 1), -x["ts"]))[:3]
+    if hot and hot[0].get("hot", 1) > 1:
+        t = "[가장 많이 보도된 소식] " + " ".join(
+            f"{k + 1}) “{h['title']}” — {h['source']} 등 {h.get('hot', 1)}곳." for k, h in enumerate(hot))
+        paras.append(t)
+
+    # 4) 뉴스 분위기 — 헤드라인의 낙관·경계 단어
+    bull = sum(1 for i in items if len(BULL_RE.findall(i["title"])) > len(BEAR_RE.findall(i["title"])))
+    bear = sum(1 for i in items if len(BEAR_RE.findall(i["title"])) > len(BULL_RE.findall(i["title"])))
+    if n:
+        mood = "경계" if bear > bull * 1.2 else ("낙관" if bull > bear * 1.2 else "엇갈림")
+        t = f"[뉴스 분위기] 헤드라인 표현을 세어 보면 낙관적인 기사 {bull}건, 경계하는 기사 {bear}건으로 전반적인 분위기는 '{mood}'입니다."
+        risk = [k for k, _ in tops if k in ("거품·하락 경고", "경기침체", "관세·무역", "국채·재정")]
+        if risk:
+            t += f" 특히 {', '.join(risk)} 관련 우려가 주요 이슈에 올라 있습니다."
+        paras.append(t)
+
+    # 5) TOP 10 투자자·보유 종목
+    names = {i["id"]: i["name"] for i in invs}
+    inv_cnt, tk_cnt = {}, {}
+    for it in items:
+        for x in it.get("investors", []):
+            inv_cnt[x] = inv_cnt.get(x, 0) + 1
+        for x in it.get("tickers", []):
+            tk_cnt[x] = tk_cnt.get(x, 0) + 1
+    t = "[TOP 10 투자자 관련] "
+    if inv_cnt:
+        t += "투자자 중에는 " + ", ".join(f"{names.get(k, k)}({v}건)" for k, v in sorted(inv_cnt.items(), key=lambda x: -x[1])) + "가 뉴스에 등장했습니다. "
+    else:
+        t += "이 기간 TOP 10 투자자 본인을 다룬 경제뉴스는 없었습니다. "
+    if tk_cnt:
+        top_t = sorted(tk_cnt.items(), key=lambda x: -x[1])[:5]
+        t += "투자자들의 보유 종목 중에서는 " + ", ".join(f"{k}({v}건)" for k, v in top_t) + "이 많이 언급됐습니다."
+    paras.append(t)
+
+    # 6) 종합
+    lead = tops[0][0] if tops else "경제 전반"
+    mkt = ""
+    if sp:
+        mkt = f"주가는 {_dir(sp['chg'])}"
+        if vix and vix["chg"] >= 10:
+            mkt += "하며 변동성이 커진"
+        else:
+            mkt += "한"
+    t = f"[종합] 지난 48시간은 {lead} 이슈가 뉴스를 주도한 가운데 {mkt} 흐름이었고, 헤드라인 분위기는 '{mood if n else '-'}'였습니다."
+    paras.append(t)
+    return paras
+
+
 def main():
     now = datetime.now(timezone.utc)
     data = load_json("data.json", {})
@@ -183,6 +299,11 @@ def main():
         print(f"  {lang}: 묶은 뒤 {len(merged)}건 (여러 곳 보도 {sum(1 for i in merged if i.get('alsoCount'))}건)")
     mk = fetch_markets()
     result["markets"] = mk or old.get("markets", [])
+    try:
+        result["report"] = build_report(result.get("en", []), result["markets"], invs)
+    except Exception as e:
+        print("  브리핑 작성 실패:", e)
+        result["report"] = old.get("report", [])
     with open("economy.json", "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, separators=(",", ":"))
     print("economy.json 저장 완료")
