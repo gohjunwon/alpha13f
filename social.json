@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-07 01:43 UTC",
+ "lastUpdated": "2026-12-07 02:03 UTC",
  "channels": {
   "dalio": [
    {
@@ -132,8 +132,8 @@
    "podcast": 25
   },
   "loeb": {
-   "total": 68,
-   "news": 62,
+   "total": 69,
+   "news": 63,
    "podcast": 6
   },
   "klarman": {
@@ -152,9 +152,9 @@
    "podcast": 13
   },
   "einhorn": {
-   "total": 73,
+   "total": 74,
    "podcast": 13,
-   "news": 60
+   "news": 61
   }
  },
  "sourceStats": {
@@ -168,13 +168,13 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 625
+   "items": 626
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 124
+   "items": 121
   }
  },
  "youtubeSearch": false,
