@@ -366,14 +366,22 @@
       const el = document.getElementById('flashTop');
       if (!el) return;
       if (!flashData || !secData) { el.innerHTML = ''; return; }
-      const names = {}; (secData.top || []).forEach(t => t.subs.forEach(x => names[x.sym] = `${t.name} › ${x.name}`));
-      const seen = new Set(), all = [];
-      Object.entries(flashData.subs || {}).forEach(([sym, hs]) => hs.forEach(h => { if (!seen.has(h.t)) { seen.add(h.t); all.push({ h, sub: names[sym] || sym }); } }));
+      const names = Object.assign({}, flashData.subNames || {});
+      const topSubs = new Set(); (secData.top || []).forEach(t => t.subs.forEach(x => { topSubs.add(x.sym); names[x.sym] = `${t.name} › ${x.name}`; }));
+      const seen = new Set(), all = [], others = [];
+      Object.entries(flashData.subs || {}).forEach(([sym, hs]) => hs.forEach(h => {
+        if (seen.has(h.t)) return; seen.add(h.t);
+        (topSubs.has(sym) ? all : others).push({ h, sub: names[sym] || sym });
+      }));
       all.sort((a, b) => b.h.score - a.h.score);
+      others.sort((a, b) => b.h.score - a.h.score);
       el.innerHTML = `
-        <h3 class="text-base font-bold text-white">🆕 뉴스·수급 동시 급증 종목 종합 TOP 10 <span class="text-sm font-normal text-slate-400">(상위 3개 섹터 전체)</span></h3>
+        <h3 class="text-base font-bold text-white">🆕 뉴스·수급 동시 급증 종목 TOP 10 <span class="text-sm font-normal text-slate-400">(상위 3개 섹터)</span></h3>
         <p class="text-[11px] text-slate-400 mt-0.5 mb-3">${FLASH_NOTE()}</p>
         ${all.length ? `<div class="grid grid-cols-1 lg:grid-cols-2 gap-2">${all.slice(0, 10).map(({ h, sub }) => flashCard(h, sub)).join('')}</div>` : '<p class="text-[12px] text-slate-500">조건에 맞는 종목이 없습니다.</p>'}
+        <h3 class="text-base font-bold text-white mt-6">🔎 상위 3개 섹터 밖의 뉴스·수급 동시 급증 종목 <span class="text-sm font-normal text-slate-400">${others.length}종목</span></h3>
+        <p class="text-[11px] text-slate-400 mt-0.5 mb-3">나머지 8개 섹터의 세부섹터 대표 종목 중 같은 조건을 넘은 종목입니다(점수 순).</p>
+        ${others.length ? `<div class="grid grid-cols-1 lg:grid-cols-2 gap-2">${others.slice(0, 20).map(({ h, sub }) => flashCard(h, sub)).join('')}</div>` + (others.length > 20 ? `<p class="text-[12px] text-slate-400 mt-2">그 밖: ${others.slice(20).map(o => `${esc(o.h.t)}(${o.h.score}점·${dayLabel(o.h.days)})`).join(', ')}</p>` : '') : '<p class="text-[12px] text-slate-500">조건에 맞는 종목이 없습니다.</p>'}
         <p class="text-[11px] text-slate-500 mt-3">참고용 신호이며 투자 권유가 아닙니다. 뉴스·수급이 함께 늘어난 뒤 주가가 따라가는 경우가 많지만, 악재 뉴스로 거래가 몰린 경우도 섞일 수 있으니 기사 제목을 꼭 확인하세요.</p>`;
     }
 

@@ -1,6 +1,7 @@
 """'최근 뉴스 급증 + 수급(거래대금) 급증 + 아직 덜 오른' 종목 찾기 — AI 미사용.
 
-대상: 섹터 관심도 상위 3개 섹터(sectors.json)의 세부섹터별 대표 종목(sector_members.py)
+대상: 11개 섹터 전체의 세부섹터별 대표 종목(sector_members.py) — 화면은 상위 3개 섹터와 그 밖을 나눠 보여 줌
+속도: 거래대금(수급)을 먼저 보고 1.2배 미만이면 뉴스 검색을 건너뜁니다.
 종목마다
   ① 뉴스 급증: 최근 3일 하루 평균 '진짜 뉴스' 수 ÷ 그 전 약 2달 하루 평균 (자동 생성 기사는 제외)
   ② 수급 급증: 최근 3거래일 거래대금 중앙값 ÷ 평소(그 전 60거래일 중앙값), S&P 500의 같은 값으로 나눔
@@ -16,7 +17,7 @@ from datetime import datetime, timedelta, timezone
 
 from fetch_social import clean_text, http_get, load_json, rss_items
 from sector_members import MEMBERS
-from fetch_sectors import history, med
+from fetch_sectors import SECTORS, history, med
 
 KST = timezone(timedelta(hours=9))
 RECENT_DAYS = 3        # 최근 며칠
@@ -106,11 +107,15 @@ def main():
     sectors = [s["sym"] for s in top]
     last = old.get("scannedAt")
     fresh = last and (now - datetime.strptime(last, "%Y-%m-%d %H:%M UTC").replace(tzinfo=timezone.utc)) < timedelta(hours=RESCAN_H)
-    if fresh and old.get("sectors") == sectors and old.get("v") == 4:
+    if fresh and old.get("sectors") == sectors and old.get("v") == 5:
         print("최근 검사 결과가 있어 건너뜁니다(하루 한 번).")
         return
 
-    subs = [(s["sym"], s["name"], x["sym"], x["name"]) for s in top for x in s["subs"]]
+    # 상위 3개 섹터 먼저, 나머지 섹터 뒤에(같은 종목은 한 번만 검사)
+    order = sectors + [sym for sym, _, _ in SECTORS if sym not in sectors]
+    by = {sym: (name, subs_) for sym, name, subs_ in SECTORS}
+    subs = [(sym, by[sym][0], x, xn) for sym in order if sym in by for x, xn in by[sym][1]]
+    sub_names = {x: f"{sn} › {xn}" for _, sn, x, xn in subs}
     try:
         spy = history("SPY")
     except Exception as e:
@@ -142,20 +147,24 @@ def main():
     for ssym, sname, xsym, xname in subs:
         hits = []
         for tk, name in MEMBERS.get(xsym, []):
-            if tk not in cache:
-                try:
-                    cache[tk] = scan_ticker(tk, name, now)
-                except Exception as e:
-                    fails += 1
-                    cache[tk] = None
-                    print(f"  {tk} 뉴스 실패: {e}")
-                time.sleep(2.5)
+            if tk not in fcache:
                 try:
                     fcache[tk] = flow(tk) if spy else None
                 except Exception as e:
                     fcache[tk] = None
                     print(f"  {tk} 시세 실패: {e}")
-                time.sleep(0.5)
+                time.sleep(0.4)
+                f0 = fcache[tk]
+                if f0 and f0[0] >= FLOW_MIN_X:               # 돈이 몰린 종목만 뉴스 검색
+                    try:
+                        cache[tk] = scan_ticker(tk, name, now)
+                    except Exception as e:
+                        fails += 1
+                        cache[tk] = None
+                        print(f"  {tk} 뉴스 실패: {e}")
+                    time.sleep(2.5)
+                else:
+                    cache[tk] = ([], 0, 0) if f0 else None
             r, f = cache[tk], fcache.get(tk)
             if not r or not f or not r[0]:
                 continue
@@ -174,12 +183,13 @@ def main():
         found = ", ".join("%s(%s점, %d일 전)" % (h["t"], h["score"], h["days"]) for h in hits) or "없음"
         print(f"  {sname} › {xname}({xsym}): {found}")
 
-    if fails > len(cache) * 0.5 and old:
+    searched = sum(1 for tk in cache if fcache.get(tk) and fcache[tk][0] >= FLOW_MIN_X)
+    if searched and fails > searched * 0.5 and old:
         print("절반 넘게 실패해 기존 결과를 유지합니다.")
         return
     with open("newsflash.json", "w", encoding="utf-8") as f:
         stats = {tk: ([len(r[0]), r[1], r[2]] + list(fcache.get(tk) or []) if r else None) for tk, r in cache.items()}   # [최근3일, 그전2달, 전체, 수급배수, 5일초과] 진단용
-        json.dump({"scannedAt": now.strftime("%Y-%m-%d %H:%M UTC"), "sectors": sectors, "stats": stats, "v": 4,
+        json.dump({"scannedAt": now.strftime("%Y-%m-%d %H:%M UTC"), "sectors": sectors, "stats": stats, "subNames": sub_names, "v": 5,
                    "rule": {"recentDays": RECENT_DAYS, "quietDays": QUIET_DAYS, "newsMinX": NEWS_MIN_X, "flowMinX": FLOW_MIN_X},
                    "subs": out}, f, ensure_ascii=False, separators=(",", ":"))
     print(f"검사 종목 {len(cache)}개, 해당 {sum(len(v) for v in out.values())}건 — newsflash.json 저장")
