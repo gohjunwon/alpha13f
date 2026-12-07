@@ -90,7 +90,8 @@ def main():
         print("절반 넘게 실패해 기존 결과를 유지합니다.")
         return
     with open("newsflash.json", "w", encoding="utf-8") as f:
-        json.dump({"scannedAt": now.strftime("%Y-%m-%d %H:%M UTC"), "sectors": sectors,
+        stats = {tk: ([len(r[0]), r[1], r[2]] if r else None) for tk, r in cache.items()}   # [최근3일, 그전2달, 전체] 진단용
+        json.dump({"scannedAt": now.strftime("%Y-%m-%d %H:%M UTC"), "sectors": sectors, "stats": stats,
                    "rule": {"recentDays": RECENT_DAYS, "quietDays": QUIET_DAYS, "quietMax": QUIET_MAX},
                    "subs": out}, f, ensure_ascii=False, separators=(",", ":"))
     print(f"검사 종목 {len(cache)}개, 해당 {sum(len(v) for v in out.values())}건 — newsflash.json 저장")
