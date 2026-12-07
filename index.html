@@ -6,10 +6,40 @@
   <title>ALPHA13F | 월가 TOP 10 슈퍼투자자 포트폴리오 & 원그래프</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <style>
-    body { font-family: 'Inter', 'Noto Sans KR', sans-serif; background-color: #090d16; color: #f1f5f9; }
-    .glass-card { background: rgba(17, 24, 39, 0.85); border: 1px solid rgba(51, 65, 85, 0.6); }
+    body { font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+           background-color: #0a0f1a; color: #f1f5f9; font-size: 15px; letter-spacing: -0.01em;
+           -webkit-font-smoothing: antialiased; word-break: keep-all; }
+    .glass-card { background: rgba(17, 24, 39, 0.94); border: 1px solid rgba(71, 85, 105, 0.55); }
+
+    /* ── 가독성: 작은 글자 키우기 ── */
+    body .text-\[10px\] { font-size: 12px !important; line-height: 1.5 !important; }
+    body .text-\[11px\] { font-size: 13px !important; line-height: 1.55 !important; }
+    body .text-xs        { font-size: 13.5px !important; line-height: 1.6 !important; }
+    body .text-sm        { font-size: 15px !important; line-height: 1.6 !important; }
+    body .text-\[13px\] { font-size: 15px !important; line-height: 1.85 !important; }
+
+    /* ── 가독성: 흐린 글자 대비 높이기(어두운 배경 위 회색) ── */
+    body .text-slate-600 { color: #8b9ab0 !important; }
+    body .text-slate-500 { color: #a0aec2 !important; }
+    body .text-slate-400 { color: #bcc7d6 !important; }
+    body .text-slate-300 { color: #d7dfea !important; }
+    body .text-slate-200 { color: #e6ecf3 !important; }
+
+    /* 숫자는 자릿수가 맞게(표·지표) */
+    table, .tabular, p.font-bold, p.font-semibold, td { font-variant-numeric: tabular-nums; }
+    /* 표 머리글·칸 여백 */
+    th { font-size: 13px !important; color: #bcc7d6 !important; letter-spacing: 0; }
+    td { font-size: 14px; }
+    /* 칩·배지 글자 굵기 */
+    .rounded.border, .rounded-full { font-weight: 500; }
+    /* 키보드 초점 표시 */
+    button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #34d399; outline-offset: 2px; }
+    /* 모바일 헤더 탭: 줄바꿈 대신 가로 스크롤 */
+    .tab-row { overflow-x: auto; scrollbar-width: none; }
+    .tab-row::-webkit-scrollbar { display: none; }
+    .tab-row button { white-space: nowrap; flex-shrink: 0; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0f172a; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
@@ -19,16 +49,16 @@
 
   <!-- 상단 헤더 -->
   <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 sm:py-0 sm:h-16 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold">13F</div>
-        <div>
+        <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">ALPHA<span class="text-emerald-400">13F</span></h1>
-          <p id="syncStatus" class="text-[11px] text-slate-400">SEC EDGAR 다분기 이력 동기화 중...</p>
+          <p id="syncStatus" class="text-[11px] text-slate-400 truncate">SEC EDGAR 다분기 이력 동기화 중...</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="tab-row flex items-center gap-2 -mx-1 px-1">
         <button onclick="switchTab('investors')" id="tab-investors" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 text-slate-950 transition">TOP 10 투자자</button>
         <button onclick="switchTab('consensus')" id="tab-consensus" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">인기 종목 랭킹</button>
         <button onclick="switchTab('news')" id="tab-news" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">48시간 경제뉴스</button>
@@ -146,6 +176,11 @@
     let selectedId = null;
     let currentStyle = 'all';
     let portfolioChart = null;
+    if (window.Chart) {   // 그래프 글자도 같은 글꼴·크기로
+      Chart.defaults.font.family = "'Pretendard Variable', Pretendard, 'Noto Sans KR', sans-serif";
+      Chart.defaults.font.size = 13;
+      Chart.defaults.color = '#cbd5e1';
+    }
     let chartType = 'pie'; // 'pie' (원그래프) 또는 'doughnut' (도넛그래프)
     let socialData = { channels: {} };  // social.json (투자 견해 요약·상태)
     let socialFilter = 'all';                      // all | speech | sns
