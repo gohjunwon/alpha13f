@@ -61,6 +61,7 @@
       <div class="tab-row flex items-center gap-2 -mx-1 px-1">
         <button onclick="switchTab('investors')" id="tab-investors" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 text-slate-950 transition">TOP 10 투자자</button>
         <button onclick="switchTab('consensus')" id="tab-consensus" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">인기 종목 랭킹</button>
+        <button onclick="switchTab('sectors')" id="tab-sectors" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">섹터 관심도</button>
         <button onclick="switchTab('news')" id="tab-news" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">48시간 경제뉴스</button>
       </div>
     </div>
@@ -95,6 +96,20 @@
     </div>
 
     <!-- 뷰 2: 공통 보유 인기 종목 랭킹 -->
+    <!-- 섹터 관심도 지수 -->
+    <div id="view-sectors" class="hidden space-y-5">
+      <div class="glass-card rounded-xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="text-lg font-bold text-white">🔥 최근 1달 월가 관심 상승 섹터 TOP 3</h2>
+          <span id="secUpdated" class="text-[11px] text-slate-500"></span>
+        </div>
+        <p class="text-xs text-slate-400 mt-1"><b class="text-slate-200">관심도 지수</b> = 거래대금 지수 50% + 상대강도 50% (AI 미사용). 거래대금 지수는 최근 5거래일 거래대금이 평소(1달 전 이전 60거래일 평균)의 몇 배인지(평소=100), 상대강도는 S&amp;P 500보다 얼마나 더 올랐는지(1달 전=100)입니다. 1달 전보다 지수가 가장 많이 오른 섹터 3개와 그 안의 세부섹터 전체를 보여 줍니다. 섹터·세부섹터는 대표 ETF로 잽니다.</p>
+        <div id="secCards" class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4"></div>
+        <p id="secOthers" class="text-[11px] text-slate-500 mt-3"></p>
+      </div>
+      <div class="glass-card rounded-xl p-5 sm:p-6" id="secDetail"></div>
+    </div>
+
     <!-- 48시간 경제뉴스 -->
     <div id="view-news" class="hidden space-y-5">
       <div class="glass-card rounded-xl p-5 sm:p-6">
@@ -233,6 +248,9 @@
       document.getElementById('view-investors').classList.toggle('hidden', tab !== 'investors');
       document.getElementById('view-consensus').classList.toggle('hidden', tab !== 'consensus');
       document.getElementById('view-news').classList.toggle('hidden', tab !== 'news');
+      document.getElementById('view-sectors').classList.toggle('hidden', tab !== 'sectors');
+      document.getElementById('tab-sectors').className = tab === 'sectors' ? TAB_ON : TAB_OFF;
+      if (tab === 'sectors') loadSectors();
       document.getElementById('tab-news').className = tab === 'news' ? TAB_ON : TAB_OFF;
       if (tab === 'news') loadEconomy();
       document.getElementById('tab-investors').className = tab === 'investors'
@@ -245,6 +263,99 @@
 
     const TAB_ON = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 text-slate-950 transition';
     const TAB_OFF = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition';
+
+    // ---------- 섹터 관심도 지수 ----------
+    let secData = null, secSel = 0, secChart = null;
+    const SERIES = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b'];   // 검증된 구분색(어두운 배경)
+    async function loadSectors(force) {
+      if (secData && !force) return renderSectors();
+      try {
+        const r = await fetch('./sectors.json?t=' + Date.now());
+        secData = r.ok ? await r.json() : { top: [] };
+      } catch (e) { secData = { top: [] }; }
+      renderSectors();
+    }
+    function chgTxt(v) { return `<span class="${v >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold">${v >= 0 ? '▲' : '▼'} ${Math.abs(v).toFixed(1)}</span>`; }
+    function pctTxt(v) { return `<span class="${v >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${v >= 0 ? '+' : ''}${v.toFixed(1)}%</span>`; }
+    function idxSpark(series, w, h) {
+      const arr = series.map(p => p.v);
+      const mn = Math.min(...arr, 100), mx = Math.max(...arr, 100);
+      const y = v => (h - 2 - (mx === mn ? 0.5 : (v - mn) / (mx - mn)) * (h - 4)).toFixed(1);
+      const pts = arr.map((v, i) => `${(i / (arr.length - 1) * w).toFixed(1)},${y(v)}`).join(' ');
+      const up = arr[arr.length - 1] >= arr[0];
+      return `<svg viewBox="0 0 ${w} ${h}" class="w-full" style="height:${h}px" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="0" x2="${w}" y1="${y(100)}" y2="${y(100)}" stroke="#475569" stroke-width="1" stroke-dasharray="3 3"/>
+        <polyline fill="none" stroke="${up ? '#34d399' : '#fb7185'}" stroke-width="2" stroke-linejoin="round" points="${pts}"/></svg>`;
+    }
+    function renderSectors() {
+      const top = (secData && secData.top) || [];
+      document.getElementById('secUpdated').textContent = secData && secData.lastUpdated ? `갱신: ${secData.lastUpdated}${top[0] ? ' · 시세 ' + top[0].asOf + ' 기준' : ''}` : '';
+      const cards = document.getElementById('secCards');
+      if (!top.length) { cards.innerHTML = '<p class="text-xs text-slate-500">섹터 자료를 아직 받지 않았습니다.</p>'; document.getElementById('secDetail').innerHTML = ''; return; }
+      secSel = Math.min(secSel, top.length - 1);
+      cards.innerHTML = top.map((s, i) => `
+        <button onclick="secSel=${i}; renderSectors()" class="text-left rounded-xl border p-4 transition ${i === secSel ? 'border-emerald-500/70 bg-slate-800/80' : 'border-slate-700 bg-slate-900/70 hover:border-slate-500'}">
+          <div class="flex items-baseline justify-between gap-2">
+            <p class="text-sm font-bold text-white">${i + 1}위 · ${esc(s.name)} <span class="text-[11px] font-normal text-slate-400">${esc(s.sym)}</span></p>
+            <p class="text-[11px] text-slate-400">1달 전 ${s.start.toFixed(0)}</p>
+          </div>
+          <div class="flex items-baseline gap-2 mt-1">
+            <p class="text-2xl font-bold text-white tabular">${s.now.toFixed(1)}</p>
+            <p class="text-sm">${chgTxt(s.chg)}</p>
+          </div>
+          ${idxSpark(s.series, 240, 44)}
+          <p class="text-[11px] text-slate-400 mt-1">거래대금 평소의 ${s.volX}배 · S&amp;P 대비 ${pctTxt(s.rel)} · 세부섹터 ${s.subs.length}개</p>
+        </button>`).join('');
+      const others = (secData.others || []);
+      document.getElementById('secOthers').innerHTML = others.length ? '나머지 섹터(1달 변화): ' + others.map(o => `${esc(o.name)} ${o.chg >= 0 ? '+' : ''}${o.chg.toFixed(1)}`).join(' · ') : '';
+      renderSecDetail(top[secSel]);
+    }
+    function renderSecDetail(s) {
+      const el = document.getElementById('secDetail');
+      const shown = s.subs.slice(0, 5);           // 그래프는 상승 상위 5개(색 구분 한계), 표에는 전체
+      el.innerHTML = `
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 class="text-base font-bold text-white">${esc(s.name)} 섹터의 세부섹터 관심도 (1달)</h3>
+          <span class="text-[11px] text-slate-400">그래프: 상승 상위 ${shown.length}개 + 섹터 평균(회색 점선) · 표: 세부섹터 전체 ${s.subs.length}개</span>
+        </div>
+        <div class="relative mt-3" style="height:300px"><canvas id="secCanvas" role="img" aria-label="${esc(s.name)} 세부섹터 관심도 지수 추이"></canvas></div>
+        <div class="overflow-x-auto mt-5">
+          <table class="w-full text-left">
+            <thead><tr class="border-b border-slate-700">
+              <th class="py-2 pr-3">순위</th><th class="py-2 pr-3">세부섹터 (ETF)</th><th class="py-2 pr-3 text-right whitespace-nowrap">지수</th>
+              <th class="py-2 pr-3 text-right whitespace-nowrap">1달 변화</th><th class="hidden sm:table-cell py-2 pr-3 text-right">거래대금</th><th class="hidden sm:table-cell py-2 pr-3 text-right">S&amp;P 대비</th>
+              <th class="hidden sm:table-cell py-2 pr-3 text-right">1달 수익률</th><th class="py-2" style="min-width:90px">추이</th></tr></thead>
+            <tbody class="divide-y divide-slate-800">
+              ${s.subs.map((x, i) => `<tr>
+                <td class="py-2 pr-3 text-slate-400">${i + 1}</td>
+                <td class="py-2 pr-3"><span class="inline-block w-2.5 h-2.5 rounded-sm mr-1.5 align-middle shrink-0" style="background:${i < 5 ? SERIES[i] : '#475569'}"></span><span class="text-slate-100">${esc(x.name)}</span> <span class="text-slate-500 text-[12px]">${esc(x.sym)}</span></td>
+                <td class="py-2 pr-3 text-right font-semibold text-white">${x.now.toFixed(1)}</td>
+                <td class="py-2 pr-3 text-right whitespace-nowrap">${chgTxt(x.chg)}</td>
+                <td class="hidden sm:table-cell py-2 pr-3 text-right text-slate-200">${x.volX}배</td>
+                <td class="hidden sm:table-cell py-2 pr-3 text-right">${pctTxt(x.rel)}</td>
+                <td class="hidden sm:table-cell py-2 pr-3 text-right">${pctTxt(x.ret)}</td>
+                <td class="py-2">${idxSpark(x.series, 120, 28)}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-2 sm:hidden">거래대금·S&amp;P 대비·수익률은 화면을 가로로 돌리거나 PC에서 보입니다.</p>
+        <p class="text-[11px] text-slate-500 mt-3">거래대금 = 최근 5거래일 거래대금 ÷ 평소(60거래일 평균). 1.0배가 평소 수준입니다. 지수 100 근처는 평소 관심, 높을수록 돈이 몰리고 시장보다 강하다는 뜻입니다. 투자 권유 아님.</p>`;
+      if (!window.Chart) return;
+      if (secChart) secChart.destroy();
+      const labels = s.series.map(p => p.d.slice(5));
+      const ds = shown.map((x, i) => ({ label: x.name, data: x.series.map(p => p.v), borderColor: SERIES[i], backgroundColor: SERIES[i],
+        borderWidth: 2, pointRadius: 0, pointHoverRadius: 5, tension: 0.25 }));
+      ds.push({ label: `${s.name} 섹터`, data: s.series.map(p => p.v), borderColor: '#94a3b8', backgroundColor: '#94a3b8',
+        borderWidth: 2, borderDash: [5, 4], pointRadius: 0, pointHoverRadius: 5, tension: 0.25 });
+      secChart = new Chart(document.getElementById('secCanvas'), {
+        type: 'line', data: { labels, datasets: ds },
+        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, boxHeight: 2, padding: 14 } },
+            tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${c.parsed.y.toFixed(1)}` } } },
+          scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 8 } },
+            y: { grid: { color: 'rgba(71,85,105,0.35)' }, title: { display: true, text: '관심도 지수 (평소=100)' } } } }
+      });
+    }
 
     // ---------- 48시간 경제뉴스 ----------
     let econData = null;
