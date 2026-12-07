@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-07 04:19 UTC",
+ "lastUpdated": "2026-12-07 04:49 UTC",
  "channels": {
   "dalio": [
    {
@@ -105,24 +105,24 @@
  "lastDeep": "2026-12-07 04:19 UTC",
  "counts": {
   "dalio": {
-   "total": 415,
+   "total": 417,
    "podcast": 56,
-   "news": 344,
+   "news": 346,
    "youtube": 15
   },
   "ackman": {
-   "total": 447,
-   "news": 397,
+   "total": 448,
+   "news": 398,
    "podcast": 50
   },
   "druckenmiller": {
-   "total": 248,
+   "total": 247,
    "podcast": 24,
-   "news": 224
+   "news": 223
   },
   "wood": {
-   "total": 669,
-   "news": 616,
+   "total": 670,
+   "news": 617,
    "podcast": 47,
    "youtube": 6
   },
@@ -143,8 +143,8 @@
   },
   "marks": {
    "total": 130,
-   "news": 107,
-   "podcast": 23
+   "news": 108,
+   "podcast": 22
   },
   "li_lu": {
    "total": 29,
@@ -152,9 +152,9 @@
    "podcast": 13
   },
   "einhorn": {
-   "total": 75,
+   "total": 76,
    "podcast": 13,
-   "news": 62
+   "news": 63
   }
  },
  "sourceStats": {
@@ -165,22 +165,16 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 125,
-   "ok": 125,
+   "req": 30,
+   "ok": 30,
    "fail": 0,
-   "items": 1202
+   "items": 625
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 118
-  },
-  "애플 팟캐스트": {
-   "req": 5,
-   "ok": 5,
-   "fail": 0,
-   "items": 171
+   "items": 134
   }
  },
  "youtubeSearch": false,
@@ -312,9 +306,9 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q2",
-   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(10/40건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
+   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(10/39건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
    "evidence": {
-    "items90": 40,
+    "items90": 39,
     "bull": 3,
     "bear": 10,
     "buyW": 17.1,
