@@ -1,8 +1,9 @@
 """월가 섹터 관심도 지수(최근 1달) — AI 미사용, 섹터·세부섹터 ETF의 시장 자료로 계산해 sectors.json에 저장.
 
-관심도 지수 = 거래대금 지수 50% + 상대강도 50%
-  - 거래대금 지수 : 최근 5거래일 평균 거래대금 ÷ (1달 전 이전 60거래일 평균 거래대금) × 100
-                    돈이 평소보다 얼마나 몰리는지 (100 = 평소 수준)
+관심도 지수 = 거래대금 쏠림 50% + 상대강도 50%
+  - 거래대금 쏠림 : (최근 5거래일 거래대금 중앙값 ÷ 1달 전 이전 60거래일 중앙값)을
+                    S&P 500의 같은 값으로 나눈 것 × 100
+                    시장 전체보다 이 섹터에 돈이 얼마나 더 몰리는지 (100 = 시장과 같은 비율)
   - 상대강도      : (ETF ÷ S&P 500)을 1달 전 = 100으로 맞춘 값
                     시장보다 얼마나 더 오르는지 (100 = 시장과 같음)
 최근 1달 평균 관심도가 평소(100)보다 가장 높았던 섹터 3개와, 그 섹터의 모든 세부섹터를 보여 줍니다.
@@ -55,21 +56,33 @@ def history(sym):
     return rows
 
 
+def med(xs):
+    xs = sorted(xs)
+    return xs[len(xs) // 2]
+
+
+def vol_index(rows, start):
+    """날짜 → 거래대금 지수(5거래일 중앙값 ÷ 1달 전 이전 60거래일 중앙값 × 100)"""
+    dv = [c * v for _, c, v in rows]
+    base_dv = med(dv[start - BASE:start])
+    return {rows[i][0]: med(dv[i - 4:i + 1]) / base_dv * 100 for i in range(start, len(rows))}
+
+
 def attention(rows, spy):
     """날짜별 관심도 지수 시계열(최근 WINDOW+1 거래일)"""
     spy_map = dict((d, c) for d, c, _ in spy)
+    spy_vol = vol_index(spy, len(spy) - WINDOW - 1)
     rows = [r for r in rows if r[0] in spy_map]
     if len(rows) < WINDOW + BASE + 5:
         return None
-    dv = [c * v for _, c, v in rows]
     start = len(rows) - WINDOW - 1                      # 1달 전 지점
-    base = sorted(dv[start - BASE:start])
-    base_dv = base[len(base) // 2]                      # 중앙값: 지수 재조정일 같은 일시적 급증에 덜 흔들림
+    own_vol = vol_index(rows, start)
     rs0 = rows[start][1] / spy_map[rows[start][0]]
     series = []
     for i in range(start, len(rows)):
         d, c, _ = rows[i]
-        vol_idx = sum(dv[i - 4:i + 1]) / 5 / base_dv * 100
+        # 시장 전체 거래가 늘어난 효과는 빼고(S&P 500 거래대금 지수로 나눔), 이 섹터로 돈이 쏠린 정도만
+        vol_idx = min(own_vol[d] / spy_vol.get(d, 100) * 100, 400)
         rs_idx = (c / spy_map[d]) / rs0 * 100
         series.append({"d": d, "v": round(0.5 * vol_idx + 0.5 * rs_idx, 1),
                        "vol": round(vol_idx, 1), "rs": round(rs_idx, 2)})
