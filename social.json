@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-07 03:03 UTC",
+ "lastUpdated": "2026-12-07 03:33 UTC",
  "channels": {
   "dalio": [
    {
@@ -111,14 +111,14 @@
    "youtube": 15
   },
   "ackman": {
-   "total": 446,
-   "news": 396,
+   "total": 447,
+   "news": 397,
    "podcast": 50
   },
   "druckenmiller": {
-   "total": 248,
+   "total": 247,
    "podcast": 24,
-   "news": 224
+   "news": 223
   },
   "wood": {
    "total": 669,
@@ -172,9 +172,9 @@
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 20,
-   "fail": 0,
-   "items": 122
+   "ok": 16,
+   "fail": 4,
+   "items": 93
   }
  },
  "youtubeSearch": false,
