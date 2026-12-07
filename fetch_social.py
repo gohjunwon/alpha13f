@@ -94,7 +94,7 @@ ECON_TAGS = [
     (r"stocks?|equit(y|ies)|s&p|nasdaq|\bdow\b|market|invest", "주식·투자"),
     (r"\bbuy(s|ing)?\b|bought|stake|position|\bsells?\b|sold|selling|portfolio|bet(s|ting)?\b|short(s|ing)?\b|13f|holdings?", "매매·포지션"),
     (r"\boil\b|crude|energy|\bgas\b", "에너지"),
-    (r"\bgold\b|bitcoin|crypto", "금·코인"),
+    (r"\bgold\b|bitcoin|crypto|stablecoins?|ethereum", "금·코인"),
     (r"housing|mortgage|real estate", "부동산"),
     (r"\bbanks?\b|credit|lending", "은행·신용"),
     (r"china|chinese|japan|europe|emerging", "해외경제"),

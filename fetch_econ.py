@@ -120,9 +120,7 @@ def fetch_news(lang, queries, invs_m, now):
         tags = econ_tags(t) if lang == "en" else ko_tags(t)
         tags = [x for x in tags if x not in ("주식·투자", "매매·포지션")]
         if not tags:
-            if lang == "ko":
-                continue          # 국내 기사 중 경제 주제가 안 잡히는 것(지역 행사 등)은 제외
-            tags = ["경제 일반"]
+            continue              # 경제 주제가 하나도 안 잡히는 기사(사건·사고·스포츠 등)는 제외
         investors = [iid for iid, rx in name_rx.items() if rx.search(t)]
         tick = [tk for tk, rx in pats if rx.search(t)][:5]
         out.append({**it, "ts": int(dt.timestamp()), "date": dt.strftime("%Y-%m-%d %H:%M"), "kind": "news",
@@ -171,10 +169,11 @@ def main():
             if i.get("ts", 0) < cutoff or JUNK_RE.search(i.get("title", "")) or JUNK_SOURCE_RE.search(i.get("source", "")):
                 continue
             i["source"] = re.sub(r"^www\.", "", i.get("source") or "")
-            if lang == "ko":                       # 바뀐 기준으로 주제 다시 판정
-                i["tags"] = ko_tags(i["title"])[:4]
-                if not i["tags"]:
-                    continue
+            # 바뀐 기준으로 주제 다시 판정
+            i["tags"] = [x for x in (ko_tags(i["title"]) if lang == "ko" else econ_tags(i["title"]))
+                         if x not in ("주식·투자", "매매·포지션")][:4]
+            if not i["tags"]:
+                continue
             prev.append(i)
         merged = dedup.cluster(prev + new, window_days=2, entities=ents)
         # 보도한 곳이 많을수록 중요 → 'hot' 점수
