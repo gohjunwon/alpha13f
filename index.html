@@ -335,7 +335,8 @@
             <span class="text-lg font-bold text-white tabular">${h.score}<span class="text-[11px] font-normal text-slate-400">점</span></span>
             <b class="text-emerald-400 text-sm">${esc(h.t)}</b><span class="text-[12px] text-slate-300">${esc(h.name)}</span>
             ${sub ? `<span class="text-[11px] text-slate-500">${esc(sub)}</span>` : ''}
-            <span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-200 text-[11px] font-semibold">${dayLabel(h.days)}부터 뉴스</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-200 text-[11px] font-semibold">${dayLabel(h.days)} 뉴스 집중</span>
+            ${h.byDay ? `<span class="text-[11px] text-slate-400">${h.byDay.map((n, k) => `${dayLabel(k)} ${n}`).join(' · ')}</span>` : ''}
           </div>
           <div class="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-[12px] text-slate-300">
             <span>📰 뉴스 평소의 <b class="text-white">${h.newsX}배</b> ${bar(h.newsX - 1, 3, '#338ced')} <span class="text-slate-500">(최근 3일 ${h.recentN}건 · 그 전 2달 ${h.quiet}건)</span></span>
@@ -345,7 +346,7 @@
           ${h.news.map(n => `<a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener noreferrer" class="block text-[12px] text-slate-200 hover:text-emerald-300 mt-1">· ${esc(n.title)} <span class="text-slate-500">(${esc(n.source)}, ${dayLabel(n.days)})</span></a>`).join('')}
         </div>`;
     }
-    const FLASH_NOTE = () => `종목마다 <b class="text-slate-200">뉴스 급증</b>(최근 3일 하루 기사 수 ÷ 그 전 2달 평균, 40점) + <b class="text-slate-200">수급 급증</b>(최근 3거래일 거래대금 ÷ 평소, 시장 대비, 40점) + <b class="text-slate-200">주가 덜 반영</b>(5일 S&amp;P 대비가 낮을수록, 20점)으로 점수를 매깁니다. 뉴스 ${flashData && flashData.rule ? flashData.rule.newsMinX : 1.5}배·거래대금 ${flashData && flashData.rule ? flashData.rule.flowMinX : 1.2}배 이상만 후보입니다. 기관 보유 변경·목표가·평범한 주가 등락 같은 자동 생성 기사는 뉴스로 치지 않습니다(AI 미사용). 검사 ${esc((flashData && flashData.scannedAt) || '-')} · 하루 한 번`;
+    const FLASH_NOTE = () => `종목마다 <b class="text-slate-200">뉴스 급증</b>(최근 3일 하루 기사 수 ÷ 그 전 2달 평균, 40점) + <b class="text-slate-200">수급 급증</b>(최근 3거래일 거래대금 ÷ 평소, 시장 대비, 40점) + <b class="text-slate-200">주가 덜 반영</b>(5일 S&amp;P 대비가 낮을수록, 20점)으로 점수를 매깁니다. 뉴스 ${flashData && flashData.rule ? flashData.rule.newsMinX : 2}배·거래대금 ${flashData && flashData.rule ? flashData.rule.flowMinX : 1.3}배 이상이고 최근 3일 진짜 뉴스 ${flashData && flashData.rule && flashData.rule.recentMin ? flashData.rule.recentMin : 2}건 이상인 종목만 후보입니다. 기관 보유 변경·목표가·평범한 주가 등락·시세 페이지·공시 양식은 뉴스로 치지 않고, 같은 기사는 한 번만 셉니다. 늘 기사가 넘치는 초대형주는 '평소 대비'를 잴 수 없어 빠집니다(AI 미사용). 검사 ${esc((flashData && flashData.scannedAt) || '-')} · 하루 한 번`;
     function flashSection(s) {
       if (!flashData) return '';
       const rows = s.subs.map(x => ({ x, hits: (flashData.subs || {})[x.sym] || [] })).filter(r => r.hits.length);
