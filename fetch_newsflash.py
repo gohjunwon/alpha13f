@@ -20,6 +20,37 @@ RECENT_DAYS = 3        # 최근 며칠
 QUIET_DAYS = 62        # 그 전 조용했어야 하는 기간(약 2달)
 QUIET_MAX = 1          # 조용한 기간에 허용하는 기사 수
 RESCAN_H = 20
+LOOSE_MAX = 6          # '뉴스가 뜸했던' 기준(2달 6건 이하 ≈ 10일에 1건 미만)
+
+# '별다른 뉴스'가 아닌 자동 생성 기사(기관 보유 변경·목표가·평범한 주가 등락·거래량 등)
+NOISE_RE = re.compile(
+    r"\b(acquires?|sells?|buys?|raises?|lowers?|trims?|boosts?|increases?|decreases?|reduces?|grows?|cuts?|lifts?|"
+    r"takes?|adds?|purchases?|invests?|initiates?)\b.{0,30}\b(stake|position|holdings?|shares)\b"
+    r"|\b(position|stake|holdings?) in\b|shares (sold|bought|purchased|acquired) by|\bsells? \$?[\d,.]+[mk]? (in|of) stock"
+    r"|price target|\btarget price\b|\brating\b|upgraded|downgraded|upgrade|downgrade|reiterat|coverage|consensus"
+    r"|outperform|underperform|overweight|underweight|\bbuy rating|hold rating|sell rating"
+    r"|shares? (gap|up|down|rise|fall|trading|jump|drop|slip|climb)|stock (price )?(up|down|rises|falls|jumps|drops|trading)"
+    r"|short interest|unusual options|options (volume|activity)|trading volume|crosses (above|below)|moving average"
+    r"|insider (selling|buying|sells|buys)|director .{0,20}(sells|buys)|ex-dividend|dividend (declared|announced)"
+    r"|should you (buy|sell)|is it time to|stock forecast|price prediction|top \d+ stocks|\d+ stocks to|best stocks",
+    re.I)
+NOISE_SOURCES = re.compile(r"marketbeat|defense world|etf daily news|ticker report|american banking news|zolmax|"
+                           r"the enterprise leader|modern readers|thelincolnianonline|watchlist news|stocktitan|"
+                           r"sharewise|investing\.com india|simply wall|zacks|insider monkey|gurufocus", re.I)
+
+
+# 이유가 분명한 소식(실적·계약·인수합병·승인·출시·제휴 등)은 주가 등락 기사라도 뉴스로 인정
+CATALYST_RE = re.compile(r"earnings|results|guidance|revenue|profit|contract|deal|award|acqui|merger|buyout|takeover|"
+                         r"fda|approv|trial|data|partnership|agreement|launch|unveil|announce|order|ceo|resign|"
+                         r"lawsuit|probe|investigation|recall|bankrupt|spin.?off|ipo|offering|tariff|ban|sanction", re.I)
+
+
+def real_news(title, src):
+    if NOISE_SOURCES.search(src or ""):
+        return False
+    if NOISE_RE.search(title):
+        return bool(CATALYST_RE.search(title)) and not re.search(r"stake|position|holdings|price target|rating", title, re.I)
+    return True
 
 
 def _search(name, after, before=None):
@@ -45,18 +76,18 @@ def scan_ticker(tk, name, now):
     q_end = now - timedelta(days=RECENT_DAYS)
     items = _search(name, q_start, q_end)
     quiet = 0
-    for title, it, _ in items:
-        if not it["date"] or not hit(title):
+    for title, it, src in items:
+        if not it["date"] or not hit(title) or not real_news(title, src):
             continue
         days = (today - it["date"].astimezone(KST).date()).days
         if RECENT_DAYS < days <= RECENT_DAYS + QUIET_DAYS:
             quiet += 1
-    if quiet > QUIET_MAX:
+    if quiet > LOOSE_MAX:
         return [], quiet, len(items)
     time.sleep(2.5)
     recent = []
     for title, it, src in _search(name, now - timedelta(days=RECENT_DAYS + 1)):
-        if not it["date"] or not hit(title):
+        if not it["date"] or not hit(title) or not real_news(title, src):
             continue
         days = (today - it["date"].astimezone(KST).date()).days
         if 0 <= days <= RECENT_DAYS:
@@ -73,7 +104,7 @@ def main():
     sectors = [s["sym"] for s in top]
     last = old.get("scannedAt")
     fresh = last and (now - datetime.strptime(last, "%Y-%m-%d %H:%M UTC").replace(tzinfo=timezone.utc)) < timedelta(hours=RESCAN_H)
-    if fresh and old.get("sectors") == sectors and old.get("v") == 2:
+    if fresh and old.get("sectors") == sectors and old.get("v") == 3:
         print("최근 검사 결과가 있어 건너뜁니다(하루 한 번).")
         return
 
@@ -94,11 +125,12 @@ def main():
             if not r:
                 continue
             recent, quiet, total = r
-            if recent and quiet <= QUIET_MAX:
+            # 조용(2달 0~1건) 또는 뜸했음(2~6건)인데 최근 3일 기사 → 뜸했음은 최근 2건 이상일 때만
+            if recent and (quiet <= QUIET_MAX or (quiet <= LOOSE_MAX and len(recent) >= 2)):
                 first = max(x["days"] for x in recent)              # 가장 먼저 나온 날(며칠 전)
-                hits.append({"t": tk, "name": name, "days": first, "quiet": quiet,
+                hits.append({"t": tk, "name": name, "days": first, "quiet": quiet, "strict": quiet <= QUIET_MAX,
                              "news": sorted(recent, key=lambda x: x["days"])[:3]})
-        hits.sort(key=lambda h: (h["days"], h["t"]))
+        hits.sort(key=lambda h: (not h["strict"], h["days"], h["t"]))
         out[xsym] = hits
         found = ", ".join("%s(%d일 전)" % (h["t"], h["days"]) for h in hits) or "없음"
         print(f"  {sname} › {xname}({xsym}): {found}")
@@ -108,8 +140,8 @@ def main():
         return
     with open("newsflash.json", "w", encoding="utf-8") as f:
         stats = {tk: ([len(r[0]), r[1], r[2]] if r else None) for tk, r in cache.items()}   # [최근3일, 그전2달, 전체] 진단용
-        json.dump({"scannedAt": now.strftime("%Y-%m-%d %H:%M UTC"), "sectors": sectors, "stats": stats, "v": 2,
-                   "rule": {"recentDays": RECENT_DAYS, "quietDays": QUIET_DAYS, "quietMax": QUIET_MAX},
+        json.dump({"scannedAt": now.strftime("%Y-%m-%d %H:%M UTC"), "sectors": sectors, "stats": stats, "v": 3,
+                   "rule": {"recentDays": RECENT_DAYS, "quietDays": QUIET_DAYS, "quietMax": QUIET_MAX, "looseMax": LOOSE_MAX},
                    "subs": out}, f, ensure_ascii=False, separators=(",", ":"))
     print(f"검사 종목 {len(cache)}개, 해당 {sum(len(v) for v in out.values())}건 — newsflash.json 저장")
 
