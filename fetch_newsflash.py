@@ -1,10 +1,12 @@
-"""'2달 넘게 조용하다가 최근 3일 안에 갑자기 뉴스가 나온 종목' 찾기 — AI 미사용.
+"""'최근 뉴스 급증 + 수급(거래대금) 급증 + 아직 덜 오른' 종목 찾기 — AI 미사용.
 
 대상: 섹터 관심도 상위 3개 섹터(sectors.json)의 세부섹터별 대표 종목(sector_members.py)
-방법: 종목마다 구글 뉴스를 '2달 구간'과 '최근 3일'로 나눠 검색해 제목에 회사명·티커가 든 기사만 셉니다.
-  - 최근 3일(한국 날짜 기준 오늘~3일 전) 기사 1건 이상
-  - 그 전 약 2달(3일 전 이전 ~ 65일 전) 기사 1건 이하  →  '조용하다 갑자기 뉴스'
-결과: newsflash.json. 하루 한 번(20시간 지나면) 또는 상위 섹터가 바뀌면 다시 검사합니다.
+종목마다
+  ① 뉴스 급증: 최근 3일 하루 평균 '진짜 뉴스' 수 ÷ 그 전 약 2달 하루 평균 (자동 생성 기사는 제외)
+  ② 수급 급증: 최근 3거래일 거래대금 중앙값 ÷ 평소(그 전 60거래일 중앙값), S&P 500의 같은 값으로 나눔
+  ③ 주가 반영: 최근 5거래일 S&P 500 대비 초과 수익률
+점수(100점) = 뉴스 40 + 수급 40 + 덜 반영 20. 뉴스 1.5배↑·수급 1.2배↑인 종목만 후보로 올립니다.
+하루 한 번(20시간 지나면) 또는 상위 섹터가 바뀌면 다시 검사합니다. 결과: newsflash.json
 """
 import json
 import re
@@ -14,13 +16,15 @@ from datetime import datetime, timedelta, timezone
 
 from fetch_social import clean_text, http_get, load_json, rss_items
 from sector_members import MEMBERS
+from fetch_sectors import history, med
 
 KST = timezone(timedelta(hours=9))
 RECENT_DAYS = 3        # 최근 며칠
 QUIET_DAYS = 62        # 그 전 조용했어야 하는 기간(약 2달)
 QUIET_MAX = 1          # 조용한 기간에 허용하는 기사 수
 RESCAN_H = 20
-LOOSE_MAX = 6          # '뉴스가 뜸했던' 기준(2달 6건 이하 ≈ 10일에 1건 미만)
+NEWS_MIN_X = 1.5       # 후보: 뉴스 급증 최소 배수
+FLOW_MIN_X = 1.2       # 후보: 수급(거래대금) 급증 최소 배수
 
 # '별다른 뉴스'가 아닌 자동 생성 기사(기관 보유 변경·목표가·평범한 주가 등락·거래량 등)
 NOISE_RE = re.compile(
@@ -82,8 +86,6 @@ def scan_ticker(tk, name, now):
         days = (today - it["date"].astimezone(KST).date()).days
         if RECENT_DAYS < days <= RECENT_DAYS + QUIET_DAYS:
             quiet += 1
-    if quiet > LOOSE_MAX:
-        return [], quiet, len(items)
     time.sleep(2.5)
     recent = []
     for title, it, src in _search(name, now - timedelta(days=RECENT_DAYS + 1)):
@@ -104,12 +106,39 @@ def main():
     sectors = [s["sym"] for s in top]
     last = old.get("scannedAt")
     fresh = last and (now - datetime.strptime(last, "%Y-%m-%d %H:%M UTC").replace(tzinfo=timezone.utc)) < timedelta(hours=RESCAN_H)
-    if fresh and old.get("sectors") == sectors and old.get("v") == 3:
+    if fresh and old.get("sectors") == sectors and old.get("v") == 4:
         print("최근 검사 결과가 있어 건너뜁니다(하루 한 번).")
         return
 
     subs = [(s["sym"], s["name"], x["sym"], x["name"]) for s in top for x in s["subs"]]
-    cache, out, fails = {}, {}, 0
+    try:
+        spy = history("SPY")
+    except Exception as e:
+        print("S&P 500 시세 실패:", e)
+        spy = None
+    spy_d = {d: (c, v) for d, c, v in spy} if spy else {}
+
+    def flow(tk):
+        """(수급 배수, 5일 S&P 대비 초과수익%)"""
+        rows = [r for r in history(tk) if r[0] in spy_d]
+        if len(rows) < 70:
+            return None
+        dv = [c * v for _, c, v in rows]
+        sdv = [spy_d[d][0] * spy_d[d][1] for d, _, _ in rows]
+        x = (med(dv[-3:]) / med(dv[-63:-3])) / (med(sdv[-3:]) / med(sdv[-63:-3]))
+        ret = rows[-1][1] / rows[-6][1] - 1
+        sret = spy_d[rows[-1][0]][0] / spy_d[rows[-6][0]][0] - 1
+        return round(x, 2), round((ret - sret) * 100, 2)
+
+    def score(nx, fx, ex):
+        s_news = 40 * min(max(nx - 1, 0) / 3, 1)          # 평소의 4배면 만점
+        s_flow = 40 * min(max(fx - 1, 0) / 1.5, 1)        # 시장 대비 2.5배면 만점
+        s_room = 20 * (1 - min(max(ex, 0) / 10, 1))       # 5일 초과수익 0% 이하 만점, +10% 이상 0점
+        if ex < -10:
+            s_room = 5                                     # 크게 빠지는 중이면(매도세) 낮게
+        return round(s_news + s_flow + s_room, 1)
+
+    cache, fcache, out, fails = {}, {}, {}, 0
     for ssym, sname, xsym, xname in subs:
         hits = []
         for tk, name in MEMBERS.get(xsym, []):
@@ -119,29 +148,39 @@ def main():
                 except Exception as e:
                     fails += 1
                     cache[tk] = None
-                    print(f"  {tk} 실패: {e}")
+                    print(f"  {tk} 뉴스 실패: {e}")
                 time.sleep(2.5)
-            r = cache[tk]
-            if not r:
+                try:
+                    fcache[tk] = flow(tk) if spy else None
+                except Exception as e:
+                    fcache[tk] = None
+                    print(f"  {tk} 시세 실패: {e}")
+                time.sleep(0.5)
+            r, f = cache[tk], fcache.get(tk)
+            if not r or not f or not r[0]:
                 continue
-            recent, quiet, total = r
-            # 조용(2달 0~1건) 또는 뜸했음(2~6건)인데 최근 3일 기사 → 뜸했음은 최근 2건 이상일 때만
-            if recent and (quiet <= QUIET_MAX or (quiet <= LOOSE_MAX and len(recent) >= 2)):
-                first = max(x["days"] for x in recent)              # 가장 먼저 나온 날(며칠 전)
-                hits.append({"t": tk, "name": name, "days": first, "quiet": quiet, "strict": quiet <= QUIET_MAX,
-                             "news": sorted(recent, key=lambda x: x["days"])[:3]})
-        hits.sort(key=lambda h: (not h["strict"], h["days"], h["t"]))
+            recent, quiet, _ = r
+            news_x = (len(recent) / RECENT_DAYS) / (max(quiet, 1) / QUIET_DAYS)
+            flow_x, ex5 = f
+            if news_x < NEWS_MIN_X or flow_x < FLOW_MIN_X:
+                continue
+            first = max(x["days"] for x in recent)
+            hits.append({"t": tk, "name": name, "days": first, "quiet": quiet, "recentN": len(recent),
+                         "newsX": round(news_x, 1), "flowX": flow_x, "ex5": ex5,
+                         "score": score(news_x, flow_x, ex5),
+                         "news": sorted(recent, key=lambda x: x["days"])[:3]})
+        hits.sort(key=lambda h: -h["score"])
         out[xsym] = hits
-        found = ", ".join("%s(%d일 전)" % (h["t"], h["days"]) for h in hits) or "없음"
+        found = ", ".join("%s(%s점, %d일 전)" % (h["t"], h["score"], h["days"]) for h in hits) or "없음"
         print(f"  {sname} › {xname}({xsym}): {found}")
 
     if fails > len(cache) * 0.5 and old:
         print("절반 넘게 실패해 기존 결과를 유지합니다.")
         return
     with open("newsflash.json", "w", encoding="utf-8") as f:
-        stats = {tk: ([len(r[0]), r[1], r[2]] if r else None) for tk, r in cache.items()}   # [최근3일, 그전2달, 전체] 진단용
-        json.dump({"scannedAt": now.strftime("%Y-%m-%d %H:%M UTC"), "sectors": sectors, "stats": stats, "v": 3,
-                   "rule": {"recentDays": RECENT_DAYS, "quietDays": QUIET_DAYS, "quietMax": QUIET_MAX, "looseMax": LOOSE_MAX},
+        stats = {tk: ([len(r[0]), r[1], r[2]] + list(fcache.get(tk) or []) if r else None) for tk, r in cache.items()}   # [최근3일, 그전2달, 전체, 수급배수, 5일초과] 진단용
+        json.dump({"scannedAt": now.strftime("%Y-%m-%d %H:%M UTC"), "sectors": sectors, "stats": stats, "v": 4,
+                   "rule": {"recentDays": RECENT_DAYS, "quietDays": QUIET_DAYS, "newsMinX": NEWS_MIN_X, "flowMinX": FLOW_MIN_X},
                    "subs": out}, f, ensure_ascii=False, separators=(",", ":"))
     print(f"검사 종목 {len(cache)}개, 해당 {sum(len(v) for v in out.values())}건 — newsflash.json 저장")
 
