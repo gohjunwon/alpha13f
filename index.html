@@ -219,6 +219,7 @@
                   ${inv.stale ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/40 shrink-0">오래된 자료</span>` : ''}
                 </div>
                 <p class="text-[11px] text-slate-400 truncate mt-0.5">${inv.firm}${inv.stale ? ` · ${inv.reportPeriod.slice(0, 7)} 기준` : ''}</p>
+                ${stanceOf(inv.id) ? `<div class="mt-1">${stanceBadge(inv.id)}</div>` : ''}
               </div>
               <div class="text-right shrink-0">
                 <p class="text-xs font-semibold text-slate-200">$${inv.aumB.toLocaleString()}B</p>
@@ -228,6 +229,31 @@
           </div>
         `;
       }).join('');
+    }
+
+    // 최근 투자 성향(발언 키워드 + 13F 매매 흐름으로 자동 판정, AI 미사용)
+    const STANCE_COLOR = {
+      emerald: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
+      amber: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
+      sky: 'bg-sky-500/15 text-sky-300 border-sky-500/40',
+      rose: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
+      slate: 'bg-slate-700/40 text-slate-300 border-slate-600',
+    };
+    function stanceOf(id) { return (socialData.stance || {})[id]; }
+    function stanceBadge(id) {
+      const st = stanceOf(id);
+      return st ? `<span class="text-[10px] px-1.5 py-0.5 rounded border ${STANCE_COLOR[st.color] || STANCE_COLOR.slate}">${esc(st.label)}</span>` : '';
+    }
+    function stanceCard(inv) {
+      const st = stanceOf(inv.id);
+      if (!st) return '';
+      const e = st.evidence || {};
+      return `
+        <div class="mt-2.5 rounded-lg border px-3.5 py-2.5 ${STANCE_COLOR[st.color] || STANCE_COLOR.slate}">
+          <p class="text-xs font-bold">🧭 최근 투자 성향: ${esc(st.label)}</p>
+          <p class="text-xs text-slate-200 mt-1 leading-relaxed">${esc(st.summary)}</p>
+          <p class="text-[10px] text-slate-400 mt-1">근거: 최근 90일 본인 발언 ${e.items90 ?? 0}건(낙관 ${e.bull ?? 0} · 경계 ${e.bear ?? 0}) · ${esc(st.quarter || '-')} 13F 매수 비중 ${e.buyW ?? 0}% vs 축소 ${e.trimW ?? 0}% — 발언 제목 키워드와 실제 매매로 자동 판정(AI 미사용), 투자 권유 아님</p>
+        </div>`;
     }
 
     function selectInvestor(id) {
@@ -259,6 +285,7 @@
               </div>
               <p class="text-xs sm:text-sm text-emerald-400 font-medium mt-1">${inv.firm} · 최근 ${inv.trackedQuarters || 8}개 분기 이력 추적</p>
               <p class="text-xs text-slate-300 mt-2.5 bg-slate-900/90 px-3.5 py-2 rounded-lg border border-slate-800">💡 ${inv.philosophy}</p>
+              ${stanceCard(inv)}
               ${inv.stale ? `<p class="text-xs text-amber-200 mt-2 bg-amber-500/10 px-3.5 py-2 rounded-lg border border-amber-500/30">⚠ 오래된 자료: 가장 최근 13F가 ${inv.reportPeriod} 기준입니다(다른 투자자보다 ${inv.staleQuarters}분기 늦음). 펀드 청산·공시 중단 등으로 현재 보유와 다를 수 있어 인기 종목 랭킹에서는 뺐습니다.</p>` : ''}
               ${(inv.options || []).length ? `<p class="text-xs text-slate-300 mt-2 bg-slate-900/90 px-3.5 py-2 rounded-lg border border-slate-800">🎯 옵션 포지션(보유 주식 합산에서 제외): ${inv.options.map(o => `${o.ticker} ${o.type} $${o.valueB}B`).join(' · ')}<br><span class="text-[11px] text-slate-500">13F 옵션 금액은 기초 주식 기준 명목 금액이라 실제 투자액과 다릅니다.</span></p>` : ''}
             </div>
@@ -719,7 +746,8 @@
         if (meta.lastUpdated && meta.lastUpdated !== socialData.lastUpdated) {
           socialData = meta;
           socialItems = {};
-          if (selectedId) { await ensureSocial(selectedId); refreshSocial(); }
+          renderInvestorList();
+          if (selectedId) { await ensureSocial(selectedId); renderInvestorDetail(); }
         }
       } catch (e) {}
     }

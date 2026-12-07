@@ -474,6 +474,90 @@ def quarter_windows(now, n=8):
     return out
 
 
+# ---------- 최근 투자 성향 자동 판정(AI 미사용, 규칙 기반) ----------
+BULL_RE = re.compile(r"\b(bullish|optimis\w*|upside|opportunit\w*|cheap|undervalued|bargain|boom\w*|rally|soar\w*|"
+                     r"record high|bets? on|betting on|loves?|favou?rite|best|confident|buy(s|ing)?|bought|piles? into|loads? up|"
+                     r"adds?|added|long|strong|winners?|golden age|massive)\b", re.I)
+BEAR_RE = re.compile(r"\b(bearish|pessimis\w*|warns?|warned|warning|bubble|crash\w*|recession|risks?|risky|danger\w*|"
+                     r"overvalued|sells?|sold|selling|dumps?|dumped|shorts?|shorting|fears?|worr\w*|caution\w*|correction|"
+                     r"collapse|crisis|trouble|worst|declin\w*|slump\w*|hedg\w*|exits?|trims?|slashes|cuts? stake|froth\w*|"
+                     r"mania|reckoning|painful|doom\w*)\b", re.I)
+
+
+def compute_stance(inv, items, now):
+    """최근 90일 발언 키워드 + 최근 13F 매매 흐름으로 한 줄 성향을 만듭니다."""
+    since = (now - timedelta(days=90)).timestamp()
+    recent = [i for i in items if i["ts"] >= since and i.get("kindLabel") != "매매 분석 기사" and not i.get("origYear")]
+    bull = bear = 0
+    topic = {}
+    for i in recent:
+        b, r = len(BULL_RE.findall(i["title"])), len(BEAR_RE.findall(i["title"]))
+        if b > r:
+            bull += 1
+        elif r > b:
+            bear += 1
+        for t in i.get("tags", []):
+            if t not in ("주식·투자", "매매·포지션"):
+                topic[t] = topic.get(t, 0) + 1
+    n = len(recent)
+    score = (bull - bear) / n if n else 0
+    gap = abs(bull - bear)       # 근거가 적으면(차이 3건 미만) 낙관·경계로 판정하지 않음
+    tone = "낙관" if score >= 0.12 and gap >= 3 else ("경계" if score <= -0.12 and gap >= 3 else "중립")
+    if n < 5:
+        tone = "판단 보류"
+    topics = [t for t, _ in sorted(topic.items(), key=lambda x: -x[1])[:3]]
+
+    # 최근 분기 13F 매매 흐름(비중 합)
+    q = None
+    for h in inv.get("holdings", []):
+        tl = h.get("timeline") or []
+        if tl and (q is None or tl[0]["quarter"] > q):
+            q = tl[0]["quarter"]
+    buys, adds, trims = [], [], []
+    for h in inv.get("holdings", []):
+        tl = h.get("timeline") or []
+        if not tl or tl[0]["quarter"] != q:
+            continue
+        a, w = tl[0]["action"], h.get("weight") or 0
+        (buys if a == "신규 매수" else adds if a == "추가 매수" else trims if a == "비중 축소" else []).append((w, h["ticker"]))
+    buy_w = sum(w for w, _ in buys + adds)
+    trim_w = sum(w for w, _ in trims)
+    flow = "매수 우위" if buy_w > trim_w * 1.3 and buy_w >= 3 else ("축소 우위" if trim_w > buy_w * 1.3 and trim_w >= 3 else "균형")
+
+    table = {
+        ("낙관", "매수 우위"): ("🚀 공격적 매수", "emerald"),
+        ("중립", "매수 우위"): ("📈 선별적 매수", "emerald"),
+        ("판단 보류", "매수 우위"): ("📈 선별적 매수", "emerald"),
+        ("경계", "매수 우위"): ("🎯 경계 속 저가 매수", "amber"),
+        ("낙관", "균형"): ("🔄 낙관적 교체 매매", "sky"),
+        ("중립", "균형"): ("⚖️ 관망·종목 교체", "slate"),
+        ("판단 보류", "균형"): ("⚖️ 관망·종목 교체", "slate"),
+        ("경계", "균형"): ("🛡️ 방어적 관망", "amber"),
+        ("낙관", "축소 우위"): ("💰 낙관 속 차익 실현", "sky"),
+        ("중립", "축소 우위"): ("📉 비중 축소", "rose"),
+        ("판단 보류", "축소 우위"): ("📉 비중 축소", "rose"),
+        ("경계", "축소 우위"): ("🛡️ 방어적 축소", "rose"),
+    }
+    label, color = table[(tone, flow)]
+    top = lambda lst: [t for _, t in sorted(lst, reverse=True)[:3]]
+    parts = []
+    if topics:
+        parts.append(f"최근 발언은 {', '.join(topics)}에 집중")
+    if tone in ("낙관", "경계"):
+        parts.append(f"톤은 {tone}({bull if tone == '낙관' else bear}/{n}건)")
+    if buys or adds:
+        parts.append(f"{q} 13F에서 " + ", ".join(filter(None, [
+            ("신규 " + "·".join(top(buys))) if buys else "", ("추가 " + "·".join(top(adds))) if adds else ""])) + " 매수")
+    if trims:
+        parts.append("축소 " + "·".join(top(trims)))
+    return {
+        "label": label, "color": color, "tone": tone, "flow": flow, "quarter": q,
+        "summary": " / ".join(parts) or "판단할 자료가 아직 부족합니다.",
+        "evidence": {"items90": n, "bull": bull, "bear": bear, "buyW": round(buy_w, 1), "trimW": round(trim_w, 1)},
+        "topics": topics,
+    }
+
+
 def load_json(path, default):
     try:
         with open(path, encoding="utf-8") as f:
@@ -509,6 +593,7 @@ def main():
     # 명단에서 빠진 투자자의 기록은 정리(현재 명단만 유지)
     channels = {k: v for k, v in meta.get("channels", {}).items() if k in ids}
     counts = {k: v for k, v in meta.get("counts", {}).items() if k in ids}
+    stances = {}
     for fn in os.listdir("social"):
         if fn.endswith(".json") and fn[:-5] not in ids:
             os.remove(os.path.join("social", fn))
@@ -591,6 +676,8 @@ def main():
         for i in final:
             kinds[i["kind"]] = kinds.get(i["kind"], 0) + 1
         counts[c.id] = {"total": len(final), **kinds}
+        stances[c.id] = compute_stance(inv, final, now)
+        print(f"  성향: {stances[c.id]['label']} — {stances[c.id]['summary']}")
         print(f"  이번 수집 {len(c.items)}건 → 누적 {len(final)}건 {kinds}")
 
     meta.pop("items", None)        # 예전 형식(한 파일에 전부) 정리
@@ -598,6 +685,7 @@ def main():
         "lastUpdated": now.strftime("%Y-%m-%d %H:%M UTC"),
         "channels": channels,
         "counts": counts,
+        "stance": stances,
         "sourceStats": STATS,
         "youtubeSearch": bool(YT_KEY),
     })
