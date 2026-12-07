@@ -38,7 +38,9 @@ PAGE_RE = re.compile(r"stock price, news|news, quote|quote & history|stock chart
 BIZ_RE = re.compile(r"stock|shares|\binc\b|corp|company|\bco\b|earnings|revenue|profit|sales|guidance|outlook|ceo|cfo|"
                     r"deal|acqui|merger|contract|investor|analyst|quarter|\bq[1-4]\b|nyse|nasdaq|dividend|ipo|launch|"
                     r"announc|partner|lawsuit|fda|approv|trial|billion|million|\$\d|layoff|plant|factory|order|"
-                    r"expan|invest|chip|ai\b|data center|customer|product|recall|probe|price|tariff|buyback|spin", re.I)
+                    r"expan|invest|chip|ai\b|data center|customer|product|recall|probe|price|tariff|buyback|spin|"
+                    r"adds|unveil|introduc|releas|rolls? out|\bnew\b|wins|selected|award|platform|tools?\b|software|"
+                    r"service|patent|license|supply|deliver|hires|appoints|names", re.I)
 
 # '별다른 뉴스'가 아닌 자동 생성 기사(기관 보유 변경·목표가·평범한 주가 등락·거래량 등)
 NOISE_RE = re.compile(
