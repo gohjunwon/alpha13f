@@ -33,7 +33,9 @@ CAP = 90               # 검색 결과가 이만큼 차면 '늘 뉴스가 많은
 PAGE_RE = re.compile(r"stock price, news|news, quote|quote & history|stock chart|interactive stock chart|options chain|"
                      r"seasonal returns|\bform (144|4|3|8-k|10-q|13g|13d)\b|\d{6}[cp]\d{8}|\b(put|call)\b \(|dividend history|"
                      r"stock forum|advanced charts|earnings call transcript|tokenized|live chart|price today|quotes & news|"
-                     r"stock quote|historical prices|market cap|financials|\bcdr\b|\.[a-z]{1,2}\)", re.I)
+                     r"stock quote|historical prices|market cap|financials|\bcdr\b|\.[a-z]{1,2}\)|"
+                     r"proposes selling|insider trades|(officer|director|executive|ceo|cfo) sells|sells \$[\d,.]+[mk]? in|"
+                     r"latest stock price|unusual options|most active (call|put)|since last earnings report", re.I)
 # 회사 이야기로 볼 수 있는 표현(이름이 사람·지명·행사와 겹치는 경우 거르기)
 BIZ_RE = re.compile(r"stock|shares|\binc\b|corp|company|\bco\b|earnings|revenue|profit|sales|guidance|outlook|ceo|cfo|"
                     r"deal|acqui|merger|contract|investor|analyst|quarter|\bq[1-4]\b|nyse|nasdaq|dividend|ipo|launch|"
@@ -172,11 +174,15 @@ def main():
         hits = []
         for tk, name in MEMBERS.get(xsym, []):
             if tk not in fcache:
-                try:
-                    fcache[tk] = flow(tk) if spy else None
-                except Exception as e:
-                    fcache[tk] = None
-                    print(f"  {tk} 시세 실패: {e}")
+                fcache[tk] = None
+                for attempt in range(2):                  # 일시적 오류면 한 번 더
+                    try:
+                        fcache[tk] = flow(tk) if spy else None
+                        break
+                    except Exception as e:
+                        if attempt:
+                            print(f"  {tk} 시세 실패: {e}")
+                        time.sleep(3)
                 time.sleep(0.4)
                 f0 = fcache[tk]
                 if f0 and f0[0] >= FLOW_MIN_X:               # 돈이 몰린 종목만 뉴스 검색
