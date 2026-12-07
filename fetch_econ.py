@@ -1,4 +1,4 @@
-"""최근 48시간 경제뉴스(해외 영어·국내 한국어)와 주요 시장 지표를 AI 없이 모아 economy.json에 저장합니다.
+"""최근 48시간 해외(영어) 경제뉴스와 주요 시장 지표를 AI 없이 모아 economy.json에 저장합니다.
 
 - 뉴스: 구글 뉴스 RSS(주제별 검색, 최근 2일) + 빙 뉴스 RSS
 - 같은 소식을 여러 언론이 보도하면 하나로 묶고 '외 n곳'으로 표시(dedup.py)
@@ -162,7 +162,8 @@ def main():
     result = {"lastUpdated": now.strftime("%Y-%m-%d %H:%M UTC"), "hours": HOURS,
               "holders": {t: v for t, v in holders.items()}}
     cutoff = (now - timedelta(hours=HOURS)).timestamp()
-    for lang, qs in (("en", EN_QUERIES), ("ko", KO_QUERIES)):
+    # 국내 기사는 해외 보도를 옮겨 쓰는 경우가 많아 늦으므로 해외(영어) 뉴스만 모읍니다.
+    for lang, qs in (("en", EN_QUERIES),):
         new = fetch_news(lang, qs, m, now)
         # 이전 실행분(48시간 안) + 새로 받은 것 → 같은 소식 묶기
         prev = []

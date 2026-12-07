@@ -69,10 +69,10 @@
     <div id="view-news" class="hidden space-y-5">
       <div class="glass-card rounded-xl p-5 sm:p-6">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 class="text-lg font-bold text-white">📰 최근 48시간 경제뉴스</h2>
+          <h2 class="text-lg font-bold text-white">📰 최근 48시간 해외 경제뉴스</h2>
           <span id="newsUpdated" class="text-[11px] text-slate-500"></span>
         </div>
-        <p class="text-xs text-slate-400 mt-1">구글·빙 뉴스에서 금리·물가·증시·관세·고용·유가·AI 등 주제별로 모았습니다(AI 미사용). 같은 소식을 여러 언론이 보도하면 하나로 묶어 '외 n곳'으로 표시하고, 많이 보도될수록 🔥가 붙습니다. TOP 10 투자자 이름이나 그들의 보유 종목이 나오면 따로 표시합니다.</p>
+        <p class="text-xs text-slate-400 mt-1">구글·빙 뉴스에서 금리·물가·증시·관세·고용·유가·AI 등 주제별로 해외(영어) 기사만 모았습니다(AI 미사용). 국내 기사는 해외 보도를 옮겨 쓰는 경우가 많아 늦기 때문에 뺐습니다. 같은 소식을 여러 언론이 보도하면 하나로 묶어 '외 n곳'으로 표시하고, 많이 보도될수록 🔥가 붙습니다. TOP 10 투자자 이름이나 그들의 보유 종목이 나오면 따로 표시합니다.</p>
         <div id="marketStrip" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2 mt-4"></div>
       </div>
       <div class="glass-card rounded-xl p-5 sm:p-6" id="newsSection"><p class="text-xs text-slate-400">불러오는 중…</p></div>
@@ -212,7 +212,7 @@
 
     // ---------- 48시간 경제뉴스 ----------
     let econData = null;
-    let newsLang = 'ko', newsSort = 'new', newsTag = 'all', newsQuery = '', newsOnlyInv = false;
+    let newsLang = 'en', newsSort = 'new', newsTag = 'all', newsQuery = '', newsOnlyInv = false;
     let econLoading = null;
     async function loadEconomy(force) {
       if (econData && !force) return renderNews();
@@ -264,7 +264,7 @@
       }
       const top = new Set(inv.holdings.slice(0, 15).map(h => h.ticker));
       const wt = {}; inv.holdings.forEach(h => wt[h.ticker] = h.weight);
-      const rel = [...(econData.en || []), ...(econData.ko || [])]
+      const rel = [...(econData.en || [])]
         .filter(it => (it.investors || []).includes(inv.id) || (it.tickers || []).some(t => top.has(t)))
         .sort((a, b) => ((b.investors || []).includes(inv.id) - (a.investors || []).includes(inv.id)) || (b.hot || 1) - (a.hot || 1) || b.ts - a.ts);
       return `
@@ -314,10 +314,6 @@
       const btn = (on, label, call, color) => `<button onclick="${call}" class="px-2.5 py-1 rounded text-[11px] font-semibold transition ${on ? (color || 'bg-emerald-500 text-slate-950') : 'text-slate-400 hover:text-white'}">${label}</button>`;
       el.innerHTML = `
         <div class="flex flex-wrap items-center gap-2 mb-3">
-          <div class="flex gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800">
-            ${btn(newsLang === 'ko', `국내(한국어) ${(econData.ko || []).length}`, "setNews('lang','ko')", 'bg-sky-500 text-slate-950')}
-            ${btn(newsLang === 'en', `해외(영어) ${(econData.en || []).length}`, "setNews('lang','en')", 'bg-sky-500 text-slate-950')}
-          </div>
           <div class="flex gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800">
             ${btn(newsSort === 'new', '최신순', "setNews('sort','new')")}${btn(newsSort === 'hot', '많이 보도된 순 🔥', "setNews('sort','hot')")}
           </div>
