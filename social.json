@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-07 01:04 UTC",
+ "lastUpdated": "2026-12-07 01:07 UTC",
  "channels": {
   "dalio": [
    {
@@ -105,35 +105,35 @@
  "lastDeep": "2026-12-06 22:47 UTC",
  "counts": {
   "dalio": {
-   "total": 473,
+   "total": 426,
    "podcast": 56,
-   "news": 402,
+   "news": 355,
    "youtube": 15
   },
   "ackman": {
-   "total": 487,
-   "news": 436,
-   "podcast": 51
+   "total": 447,
+   "news": 397,
+   "podcast": 50
   },
   "druckenmiller": {
-   "total": 269,
+   "total": 250,
    "podcast": 24,
-   "news": 245
+   "news": 226
   },
   "wood": {
-   "total": 698,
-   "news": 644,
-   "podcast": 48,
+   "total": 664,
+   "news": 611,
+   "podcast": 47,
    "youtube": 6
   },
   "tepper": {
-   "total": 164,
+   "total": 158,
    "podcast": 25,
-   "news": 139
+   "news": 133
   },
   "loeb": {
-   "total": 71,
-   "news": 65,
+   "total": 68,
+   "news": 62,
    "podcast": 6
   },
   "klarman": {
@@ -142,19 +142,19 @@
    "news": 47
   },
   "marks": {
-   "total": 134,
-   "news": 110,
-   "podcast": 24
+   "total": 129,
+   "news": 106,
+   "podcast": 23
   },
   "li_lu": {
-   "total": 29,
-   "news": 16,
+   "total": 28,
+   "news": 15,
    "podcast": 13
   },
   "einhorn": {
-   "total": 82,
-   "podcast": 17,
-   "news": 65
+   "total": 73,
+   "podcast": 13,
+   "news": 60
   }
  },
  "sourceStats": {
@@ -168,13 +168,13 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 624
+   "items": 621
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 124
+   "items": 120
   }
  },
  "youtubeSearch": false,
@@ -186,11 +186,11 @@
    "tone": "경계",
    "flow": "매수 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 톤은 경계(14/40건) / 2026 Q3 13F에서 신규 SGI·NEM·B, 추가 STX·AMZN·FOXA 매수 / 축소 EWZ·INSM·TBBB",
+   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 톤은 경계(12/37건) / 2026 Q3 13F에서 신규 SGI·NEM·B, 추가 STX·AMZN·FOXA 매수 / 축소 EWZ·INSM·TBBB",
    "evidence": {
-    "items90": 40,
+    "items90": 37,
     "bull": 3,
-    "bear": 14,
+    "bear": 12,
     "buyW": 37.5,
     "trimW": 12.9
    },
@@ -208,9 +208,9 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 금리·연준, 인플레이션에 집중 / 2026 Q3 13F에서 신규 PS·ICE·ALC, 추가 NFLX 매수 / 축소 MSFT·META·BN",
    "evidence": {
-    "items90": 148,
-    "bull": 23,
-    "bear": 33,
+    "items90": 129,
+    "bull": 22,
+    "bear": 26,
     "buyW": 43.3,
     "trimW": 31.3
    },
@@ -226,11 +226,11 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(89/143건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
+   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(74/126건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
    "evidence": {
-    "items90": 143,
+    "items90": 126,
     "bull": 6,
-    "bear": 89,
+    "bear": 74,
     "buyW": 8.5,
     "trimW": 25.6
    },
@@ -261,16 +261,16 @@
    ]
   },
   "wood": {
-   "label": "🚀 공격적 매수",
+   "label": "📈 선별적 매수",
    "color": "emerald",
-   "tone": "낙관",
+   "tone": "중립",
    "flow": "매수 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 톤은 낙관(40/145건) / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
+   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
    "evidence": {
-    "items90": 145,
-    "bull": 40,
-    "bear": 21,
+    "items90": 137,
+    "bull": 36,
+    "bear": 20,
     "buyW": 37.5,
     "trimW": 24.3
    },
@@ -306,9 +306,9 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q2",
-   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(10/45건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
+   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(10/40건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
    "evidence": {
-    "items90": 45,
+    "items90": 40,
     "bull": 3,
     "bear": 10,
     "buyW": 17.1,
@@ -346,9 +346,9 @@
    "tone": "중립",
    "flow": "매수 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 실적·배당, 금·코인, 부동산에 집중 / 2026 Q3 13F에서 신규 CENX·TEVA P, 추가 VGNT·PCG·DCH 매수 / 축소 FLR·CNR·DHT",
+   "summary": "최근 발언은 실적·배당, 부동산, 금·코인에 집중 / 2026 Q3 13F에서 신규 CENX·TEVA P, 추가 VGNT·PCG·DCH 매수 / 축소 FLR·CNR·DHT",
    "evidence": {
-    "items90": 19,
+    "items90": 14,
     "bull": 3,
     "bear": 2,
     "buyW": 25.6,
@@ -356,8 +356,8 @@
    },
    "topics": [
     "실적·배당",
-    "금·코인",
-    "부동산"
+    "부동산",
+    "금·코인"
    ]
   },
   "loeb": {
