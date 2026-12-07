@@ -6,7 +6,10 @@
                     시장 전체보다 이 섹터에 돈이 얼마나 더 몰리는지 (100 = 시장과 같은 비율)
   - 상대강도      : (ETF ÷ S&P 500)을 1달 전 = 100으로 맞춘 값
                     시장보다 얼마나 더 오르는지 (100 = 시장과 같음)
-최근 1달 평균 관심도가 평소(100)보다 가장 높았던 섹터 3개와, 그 섹터의 모든 세부섹터를 보여 줍니다.
+순위(관심 점수) = (최근 가중 돈 쏠림 − 100) × 주가 반영 할인
+  - 최근일수록 무겁게(5거래일마다 무게 절반) 본 거래대금 쏠림에서 100을 뺀 값
+  - S&P 대비 +2% 넘게 이미 올랐거나 -5%보다 더 빠졌으면(매도세) 점수를 할인(오른 쪽은 넘친 15%p마다, 매도세는 8%p마다 100%)
+즉 '최근 돈이 몰리기 시작했는데 아직 주가는 덜 오른' 섹터·세부섹터가 위로 옵니다.
 (평소 거래대금은 일시적 급증에 덜 흔들리도록 중앙값으로 잡습니다.)
 """
 import json
@@ -17,6 +20,8 @@ from datetime import datetime, timezone
 from fetch_social import http_get
 
 WINDOW = 21        # 약 1달(거래일)
+HALF_LIFE = 5      # 최근 가중: 5거래일마다 무게 절반(최근일수록 크게 반영)
+SWEET = (-5.0, 2.0)  # S&P 대비 수익률이 이 범위면 '아직 주가에 덜 반영'으로 보고 감점 없음
 BASE = 60          # 비교 기준 기간(거래일)
 
 # 섹터(SPDR 섹터 ETF)와 세부섹터(테마·업종 ETF)
@@ -89,8 +94,28 @@ def attention(rows, spy):
     last, first = series[-1], series[0]
     ret = (rows[-1][1] / rows[start][1] - 1) * 100
     avg = sum(p["v"] for p in series) / len(series)
+    # ① 최근 가중 돈 쏠림(최근 날일수록 무겁게)
+    n = len(series)
+    w = [0.5 ** ((n - 1 - i) / HALF_LIFE) for i in range(n)]
+    flow = sum(wi * p["vol"] for wi, p in zip(w, series)) / sum(w)
+    # ② 주가 반영 할인: S&P 대비 +2%를 넘게 이미 올랐거나 -5%보다 더 빠졌으면(매도세) 점수를 깎음
+    #    넘친 만큼 15%p마다 점수 100%를 깎되 최소 20%는 남김(예: +9.5%면 절반)
+    rel = last["rs"] - 100
+    lo, hi = SWEET
+    if rel > hi:                                        # 이미 오름: 넘친 15%p마다 100% 할인(최소 20%)
+        over = rel - hi
+        factor = max(0.2, 1 - over / 15)
+    elif rel < lo:                                      # 거래 많으면서 빠짐 = 매도세: 더 세게(8%p마다 100%, 최소 10%)
+        over = lo - rel
+        factor = max(0.1, 1 - over / 8)
+    else:
+        over, factor = 0.0, 1.0
+    dev = flow - 100
+    score = dev * factor if dev > 0 else dev - over      # 돈이 빠지는 곳은 반영 여부와 관계없이 낮게
+    penalty = round(1 - factor, 2)
     return {"series": series, "now": last["v"], "start": first["v"], "chg": round(last["v"] - first["v"], 1),
-            "avg": round(avg, 1),
+            "avg": round(avg, 1), "flow": round(flow, 1), "factor": round(factor, 2), "score": round(score, 1),
+            "priced": "덜 반영" if lo <= rel <= hi else ("이미 반영" if rel > hi else "매도세"),
             "volX": round(last["vol"] / 100, 2), "rel": round(last["rs"] - 100, 2), "ret": round(ret, 2),
             "price": round(rows[-1][1], 2), "asOf": rows[-1][0]}
 
@@ -124,17 +149,17 @@ def main():
             sa = attention(hist.get(ssym, []), spy)
             if sa:
                 sub_out.append({"sym": ssym, "name": sname, **sa})
-        sub_out.sort(key=lambda x: -x["avg"])
+        sub_out.sort(key=lambda x: -x["score"])
         out.append({"sym": sym, "name": name, **a, "subs": sub_out})
-    out.sort(key=lambda x: -x["avg"])                  # 최근 1달 평균 관심도(평소=100)가 높은 순
+    out.sort(key=lambda x: -x["score"])                # 관심 점수 = (최근 가중 돈 쏠림 − 100) × 주가 반영 할인
     for k, s in enumerate(out, 1):
-        print(f"  {k}. {s['name']}({s['sym']}) 1달 평균 {s['avg']} · 현재 {s['now']} · 세부 {len(s['subs'])}개")
+        print(f"  {k}. {s['name']}({s['sym']}) 점수 {s['score']} (쏠림 {s['flow']}, S&P 대비 {s['rel']:+}%, {s['priced']})")
 
     result = {
         "lastUpdated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "window": WINDOW,
         "top": out[:3],
-        "others": [{k: s[k] for k in ("sym", "name", "now", "avg")} for s in out[3:]],
+        "others": [{k: s[k] for k in ("sym", "name", "score", "priced")} for s in out[3:]],
     }
     with open("sectors.json", "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, separators=(",", ":"))
