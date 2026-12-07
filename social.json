@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-07 06:03 UTC",
+ "lastUpdated": "2026-12-07 07:14 UTC",
  "channels": {
   "dalio": [
    {
@@ -111,8 +111,8 @@
    "youtube": 15
   },
   "ackman": {
-   "total": 450,
-   "news": 400,
+   "total": 451,
+   "news": 401,
    "podcast": 50
   },
   "druckenmiller": {
@@ -121,8 +121,8 @@
    "news": 224
   },
   "wood": {
-   "total": 671,
-   "news": 618,
+   "total": 675,
+   "news": 622,
    "podcast": 47,
    "youtube": 6
   },
@@ -168,13 +168,13 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 622
+   "items": 619
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 20,
-   "fail": 0,
-   "items": 124
+   "ok": 19,
+   "fail": 1,
+   "items": 112
   }
  },
  "youtubeSearch": false,
@@ -208,8 +208,8 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 금리·연준, 인플레이션에 집중 / 2026 Q3 13F에서 신규 PS·ICE·ALC, 추가 NFLX 매수 / 축소 MSFT·META·BN",
    "evidence": {
-    "items90": 129,
-    "bull": 22,
+    "items90": 128,
+    "bull": 21,
     "bear": 26,
     "buyW": 43.3,
     "trimW": 31.3
@@ -246,18 +246,18 @@
    "tone": "중립",
    "flow": "축소 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 거품·하락 경고, 은행·신용에 집중 / 2026 Q3 13F에서 신규 ORCL·AMAT·MOD, 추가 MU·SPCX·NVDA 매수 / 축소 AMZN·TSM·UBER",
+   "summary": "최근 발언은 거품·하락 경고, 은행·신용, AI·반도체에 집중 / 2026 Q3 13F에서 신규 ORCL·AMAT·MOD, 추가 MU·SPCX·NVDA 매수 / 축소 AMZN·TSM·UBER",
    "evidence": {
-    "items90": 16,
-    "bull": 3,
+    "items90": 15,
+    "bull": 2,
     "bear": 1,
     "buyW": 41.2,
     "trimW": 56.9
    },
    "topics": [
-    "AI·반도체",
     "거품·하락 경고",
-    "은행·신용"
+    "은행·신용",
+    "AI·반도체"
    ]
   },
   "wood": {
@@ -268,8 +268,8 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
    "evidence": {
-    "items90": 141,
-    "bull": 37,
+    "items90": 140,
+    "bull": 36,
     "bear": 21,
     "buyW": 37.5,
     "trimW": 24.3
