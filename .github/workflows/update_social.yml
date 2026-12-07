@@ -37,11 +37,15 @@ jobs:
         run: |
           if [ "${{ inputs.deep_all }}" = "true" ]; then python fetch_social.py --deep-all; else python fetch_social.py; fi
 
+      - name: Collect 48h economic news & market indicators (no AI)
+        continue-on-error: true
+        run: python fetch_econ.py
+
       - name: Commit and push social.json
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A social.json social/
+          git add -A social.json social/ economy.json
           git diff --staged --quiet && exit 0
           git commit -q -m "chore: update investor remarks & social"
           for i in 1 2 3; do
