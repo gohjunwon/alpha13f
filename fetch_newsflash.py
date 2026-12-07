@@ -35,7 +35,9 @@ PAGE_RE = re.compile(r"stock price, news|news, quote|quote & history|stock chart
                      r"stock forum|advanced charts|earnings call transcript|tokenized|live chart|price today|quotes & news|"
                      r"stock quote|historical prices|market cap|financials|\bcdr\b|\.[a-z]{1,2}\)|"
                      r"proposes selling|insider trades|(officer|director|executive|ceo|cfo) sells|sells \$[\d,.]+[mk]? in|"
-                     r"latest stock price|unusual options|most active (call|put)|since last earnings report", re.I)
+                     r"latest stock price|unusual options|most active (call|put)|since last earnings report|"
+                     r"withheld for taxes|form 8-?k|voting rights|proxy|annual meeting notice|agm|dividend equivalent|"
+                     r"deferred stock units|wphg|stock awards vested|sec filing", re.I)
 # 회사 이야기로 볼 수 있는 표현(이름이 사람·지명·행사와 겹치는 경우 거르기)
 BIZ_RE = re.compile(r"stock|shares|\binc\b|corp|company|\bco\b|earnings|revenue|profit|sales|guidance|outlook|ceo|cfo|"
                     r"deal|acqui|merger|contract|investor|analyst|quarter|\bq[1-4]\b|nyse|nasdaq|dividend|ipo|launch|"
@@ -162,7 +164,7 @@ def main():
     sectors = [s["sym"] for s in top]
     last = old.get("scannedAt")
     fresh = last and (now - datetime.strptime(last, "%Y-%m-%d %H:%M UTC").replace(tzinfo=timezone.utc)) < timedelta(hours=RESCAN_H)
-    if fresh and old.get("sectors") == sectors and old.get("v") == 7:
+    if fresh and old.get("sectors") == sectors and old.get("v") == 8:
         print("최근 검사 결과가 있어 건너뜁니다(하루 한 번).")
         return
 
@@ -235,7 +237,7 @@ def main():
                 continue
             # 악재로 뉴스·거래가 몰린 종목은 제외
             good, bad, mixed = news_tone([x["title"] for x in recent])
-            if bad > good or (bad and ex5 < 0) or ex5 < -8:
+            if (bad and bad >= good) or (bad and ex5 < 0) or ex5 < -8:     # 악재가 호재 이상이면 제외
                 skipped_bad.append((tk, good, bad, ex5, recent[0]["title"][:70]))
                 continue
             by_day = [sum(1 for x in recent if x["days"] == k) for k in range(RECENT_DAYS + 1)]
@@ -259,7 +261,7 @@ def main():
     with open("newsflash.json", "w", encoding="utf-8") as f:
         stats = {tk: ([len(r[0]), r[1], r[2]] + list(fcache.get(tk) or []) if r else None) for tk, r in cache.items()}   # [최근3일, 그전2달, 전체, 수급배수, 5일초과] 진단용
         json.dump({"scannedAt": now.strftime("%Y-%m-%d %H:%M UTC"), "sectors": sectors, "stats": stats, "subNames": sub_names,
-                   "skippedBad": [{"t": t, "good": g, "bad": b, "ex5": e, "title": ti} for t, g, b, e, ti in skipped_bad], "v": 7,
+                   "skippedBad": [{"t": t, "good": g, "bad": b, "ex5": e, "title": ti} for t, g, b, e, ti in skipped_bad], "v": 8,
                    "rule": {"recentDays": RECENT_DAYS, "quietDays": QUIET_DAYS, "newsMinX": NEWS_MIN_X, "flowMinX": FLOW_MIN_X, "recentMin": RECENT_MIN},
                    "subs": out}, f, ensure_ascii=False, separators=(",", ":"))
     print(f"검사 종목 {len(cache)}개, 해당 {sum(len(v) for v in out.values())}건 — newsflash.json 저장")
