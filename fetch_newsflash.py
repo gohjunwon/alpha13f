@@ -56,7 +56,7 @@ def main():
     sectors = [s["sym"] for s in top]
     last = old.get("scannedAt")
     fresh = last and (now - datetime.strptime(last, "%Y-%m-%d %H:%M UTC").replace(tzinfo=timezone.utc)) < timedelta(hours=RESCAN_H)
-    if fresh and old.get("sectors") == sectors:
+    if fresh and old.get("sectors") == sectors and "stats" in old:
         print("최근 검사 결과가 있어 건너뜁니다(하루 한 번).")
         return
 
