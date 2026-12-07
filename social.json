@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-07 08:53 UTC",
+ "lastUpdated": "2026-12-07 10:05 UTC",
  "channels": {
   "dalio": [
    {
@@ -102,7 +102,7 @@
    }
   ]
  },
- "lastDeep": "2026-12-07 04:19 UTC",
+ "lastDeep": "2026-12-07 10:05 UTC",
  "counts": {
   "dalio": {
    "total": 418,
@@ -111,18 +111,18 @@
    "youtube": 15
   },
   "ackman": {
-   "total": 451,
-   "news": 401,
-   "podcast": 50
+   "total": 449,
+   "podcast": 51,
+   "news": 398
   },
   "druckenmiller": {
-   "total": 249,
-   "podcast": 24,
-   "news": 225
+   "total": 247,
+   "podcast": 25,
+   "news": 222
   },
   "wood": {
-   "total": 674,
-   "news": 621,
+   "total": 673,
+   "news": 620,
    "podcast": 47,
    "youtube": 6
   },
@@ -152,9 +152,9 @@
    "podcast": 13
   },
   "einhorn": {
-   "total": 76,
+   "total": 75,
    "podcast": 13,
-   "news": 63
+   "news": 62
   }
  },
  "sourceStats": {
@@ -165,20 +165,26 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 30,
-   "ok": 30,
-   "fail": 0,
-   "items": 614
+   "req": 125,
+   "ok": 0,
+   "fail": 125,
+   "items": 0
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 19,
-   "fail": 1,
-   "items": 121
+   "ok": 20,
+   "fail": 0,
+   "items": 120
+  },
+  "애플 팟캐스트": {
+   "req": 5,
+   "ok": 5,
+   "fail": 0,
+   "items": 359
   }
  },
  "youtubeSearch": false,
- "deepCursor": 0,
+ "deepCursor": 5,
  "stance": {
   "druckenmiller": {
    "label": "🎯 경계 속 저가 매수",
@@ -186,11 +192,11 @@
    "tone": "경계",
    "flow": "매수 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 톤은 경계(12/37건) / 2026 Q3 13F에서 신규 SGI·NEM·B, 추가 STX·AMZN·FOXA 매수 / 축소 EWZ·INSM·TBBB",
+   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 톤은 경계(11/37건) / 2026 Q3 13F에서 신규 SGI·NEM·B, 추가 STX·AMZN·FOXA 매수 / 축소 EWZ·INSM·TBBB",
    "evidence": {
     "items90": 37,
     "bull": 3,
-    "bear": 12,
+    "bear": 11,
     "buyW": 37.5,
     "trimW": 12.9
    },
@@ -208,9 +214,9 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 금리·연준, 인플레이션에 집중 / 2026 Q3 13F에서 신규 PS·ICE·ALC, 추가 NFLX 매수 / 축소 MSFT·META·BN",
    "evidence": {
-    "items90": 128,
+    "items90": 126,
     "bull": 21,
-    "bear": 26,
+    "bear": 25,
     "buyW": 43.3,
     "trimW": 31.3
    },
