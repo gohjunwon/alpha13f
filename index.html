@@ -75,6 +75,7 @@
         <p class="text-xs text-slate-400 mt-1">구글·빙 뉴스에서 금리·물가·증시·관세·고용·유가·AI 등 주제별로 해외(영어) 기사만 모았습니다(AI 미사용). 국내 기사는 해외 보도를 옮겨 쓰는 경우가 많아 늦기 때문에 뺐습니다. 같은 소식을 여러 언론이 보도하면 하나로 묶어 '외 n곳'으로 표시하고, 많이 보도될수록 🔥가 붙습니다. TOP 10 투자자 이름이나 그들의 보유 종목이 나오면 따로 표시합니다.</p>
         <div id="marketStrip" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2 mt-4"></div>
       </div>
+      <div class="glass-card rounded-xl p-5 sm:p-6" id="newsReport"></div>
       <div class="glass-card rounded-xl p-5 sm:p-6" id="newsSection"><p class="text-xs text-slate-400">불러오는 중…</p></div>
     </div>
 
@@ -226,6 +227,7 @@
         econData = r.ok ? await r.json() : { ko: [], en: [], markets: [] };
       } catch (e) { econData = { ko: [], en: [], markets: [] }; }
       renderMarkets();
+      renderReport();
       renderNews();
       const inv = allInvestors.find(i => i.id === selectedId);
       const el = document.getElementById('invNewsSection');
@@ -280,6 +282,24 @@
               </div>
               <p class="text-xs text-slate-100 mt-1 leading-relaxed">${esc(it.title)}</p>
             </a>`).join('') : '<p class="text-[11px] text-slate-500 py-2">최근 48시간 동안 관련 뉴스가 없습니다.</p>'}
+        </div>`;
+    }
+
+    // 48시간 경제 브리핑(수집 때 규칙으로 자동 작성된 문단)
+    function renderReport() {
+      const el = document.getElementById('newsReport');
+      const rp = (econData && econData.report) || [];
+      if (!rp.length) { el.innerHTML = '<p class="text-xs text-slate-500">브리핑을 아직 만들지 않았습니다.</p>'; return; }
+      el.innerHTML = `
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+          <h3 class="text-base font-bold text-white">📝 48시간 경제 브리핑</h3>
+          <span class="text-[10px] text-slate-500">${esc(econData.lastUpdated || '')} 작성 · 지표·기사 통계로 자동 작성(AI 미사용), 투자 권유 아님</span>
+        </div>
+        <div class="space-y-3 text-[13px] leading-7 text-slate-200">
+          ${rp.map(p => {
+            const m = p.match(/^\[([^\]]+)\]\s*(.*)$/s);
+            return m ? `<p><b class="text-emerald-300">${esc(m[1])}</b> · ${esc(m[2])}</p>` : `<p>${esc(p)}</p>`;
+          }).join('')}
         </div>`;
     }
 
