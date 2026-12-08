@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-08 01:51 UTC",
+ "lastUpdated": "2026-12-08 02:41 UTC",
  "channels": {
   "dalio": [
    {
@@ -116,8 +116,8 @@
    "podcast": 51
   },
   "druckenmiller": {
-   "total": 261,
-   "news": 236,
+   "total": 262,
+   "news": 237,
    "podcast": 25
   },
   "wood": {
@@ -168,13 +168,13 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 591
+   "items": 590
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 119
+   "items": 117
   }
  },
  "youtubeSearch": false,
