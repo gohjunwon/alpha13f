@@ -77,13 +77,14 @@ jobs:
           echo "마지막 13F 확인: ${last:-없음} (${age}시간 전)"
           if [ "$age" -ge 20 ]; then gh workflow run auto_update.yml -R ${{ github.repository }} --ref main && echo "13F 확인 실행"; fi
 
-      # 피터 린치 검색(update_lynch.yml)도 예약이 밀리면 대신 실행 — 평일, 마지막 실행이 20시간보다 오래됐을 때
+      # 전 종목 재무·린치 검사(update_lynch.yml)도 예약이 밀리면 대신 실행 — 미국 장 마감 뒤(UTC 화~토 0~12시), 마지막 실행이 20시간보다 오래됐을 때
       - name: Kick Lynch screen if overdue
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          [ "$(date -u +%u)" -ge 6 ] && exit 0
+          dow=$(date -u +%u); hr=$(date -u +%-H)
+          { [ "$dow" -lt 2 ] || [ "$dow" -gt 6 ] || [ "$hr" -ge 12 ]; } && exit 0
           last=$(gh api "repos/${{ github.repository }}/actions/workflows/update_lynch.yml/runs?per_page=1" --jq '.workflow_runs[0].created_at // ""')
           age=$(( ( $(date +%s) - $(date -d "${last:-1970-01-01T00:00:00Z}" +%s) ) / 3600 ))
           echo "마지막 린치 검색: ${last:-없음} (${age}시간 전)"
