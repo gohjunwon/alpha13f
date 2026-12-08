@@ -130,7 +130,10 @@
               <tr class="border-b border-slate-800"><td class="py-1.5 pr-3 font-semibold text-slate-200">기관 보유율</td><td class="py-1.5 pr-3">90% 미만 <span class="text-slate-500">(원래 50% — S&amp;P 1500은 대부분 80~90%대라 느슨하게 바꿈)</span></td><td class="py-1.5">린치 스크리너(완화)</td></tr>
               <tr class="border-b border-slate-800"><td class="py-1.5 pr-3 font-semibold text-slate-200">PER</td><td class="py-1.5 pr-3">같은 업종 중앙값보다 낮게</td><td class="py-1.5">AAII</td></tr>
               <tr class="border-b border-slate-800"><td class="py-1.5 pr-3 font-semibold text-slate-200">재고</td><td class="py-1.5 pr-3">재고 증가율이 매출 증가율 이하(재고 없는 회사는 통과)</td><td class="py-1.5">인도 스크리너</td></tr>
-              <tr><td class="py-1.5 pr-3 font-semibold text-slate-200">ROE</td><td class="py-1.5 pr-3">15% 이상</td><td class="py-1.5">인도 스크리너</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-1.5 pr-3 font-semibold text-slate-200">ROE</td><td class="py-1.5 pr-3">15% 이상</td><td class="py-1.5">인도 스크리너</td></tr>
+              <tr class="border-b border-slate-800 bg-emerald-500/5"><td class="py-1.5 pr-3 font-semibold text-emerald-300">＋ 강화: 부채비율</td><td class="py-1.5 pr-3">5% 미만</td><td class="py-1.5" rowspan="3">10년 백테스트에서 성과 차이가 컸던 조건</td></tr>
+              <tr class="border-b border-slate-800 bg-emerald-500/5"><td class="py-1.5 pr-3 font-semibold text-emerald-300">＋ 강화: 시가총액</td><td class="py-1.5 pr-3">10억 달러 이상</td></tr>
+              <tr class="bg-emerald-500/5"><td class="py-1.5 pr-3 font-semibold text-emerald-300">＋ 강화: 업종</td><td class="py-1.5 pr-3">경기순환 업종 제외 (에너지·소재·자동차·주택건설·건자재·항공·해운·트럭운송·반도체·인력파견 등 — 이익 정점에서 PER이 가장 싸 보이는 함정)</td></tr>
             </tbody>
           </table>
         </div>
@@ -328,7 +331,7 @@
         <thead><tr class="border-b border-slate-700">
           <th class="py-2 pr-3">종목</th><th class="py-2 pr-3 text-right">시가총액</th><th class="py-2 pr-3 text-right">EPS 5년</th><th class="py-2 pr-3 text-right">PEG</th>
           <th class="py-2 pr-3 text-right">PER / 업종</th><th class="py-2 pr-3 text-right">부채비율</th><th class="py-2 pr-3 text-right">기관 보유</th>
-          <th class="py-2 pr-3 text-right">재고 / 매출 증가</th><th class="py-2 pr-3 text-right">ROE</th>${showMiss ? '<th class="py-2 pr-3">못 넘은 기준</th>' : ''}</tr></thead>
+          <th class="py-2 pr-3 text-right">재고 / 매출 증가</th><th class="py-2 pr-3 text-right">ROE</th><th class="py-2 pr-3">강화 조건</th>${showMiss ? '<th class="py-2 pr-3">못 넘은 기준</th>' : ''}</tr></thead>
         <tbody>${list.map(x => {
           const c = x.chk;
           const miss = (x.miss_keys || []).map(k => `<span class="text-[11px] px-1.5 py-0.5 rounded border whitespace-nowrap ${c[k] === false ? 'bg-rose-500/15 text-rose-300 border-rose-500/40' : 'bg-slate-500/15 text-slate-300 border-slate-500/40'}">${LY_NAME[k]}${c[k] === null ? ' 확인 불가' : ''}</span>`).join(' ');
@@ -345,8 +348,15 @@
             ${lyCell(c.inst, lyNum(x.inst, '%'))}
             ${lyCell(c.inv, x.has_inv ? `${lyNum(x.inv_g, '%')} / ${lyNum(x.rev_g, '%')}` : `재고 없음<div class="text-[11px] text-slate-500">매출 ${lyNum(x.rev_g, '%')}</div>`)}
             ${lyCell(c.roe, lyNum(x.roe, '%'))}
+            <td class="py-2 pr-3">${lyExtBadges(x)}</td>
             ${showMiss ? `<td class="py-2 pr-3">${miss}</td>` : ''}</tr>`;
         }).join('')}</tbody></table></div>`;
+    }
+    function lyExtBadges(x) {
+      const ex = x.ext || {}, lab = { de5: '부채 5%↑', cap: '시총 10억$ 미만', cyc: '경기순환' };
+      const bad = Object.keys(lab).filter(k => ex[k] !== true);
+      if (!bad.length) return '<span class="text-emerald-400 text-xs font-semibold">✓ 모두 통과</span>';
+      return bad.map(k => `<span class="text-[11px] px-1.5 py-0.5 rounded border whitespace-nowrap ${ex[k] === false ? 'bg-amber-500/15 text-amber-300 border-amber-500/40' : 'bg-slate-500/15 text-slate-300 border-slate-500/40'}" title="${k === 'cyc' && x.cyc ? x.cyc : ''}">${lab[k]}${ex[k] === null ? ' 확인 불가' : ''}</span>`).join(' ');
     }
     let finIndex = null; const finShard = {};
     const usd = v => {
@@ -411,8 +421,22 @@
           <td class="py-2 pr-3 whitespace-nowrap">${mark}</td><td class="py-2 text-[11px] text-slate-500">${note}</td></tr>`;
       }).join('');
       const keys = Object.keys(c), passN = keys.filter(k => c[k] === true).length;
-      const verdict = x.miss === 0 ? '<span class="text-emerald-300">7가지 모두 통과</span>'
-        : `<span class="${x.miss === 1 ? 'text-amber-300' : 'text-rose-300'}">${keys.length}가지 중 ${passN}가지 통과</span>`;
+      const ex = x.ext || {};
+      const exRows = [
+        ['de5', '＋ 강화: 부채비율', lyNum(x.de, '%'), '5% 미만', ''],
+        ['cap', '＋ 강화: 시가총액', usd(x.mcap), '10억 달러 이상', '주가 × (순이익 ÷ EPS) 추정'],
+        ['cyc', '＋ 강화: 업종', x.cyc ? `경기순환 (${x.cyc})` : '경기순환 아님', '경기순환 업종 제외', ''],
+      ].map(([k, label, val, rule, note]) => {
+        const ok = ex[k];
+        const mark = ok === true ? '<span class="text-emerald-400 font-bold">✅ 통과</span>' : ok === false ? '<span class="text-rose-400 font-bold">❌ 미달</span>' : '<span class="text-slate-400">— 확인 불가</span>';
+        return `<tr class="border-b border-slate-800 align-top bg-emerald-500/5"><td class="py-2 pr-3 font-semibold text-emerald-300 whitespace-nowrap">${label}</td>
+          <td class="py-2 pr-3 text-right whitespace-nowrap text-white">${val}</td><td class="py-2 pr-3 text-slate-400">${rule}</td>
+          <td class="py-2 pr-3 whitespace-nowrap">${mark}</td><td class="py-2 text-[11px] text-slate-500">${note}</td></tr>`;
+      }).join('');
+      const exAll = Object.keys(ex).length && Object.values(ex).every(v => v === true);
+      const verdict = (x.miss === 0 ? '<span class="text-emerald-300">7가지 모두 통과</span>'
+        : `<span class="${x.miss === 1 ? 'text-amber-300' : 'text-rose-300'}">${keys.length}가지 중 ${passN}가지 통과</span>`)
+        + ` <span class="text-sm font-normal ${exAll ? 'text-emerald-300' : 'text-slate-400'}">· 강화 조건 ${exAll ? '모두 통과' : Object.values(ex).filter(v => v === true).length + '/3 통과'}</span>`;
       // 재무제표 요약
       const years = [...new Set([...(x.rev_hist || []), ...(x.ni_hist || []), ...(x.eps_hist || [])].map(v => v[0]))].sort();
       const pick = (h, y) => { const f = (h || []).find(v => v[0] === y); return f ? f[1] : null; };
@@ -432,11 +456,11 @@
         <p class="text-base font-bold mt-1">피터 린치 기준: ${verdict}</p>
         ${x.note ? `<p class="text-[11px] text-amber-300 mt-1">${x.note}</p>` : ''}
         ${c.eps === false && x.eps_g !== null && x.eps_g > cr.eps[1] ? '<p class="text-[11px] text-amber-300 mt-1">EPS 성장이 너무 빠릅니다. 린치는 이런 종목이 낮은 바닥에서 반등한 경기순환주·회생주인지 먼저 따져 보라고 했습니다.</p>' : ''}
-        <div class="overflow-x-auto mt-3"><table class="w-full text-left border-collapse text-xs"><thead><tr class="border-b border-slate-700"><th class="py-2 pr-3">항목</th><th class="py-2 pr-3 text-right">값</th><th class="py-2 pr-3">기준</th><th class="py-2 pr-3">판정</th><th class="py-2">설명</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+        <div class="overflow-x-auto mt-3"><table class="w-full text-left border-collapse text-xs"><thead><tr class="border-b border-slate-700"><th class="py-2 pr-3">항목</th><th class="py-2 pr-3 text-right">값</th><th class="py-2 pr-3">기준</th><th class="py-2 pr-3">판정</th><th class="py-2">설명</th></tr></thead><tbody>${rowsHtml}${exRows}</tbody></table></div>
         ${finHtml}
         <p class="text-[11px] text-slate-500 mt-2">갱신 ${new Date(idx.updated).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · 주가는 갱신 시점 기준</p></div>`;
     }
-    let lyFilter = 'all';
+    let lyFilter = 'all', lyStrict = true;
     function renderLynch() {
       const d = lynchData;
       if (!d) {
@@ -449,22 +473,24 @@
       document.getElementById('lynchStats').innerHTML =
         stat('검사한 종목', d.universe.toLocaleString(), '미국 상장 전체 · 금융 제외') +
         stat('EPS 성장 기준 통과', d.eps_ok, `연 ${d.criteria.eps[0]}~${d.criteria.eps[1]}%, 적자 없음`) +
-        stat('7가지 모두 통과', d.passed.length, '') +
-        stat('1가지만 못 넘음', d.near.length, '근접 후보');
+        stat('7가지 모두 통과', d.passed.length, `강화 조건까지 ${d.passed.filter(x => x.ext && Object.values(x.ext).every(v => v === true)).length}개`) +
+        stat('1가지만 못 넘음', d.near.length, `강화 조건까지 ${(d.near_strict || []).length}개`);
       const flt = lyFilter;
-      const keep = x => flt === 'all' ? true : flt === 'sp' ? (x.index || '').startsWith('S&P') : (x.mcap || 0) >= 3e8;
-      const P = d.passed.filter(keep), N = d.near.filter(keep);
+      const strictOk = x => !lyStrict || (x.ext && Object.values(x.ext).every(v => v === true));
+      const keep = x => (flt === 'all' ? true : (x.index || '').startsWith('S&P')) && strictOk(x);
+      const P = d.passed.filter(keep), N = (lyStrict && d.near_strict ? d.near_strict : d.near).filter(keep);
       const fbtn = (k, label) => `<button onclick="lyFilter='${k}';renderLynch()" class="text-xs px-2.5 py-1 rounded-lg border ${flt === k ? 'bg-emerald-500 text-slate-950 border-emerald-500 font-semibold' : 'border-slate-600 text-slate-300 hover:bg-slate-800'}">${label}</button>`;
-      const filterBar = `<div class="flex flex-wrap gap-2 mt-2">${fbtn('all', '전체')}${fbtn('cap', '시가총액 3억 달러 이상')}${fbtn('sp', 'S&amp;P 1500만')}</div>`;
+      const sbtn = `<button onclick="lyStrict=!lyStrict;renderLynch()" class="text-xs px-2.5 py-1 rounded-lg border ${lyStrict ? 'bg-emerald-500 text-slate-950 border-emerald-500 font-semibold' : 'border-slate-600 text-slate-300 hover:bg-slate-800'}">${lyStrict ? '✓ ' : ''}강화 조건 적용 (부채 5%·시총 10억 달러·경기순환 제외)</button>`;
+      const filterBar = `<div class="flex flex-wrap gap-2 mt-2">${sbtn}<span class="w-px bg-slate-700 mx-1"></span>${fbtn('all', '전체')}${fbtn('sp', 'S&amp;P 1500만')}</div>`;
       document.getElementById('lynchPassed').innerHTML =
-        `<h3 class="text-base font-bold text-white">✅ 7가지 기준 모두 통과 <span class="text-xs font-normal text-slate-400">(PEG 낮은 순)</span></h3>
+        `<h3 class="text-base font-bold text-white">✅ 7가지 기준 모두 통과${lyStrict ? ' + 강화 조건' : ''} <span class="text-xs font-normal text-slate-400">(PEG 낮은 순)</span></h3>
          ${d.inst_on === false ? '<p class="text-[11px] text-amber-300 mt-1">이번 갱신에서는 야후가 기관 보유율을 주지 않아 그 기준을 빼고 계산했습니다.</p>' : ''}
          <p class="text-[11px] text-slate-400 mt-1">초록 = 기준 통과, 빨강 = 못 넘음, 회색 = 자료 없음. EPS 칸에 마우스를 올리면 연도별 EPS가 보입니다. 종목을 누르면 야후 파이낸스로 이동합니다.</p>
          ${filterBar}
          ${lyTable(P, false)}`;
       document.getElementById('lynchNear').innerHTML =
         `<h3 class="text-base font-bold text-white">🔍 1가지만 못 넘은 근접 후보 <span class="text-xs font-normal text-slate-400">(EPS 성장 기준은 통과, PEG 낮은 순)</span></h3>
-         <p class="text-[11px] text-slate-400 mt-1">위의 범위 버튼이 여기에도 적용됩니다. 어떤 기준에서 걸렸는지 보고 판단하세요. 기관 보유율은 원래 린치 기준(50%)보다 느슨한 90%로 거릅니다.</p>
+         <p class="text-[11px] text-slate-400 mt-1">위의 버튼(강화 조건·범위)이 여기에도 적용됩니다. 강화 조건을 켜면 강화 3가지는 모두 통과하고 기본 7가지 중 1가지만 못 넘은 종목입니다. 어떤 기준에서 걸렸는지 보고 판단하세요. 기관 보유율은 원래 린치 기준(50%)보다 느슨한 90%로 거릅니다.</p>
          ${lyTable(N, true)}`;
     }
 
