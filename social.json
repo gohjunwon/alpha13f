@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-08 02:41 UTC",
+ "lastUpdated": "2026-12-08 03:32 UTC",
  "channels": {
   "dalio": [
    {
@@ -102,7 +102,7 @@
    }
   ]
  },
- "lastDeep": "2026-12-07 21:35 UTC",
+ "lastDeep": "2026-12-08 03:32 UTC",
  "counts": {
   "dalio": {
    "total": 431,
@@ -111,13 +111,13 @@
    "youtube": 15
   },
   "ackman": {
-   "total": 465,
-   "news": 414,
+   "total": 467,
+   "news": 416,
    "podcast": 51
   },
   "druckenmiller": {
-   "total": 262,
-   "news": 237,
+   "total": 263,
+   "news": 238,
    "podcast": 25
   },
   "wood": {
@@ -132,8 +132,8 @@
    "podcast": 26
   },
   "loeb": {
-   "total": 73,
-   "news": 67,
+   "total": 74,
+   "news": 68,
    "podcast": 6
   },
   "klarman": {
@@ -142,9 +142,9 @@
    "news": 50
   },
   "marks": {
-   "total": 135,
-   "news": 113,
-   "podcast": 22
+   "total": 138,
+   "news": 115,
+   "podcast": 23
   },
   "li_lu": {
    "total": 30,
@@ -152,9 +152,9 @@
    "podcast": 13
   },
   "einhorn": {
-   "total": 75,
+   "total": 76,
    "podcast": 13,
-   "news": 62
+   "news": 63
   }
  },
  "sourceStats": {
@@ -165,20 +165,26 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 30,
-   "ok": 30,
+   "req": 125,
+   "ok": 125,
    "fail": 0,
-   "items": 590
+   "items": 1167
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 117
+   "items": 118
+  },
+  "애플 팟캐스트": {
+   "req": 5,
+   "ok": 5,
+   "fail": 0,
+   "items": 168
   }
  },
  "youtubeSearch": false,
- "deepCursor": 5,
+ "deepCursor": 0,
  "stance": {
   "druckenmiller": {
    "label": "🎯 경계 속 저가 매수",
@@ -208,7 +214,7 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 금리·연준, 인플레이션에 집중 / 2026 Q3 13F에서 신규 PS·ICE·ALC, 추가 NFLX 매수 / 축소 MSFT·META·BN",
    "evidence": {
-    "items90": 130,
+    "items90": 132,
     "bull": 21,
     "bear": 26,
     "buyW": 43.3,
@@ -286,7 +292,7 @@
    "tone": "중립",
    "flow": "매수 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 인플레이션, 거품·하락 경고, 달러·환율에 집중 / 2026 Q3 13F에서 신규 HONA·SITE, 추가 GPC·FERG·WCC 매수 / 축소 GOOG·UNP·AON",
+   "summary": "최근 발언은 거품·하락 경고, 인플레이션, 달러·환율에 집중 / 2026 Q3 13F에서 신규 HONA·SITE, 추가 GPC·FERG·WCC 매수 / 축소 GOOG·UNP·AON",
    "evidence": {
     "items90": 15,
     "bull": 1,
@@ -295,8 +301,8 @@
     "trimW": 16.1
    },
    "topics": [
-    "인플레이션",
     "거품·하락 경고",
+    "인플레이션",
     "달러·환율"
    ]
   },
@@ -306,11 +312,11 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q2",
-   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(10/40건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
+   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(11/42건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
    "evidence": {
-    "items90": 40,
+    "items90": 42,
     "bull": 4,
-    "bear": 10,
+    "bear": 11,
     "buyW": 17.1,
     "trimW": 25.6
    },
