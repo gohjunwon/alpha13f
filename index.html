@@ -331,7 +331,7 @@
             ${lyCell(c.eps, `<span title="${hist}">${lyNum(x.eps_g, '%')}</span>`)}
             ${lyCell(c.peg, lyNum(x.peg, '', 2) + (x.div_y ? `<div class="text-[11px] text-slate-500">배당 ${x.div_y.toFixed(1)}%</div>` : ''))}
             ${lyCell(c.per, `${lyNum(x.per)} / ${lyNum(x.ind_per)}<div class="text-[11px] text-slate-500 max-w-[160px] truncate ml-auto" title="${x.ind_name}">${x.ind_name || ''}</div>`)}
-            ${lyCell(c.de, lyNum(x.de, '%') + (x.debt_reported ? '' : '<div class="text-[11px] text-slate-500">차입금 보고 없음</div>'))}
+            ${lyCell(c.de, lyNum(x.de, '%') + (x.debt_reported || x.de === null ? "" : "<div class=\"text-[11px] text-slate-500\">차입금 보고 없음</div>"))}
             ${lyCell(c.inst, lyNum(x.inst, '%'))}
             ${lyCell(c.inv, x.has_inv ? `${lyNum(x.inv_g, '%')} / ${lyNum(x.rev_g, '%')}` : `재고 없음<div class="text-[11px] text-slate-500">매출 ${lyNum(x.rev_g, '%')}</div>`)}
             ${lyCell(c.roe, lyNum(x.roe, '%'))}
