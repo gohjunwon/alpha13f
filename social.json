@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-08 14:20 UTC",
+ "lastUpdated": "2026-12-08 15:10 UTC",
  "channels": {
   "dalio": [
    {
@@ -102,7 +102,7 @@
    }
   ]
  },
- "lastDeep": "2026-12-08 09:10 UTC",
+ "lastDeep": "2026-12-08 15:10 UTC",
  "counts": {
   "dalio": {
    "total": 432,
@@ -116,8 +116,8 @@
    "podcast": 52
   },
   "druckenmiller": {
-   "total": 267,
-   "news": 242,
+   "total": 266,
+   "news": 241,
    "podcast": 25
   },
   "wood": {
@@ -142,9 +142,9 @@
    "news": 50
   },
   "marks": {
-   "total": 137,
-   "news": 115,
-   "podcast": 22
+   "total": 139,
+   "news": 116,
+   "podcast": 23
   },
   "li_lu": {
    "total": 30,
@@ -152,9 +152,9 @@
    "podcast": 13
   },
   "einhorn": {
-   "total": 76,
+   "total": 77,
    "podcast": 13,
-   "news": 63
+   "news": 64
   }
  },
  "sourceStats": {
@@ -165,20 +165,26 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 30,
-   "ok": 30,
+   "req": 125,
+   "ok": 125,
    "fail": 0,
-   "items": 588
+   "items": 1153
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 114
+   "items": 115
+  },
+  "애플 팟캐스트": {
+   "req": 5,
+   "ok": 5,
+   "fail": 0,
+   "items": 167
   }
  },
  "youtubeSearch": false,
- "deepCursor": 5,
+ "deepCursor": 0,
  "stance": {
   "druckenmiller": {
    "label": "🎯 경계 속 저가 매수",
@@ -268,8 +274,8 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
    "evidence": {
-    "items90": 155,
-    "bull": 38,
+    "items90": 154,
+    "bull": 37,
     "bear": 23,
     "buyW": 37.5,
     "trimW": 24.3
@@ -306,9 +312,9 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q2",
-   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(11/41건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
+   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(11/42건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
    "evidence": {
-    "items90": 41,
+    "items90": 42,
     "bull": 4,
     "bear": 11,
     "buyW": 17.1,
