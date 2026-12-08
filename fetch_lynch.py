@@ -350,6 +350,44 @@ def build_row(sym, title, f, Y, price, divs, info):
     return r
 
 
+# ---- 강화 조건(백테스트에서 성과 차이가 컸던 3가지, 2026-12 추가) ----
+X_DE_MAX = 5.0         # 부채비율 5% 미만
+X_MCAP_MIN = 1e9       # 시가총액 10억 달러 이상
+# 경기순환 업종: 이익이 정점일 때 PER·PEG가 가장 싸 보이는 '가치 함정'이 많은 업종
+CYC_GICS_SECTORS = {"Energy", "Materials"}
+CYC_GICS_SUBS = {
+    "Automobile Manufacturers", "Automotive Parts & Equipment", "Motorcycle Manufacturers", "Tires & Rubber",
+    "Homebuilding", "Building Products", "Construction Materials", "Construction Machinery & Heavy Transportation Equipment",
+    "Construction Machinery & Heavy Trucks", "Agricultural & Farm Machinery", "Passenger Airlines", "Airlines",
+    "Marine Transportation", "Marine", "Cargo Ground Transportation", "Trucking", "Air Freight & Logistics",
+    "Semiconductors", "Semiconductor Materials & Equipment", "Semiconductor Equipment",
+    "Human Resource & Employment Services", "Hotels, Resorts & Cruise Lines", "Home Furnishings", "Household Appliances",
+}
+CYC_SIC = [  # SEC 산업분류 코드 범위
+    (1000, 1499, "광업·석유가스"), (1520, 1531, "주택건설"), (2400, 2499, "목재"), (2600, 2699, "제지"),
+    (2800, 2829, "화학"), (2860, 2899, "화학"), (2900, 2999, "정유"), (3240, 3299, "시멘트·건자재"),
+    (3300, 3399, "철강·금속"), (3523, 3523, "농기계"), (3531, 3533, "건설·광산·유전 기계"), (3559, 3559, "반도체 장비"),
+    (3674, 3674, "반도체"), (3711, 3716, "자동차·부품"), (4213, 4213, "트럭 운송"), (4400, 4499, "해운"),
+    (4512, 4522, "항공"), (5051, 5051, "금속 도매"), (7361, 7363, "인력 파견"),
+]
+
+
+def cyclical(r, sic):
+    """경기순환 업종이면 업종 이름, 아니면 '' """
+    if r["index"].startswith("S&P"):
+        if r.get("sector_en") in CYC_GICS_SECTORS:
+            return r["sector_ko"]
+        return r["sub"] if r["sub"] in CYC_GICS_SUBS else ""
+    try:
+        code = int(sic)
+    except Exception:
+        return ""
+    for lo, hi, name in CYC_SIC:
+        if lo <= code <= hi:
+            return name
+    return ""
+
+
 def checks(r):
     c = {}
     c["eps"] = (r["eps_g"] is not None and r["no_loss"] and EPS_MIN <= r["eps_g"] <= EPS_MAX)
@@ -451,6 +489,8 @@ def main():
             continue
         r["sic"] = s_code
         # 금융주 판정: S&P 종목은 GICS 섹터, 그 밖은 SEC 산업분류(SIC 60~67)
+        r["sector_en"] = info.get("sector", "")
+        r["cyc"] = cyclical(r, s_code)
         r["fin"] = (info.get("sector") == "Financials") if r["index"].startswith("S&P") else (bool(s_code) and sic_major(s_code) == "금융")
         rows.append(r)
     log(f"재무 요약을 만든 종목: {len(rows)}개")
@@ -510,11 +550,14 @@ def main():
         r["chk"] = checks(r)
         r["miss"] = misses(r["chk"])
         r["miss_keys"] = [k for k, v in r["chk"].items() if v is not True]
+        r["ext"] = {"de5": None if r["de"] is None else r["de"] < X_DE_MAX,
+                    "cap": None if r["mcap"] is None else r["mcap"] >= X_MCAP_MIN,
+                    "cyc": not r["cyc"]}
 
     # 1) 린치 목록(미국 상장 전 종목, 금융 제외)
     keep = ("ticker", "name", "sector_ko", "sub", "index", "price", "eps_g", "no_loss", "eps_hist", "per", "ind_per",
             "ind_name", "div_y", "peg", "de", "debt_reported", "inst", "inv_g", "rev_g", "has_inv", "roe",
-            "chk", "miss", "miss_keys", "mcap")
+            "chk", "miss", "miss_keys", "mcap", "ext", "cyc")
     slim = lambda r: {k: r[k] for k in keep}
     passed = sorted([r for r in listed if r["miss"] == 0], key=lambda r: r["peg"] or 9)
     near = sorted([r for r in listed if r["miss"] == 1 and r["chk"]["eps"]], key=lambda r: r["peg"] or 9)
@@ -525,13 +568,16 @@ def main():
     crit = {"eps": [EPS_MIN, EPS_MAX], "peg": PEG_MAX, "de": DE_MAX, "inst": INST_MAX, "roe": ROE_MIN}
     save_json(OUT, {"updated": now.isoformat(timespec="minutes"), "fiscal_year": Y, "universe": len(listed),
                     "eps_ok": eps_ok, "inst_on": INST_ON, "criteria": crit,
-                    "passed": [slim(r) for r in passed], "near": [slim(r) for r in near[:200]]})
+                    "passed": [slim(r) for r in passed], "near": [slim(r) for r in near[:200]],
+                    "near_strict": [slim(r) for r in near if all(v is True for v in r["ext"].values())][:200],
+                    "strict": {"de": X_DE_MAX, "mcap": X_MCAP_MIN}})
 
     # 2) 전 종목 재무(검색용): 목록 + 첫 글자별 파일
     os.makedirs(FIN_DIR, exist_ok=True)
     shards = {}
     for r in rows:
         r.pop("sic", None)
+        r.pop("sector_en", None)
         if r["fin"]:
             r["note"] = "금융업은 재무제표 구조가 달라 린치 기준 비교가 맞지 않습니다(참고용)"
         key = r["ticker"][0] if r["ticker"][0].isalpha() else "0"
