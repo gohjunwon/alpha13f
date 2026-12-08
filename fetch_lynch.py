@@ -442,7 +442,8 @@ def main():
         if not r:
             continue
         r["sic"] = s_code
-        r["fin"] = info.get("sector") == "Financials" or (bool(s_code) and sic_major(s_code) == "금융")
+        # 금융주 판정: S&P 종목은 GICS 섹터, 그 밖은 SEC 산업분류(SIC 60~67)
+        r["fin"] = (info.get("sector") == "Financials") if r["index"].startswith("S&P") else (bool(s_code) and sic_major(s_code) == "금융")
         rows.append(r)
     log(f"재무 요약을 만든 종목: {len(rows)}개")
 
