@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-08 06:21 UTC",
+ "lastUpdated": "2026-12-08 07:11 UTC",
  "channels": {
   "dalio": [
    {
@@ -127,8 +127,8 @@
    "podcast": 46
   },
   "tepper": {
-   "total": 165,
-   "news": 139,
+   "total": 166,
+   "news": 140,
    "podcast": 26
   },
   "loeb": {
@@ -168,13 +168,13 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 590
+   "items": 587
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 120
+   "items": 121
   }
  },
  "youtubeSearch": false,
@@ -248,7 +248,7 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 거품·하락 경고, 은행·신용, AI·반도체에 집중 / 2026 Q3 13F에서 신규 ORCL·AMAT·MOD, 추가 MU·SPCX·NVDA 매수 / 축소 AMZN·TSM·UBER",
    "evidence": {
-    "items90": 15,
+    "items90": 14,
     "bull": 2,
     "bear": 1,
     "buyW": 41.2,
@@ -268,7 +268,7 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
    "evidence": {
-    "items90": 153,
+    "items90": 151,
     "bull": 37,
     "bear": 23,
     "buyW": 37.5,
