@@ -62,6 +62,7 @@
         <button onclick="switchTab('investors')" id="tab-investors" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 text-slate-950 transition">TOP 10 투자자</button>
         <button onclick="switchTab('consensus')" id="tab-consensus" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">인기 종목 랭킹</button>
         <button onclick="switchTab('sectors')" id="tab-sectors" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">섹터 관심도</button>
+        <button onclick="switchTab('lynch')" id="tab-lynch" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">피터 린치 고성장주</button>
         <button onclick="switchTab('news')" id="tab-news" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">48시간 경제뉴스</button>
       </div>
     </div>
@@ -109,6 +110,34 @@
       </div>
       <div class="glass-card rounded-xl p-5 sm:p-6" id="flashTop"></div>
       <div class="glass-card rounded-xl p-5 sm:p-6" id="secDetail"></div>
+    </div>
+
+    <!-- 피터 린치 고성장주 -->
+    <div id="view-lynch" class="hidden space-y-5">
+      <div class="glass-card rounded-xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="text-lg font-bold text-white">📈 피터 린치 고성장주 <span class="text-sm font-normal text-slate-400">(적정한 가격의 성장주)</span></h2>
+          <span id="lynchUpdated" class="text-[11px] text-slate-500"></span>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">S&amp;P 1500(대형·중형·소형)에서 금융 섹터를 뺀 종목을 아래 7가지 기준으로 거릅니다(AI 미사용). 재무는 기업이 SEC에 낸 연간 보고서 숫자, 주가·배당·기관 보유율은 야후 자료이며 미국 장 시작 전 하루 한 번 갱신됩니다. 숫자는 1차 거름일 뿐이니, 린치처럼 <b class="text-slate-200">이 회사가 매장·제품을 어디까지 더 넓힐 수 있는지</b>는 따로 확인하세요.</p>
+        <div class="overflow-x-auto mt-4">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead><tr class="border-b border-slate-700"><th class="py-2 pr-3">항목</th><th class="py-2 pr-3">기준</th><th class="py-2">출처</th></tr></thead>
+            <tbody class="text-slate-300">
+              <tr class="border-b border-slate-800"><td class="py-1.5 pr-3 font-semibold text-slate-200">EPS 성장률</td><td class="py-1.5 pr-3">최근 5년 연평균 15% 이상 30% 이하, 적자 연도 없음</td><td class="py-1.5">린치 스크리너(Stockopedia·GuruFocus)</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-1.5 pr-3 font-semibold text-slate-200">PEG(배당 포함)</td><td class="py-1.5 pr-3">PER ÷ (EPS 성장률 + 배당수익률) 1.0 미만</td><td class="py-1.5">린치 스크리너</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-1.5 pr-3 font-semibold text-slate-200">부채비율</td><td class="py-1.5 pr-3">총차입금 ÷ 자기자본 25% 미만</td><td class="py-1.5">린치 스크리너</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-1.5 pr-3 font-semibold text-slate-200">기관 보유율</td><td class="py-1.5 pr-3">50% 미만</td><td class="py-1.5">린치 스크리너</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-1.5 pr-3 font-semibold text-slate-200">PER</td><td class="py-1.5 pr-3">같은 업종 중앙값보다 낮게</td><td class="py-1.5">AAII</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-1.5 pr-3 font-semibold text-slate-200">재고</td><td class="py-1.5 pr-3">재고 증가율이 매출 증가율 이하(재고 없는 회사는 통과)</td><td class="py-1.5">인도 스크리너</td></tr>
+              <tr><td class="py-1.5 pr-3 font-semibold text-slate-200">ROE</td><td class="py-1.5 pr-3">15% 이상</td><td class="py-1.5">인도 스크리너</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="lynchStats" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4"></div>
+      </div>
+      <div class="glass-card rounded-xl p-5 sm:p-6" id="lynchPassed"><p class="text-xs text-slate-400">불러오는 중…</p></div>
+      <div class="glass-card rounded-xl p-5 sm:p-6" id="lynchNear"></div>
     </div>
 
     <!-- 48시간 경제뉴스 -->
@@ -252,6 +281,9 @@
       document.getElementById('view-sectors').classList.toggle('hidden', tab !== 'sectors');
       document.getElementById('tab-sectors').className = tab === 'sectors' ? TAB_ON : TAB_OFF;
       if (tab === 'sectors') loadSectors();
+      document.getElementById('view-lynch').classList.toggle('hidden', tab !== 'lynch');
+      document.getElementById('tab-lynch').className = tab === 'lynch' ? TAB_ON : TAB_OFF;
+      if (tab === 'lynch') loadLynch();
       document.getElementById('tab-news').className = tab === 'news' ? TAB_ON : TAB_OFF;
       if (tab === 'news') loadEconomy();
       document.getElementById('tab-investors').className = tab === 'investors'
@@ -264,6 +296,72 @@
 
     const TAB_ON = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 text-slate-950 transition';
     const TAB_OFF = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition';
+
+    // ---------- 피터 린치 고성장주 ----------
+    let lynchData = null;
+    const LY_NAME = { eps: 'EPS 성장률', peg: 'PEG', de: '부채비율', inst: '기관 보유율', per: 'PER(업종 대비)', inv: '재고', roe: 'ROE' };
+    async function loadLynch(force) {
+      if (lynchData && !force) return renderLynch();
+      try {
+        const r = await fetch('./lynch.json?t=' + Date.now());
+        lynchData = r.ok ? await r.json() : null;
+      } catch (e) { lynchData = null; }
+      renderLynch();
+    }
+    function lyCell(ok, txt) {
+      const cls = ok === true ? 'text-emerald-400' : ok === false ? 'text-rose-400' : 'text-slate-500';
+      return `<td class="py-2 pr-3 text-right whitespace-nowrap ${cls}">${txt}</td>`;
+    }
+    const lyNum = (v, suf = '', d = 1) => v === null || v === undefined ? '—' : `${Number(v).toFixed(d)}${suf}`;
+    function lyTable(list, showMiss) {
+      if (!list.length) return '<p class="text-xs text-slate-400 mt-3">해당 종목이 없습니다.</p>';
+      return `<div class="overflow-x-auto mt-3"><table class="w-full text-left border-collapse text-xs">
+        <thead><tr class="border-b border-slate-700">
+          <th class="py-2 pr-3">종목</th><th class="py-2 pr-3 text-right">EPS 5년</th><th class="py-2 pr-3 text-right">PEG</th>
+          <th class="py-2 pr-3 text-right">PER / 업종</th><th class="py-2 pr-3 text-right">부채비율</th><th class="py-2 pr-3 text-right">기관 보유</th>
+          <th class="py-2 pr-3 text-right">재고 / 매출 증가</th><th class="py-2 pr-3 text-right">ROE</th>${showMiss ? '<th class="py-2 pr-3">못 넘은 기준</th>' : ''}</tr></thead>
+        <tbody>${list.map(x => {
+          const c = x.chk;
+          const miss = (x.miss_keys || []).map(k => `<span class="text-[11px] px-1.5 py-0.5 rounded border whitespace-nowrap ${c[k] === false ? 'bg-rose-500/15 text-rose-300 border-rose-500/40' : 'bg-slate-500/15 text-slate-300 border-slate-500/40'}">${LY_NAME[k]}${c[k] === null ? ' 확인 불가' : ''}</span>`).join(' ');
+          const hist = (x.eps_hist || []).map(([y, v]) => `${y}: $${v}`).join(' · ');
+          return `<tr class="border-b border-slate-800 align-top">
+            <td class="py-2 pr-3"><a href="https://finance.yahoo.com/quote/${x.ticker}" target="_blank" rel="noopener" class="font-bold text-white hover:text-emerald-300">${x.ticker}</a>
+              <div class="text-[11px] text-slate-400 max-w-[220px] truncate" title="${x.name}">${x.name}</div>
+              <div class="text-[11px] text-slate-500">${x.sector_ko}${x.sub ? ' · ' + x.sub : ''} · ${x.index}</div></td>
+            ${lyCell(c.eps, `<span title="${hist}">${lyNum(x.eps_g, '%')}</span>`)}
+            ${lyCell(c.peg, lyNum(x.peg, '', 2) + (x.div_y ? `<div class="text-[11px] text-slate-500">배당 ${x.div_y.toFixed(1)}%</div>` : ''))}
+            ${lyCell(c.per, `${lyNum(x.per)} / ${lyNum(x.ind_per)}<div class="text-[11px] text-slate-500 max-w-[160px] truncate ml-auto" title="${x.ind_name}">${x.ind_name || ''}</div>`)}
+            ${lyCell(c.de, lyNum(x.de, '%') + (x.debt_reported ? '' : '<div class="text-[11px] text-slate-500">차입금 보고 없음</div>'))}
+            ${lyCell(c.inst, lyNum(x.inst, '%'))}
+            ${lyCell(c.inv, x.has_inv ? `${lyNum(x.inv_g, '%')} / ${lyNum(x.rev_g, '%')}` : `재고 없음<div class="text-[11px] text-slate-500">매출 ${lyNum(x.rev_g, '%')}</div>`)}
+            ${lyCell(c.roe, lyNum(x.roe, '%'))}
+            ${showMiss ? `<td class="py-2 pr-3">${miss}</td>` : ''}</tr>`;
+        }).join('')}</tbody></table></div>`;
+    }
+    function renderLynch() {
+      const d = lynchData;
+      if (!d) {
+        document.getElementById('lynchPassed').innerHTML = '<p class="text-xs text-slate-400">아직 자료가 없습니다. GitHub Actions에서 “Peter Lynch fast growers” 워크플로를 한 번 실행해 주세요.</p>';
+        document.getElementById('lynchNear').innerHTML = ''; return;
+      }
+      const t = new Date(d.updated);
+      document.getElementById('lynchUpdated').textContent = `갱신 ${t.toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · ${d.fiscal_year}년 연간 실적 기준`;
+      const stat = (label, v, sub) => `<div class="rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2"><p class="text-[11px] text-slate-400">${label}</p><p class="text-xl font-bold text-white tabular">${v}</p>${sub ? `<p class="text-[11px] text-slate-500">${sub}</p>` : ''}</div>`;
+      document.getElementById('lynchStats').innerHTML =
+        stat('검사한 종목', d.universe, 'S&P 1500 · 금융 제외') +
+        stat('EPS 성장 기준 통과', d.eps_ok, `연 ${d.criteria.eps[0]}~${d.criteria.eps[1]}%, 적자 없음`) +
+        stat('7가지 모두 통과', d.passed.length, '') +
+        stat('1가지만 못 넘음', d.near.length, '근접 후보');
+      document.getElementById('lynchPassed').innerHTML =
+        `<h3 class="text-base font-bold text-white">✅ 7가지 기준 모두 통과 <span class="text-xs font-normal text-slate-400">(PEG 낮은 순)</span></h3>
+         ${d.inst_on === false ? '<p class="text-[11px] text-amber-300 mt-1">이번 갱신에서는 야후가 기관 보유율을 주지 않아 그 기준을 빼고 계산했습니다.</p>' : ''}
+         <p class="text-[11px] text-slate-400 mt-1">초록 = 기준 통과, 빨강 = 못 넘음, 회색 = 자료 없음. EPS 칸에 마우스를 올리면 연도별 EPS가 보입니다. 종목을 누르면 야후 파이낸스로 이동합니다.</p>
+         ${lyTable(d.passed, false)}`;
+      document.getElementById('lynchNear').innerHTML =
+        `<h3 class="text-base font-bold text-white">🔍 1가지만 못 넘은 근접 후보 <span class="text-xs font-normal text-slate-400">(EPS 성장 기준은 통과, PEG 낮은 순)</span></h3>
+         <p class="text-[11px] text-slate-400 mt-1">S&amp;P 1500 종목은 대부분 기관 보유율이 50%를 넘어 그 한 가지로 빠지는 경우가 많습니다. 어떤 기준에서 걸렸는지 보고 판단하세요.</p>
+         ${lyTable(d.near, true)}`;
+    }
 
     // ---------- 섹터 관심도 지수 ----------
     let secData = null, secSel = 0, secChart = null, flashData = null;
