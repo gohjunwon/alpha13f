@@ -121,11 +121,19 @@ def fundamentals(Y):
 
     eq_now = inst(["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"], Y)
     eq_prev = inst(["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"], Y - 1)
-    ltd = frame("LongTermDebt", "USD", f"CY{Y}Q4I")
-    ltd_nc = frame("LongTermDebtNoncurrent", "USD", f"CY{Y}Q4I")
-    ltd_c = frame("LongTermDebtCurrent", "USD", f"CY{Y}Q4I")
-    stb = frame("ShortTermBorrowings", "USD", f"CY{Y}Q4I")
-    cp = frame("CommercialPaper", "USD", f"CY{Y}Q4I")
+    q = f"CY{Y}Q4I"
+    combined = frame("DebtLongtermAndShorttermCombinedAmount", "USD", q)
+    ltd = frame("LongTermDebt", "USD", q)
+    ltd_lease = frame("LongTermDebtAndCapitalLeaseObligations", "USD", q)
+    ltd_lease_c = frame("LongTermDebtAndCapitalLeaseObligationsCurrent", "USD", q)
+    ltd_nc = frame("LongTermDebtNoncurrent", "USD", q)
+    ltd_c = frame("LongTermDebtCurrent", "USD", q)
+    debt_c = frame("DebtCurrent", "USD", q)
+    stb = frame("ShortTermBorrowings", "USD", q)
+    cp = frame("CommercialPaper", "USD", q)
+    interest = frame("InterestExpense", "USD", f"CY{Y}")
+    if not interest:
+        interest = frame("InterestExpenseNonoperating", "USD", f"CY{Y}")
     inv_now = frame("InventoryNet", "USD", f"CY{Y}Q4I")
     inv_prev = frame("InventoryNet", "USD", f"CY{Y - 1}Q4I")
     ni = frame("NetIncomeLoss", "USD", f"CY{Y}")
@@ -139,14 +147,22 @@ def fundamentals(Y):
 
     out = {}
     for cik in eps:
-        if cik in ltd:
-            debt = ltd[cik]
+        # 회사마다 차입금 항목 이름이 달라 여러 이름을 차례로 확인
+        short = stb.get(cik, 0.0) + cp.get(cik, 0.0)
+        if cik in combined:
+            debt = combined[cik]
+        elif cik in ltd:
+            debt = ltd[cik] + short
+        elif cik in ltd_lease:
+            debt = ltd_lease[cik] + ltd_lease_c.get(cik, 0.0) + short
         else:
-            debt = ltd_nc.get(cik, 0.0) + ltd_c.get(cik, 0.0)
-        debt += stb.get(cik, 0.0) + cp.get(cik, 0.0)
-        debt_reported = any(cik in d for d in (ltd, ltd_nc, ltd_c, stb, cp))
+            debt = ltd_nc.get(cik, 0.0) + ltd_c.get(cik, debt_c.get(cik, 0.0)) + short
+        debt_reported = any(cik in d for d in (combined, ltd, ltd_lease, ltd_lease_c, ltd_nc, ltd_c, debt_c, stb, cp))
+        # 차입금 보고가 없는데 이자비용이 자기자본의 0.5%를 넘으면 빚이 있다는 뜻 → '확인 불가'로 처리
+        eqv = eq_now.get(cik)
+        debt_unknown = (not debt_reported and eqv and eqv > 0 and interest.get(cik, 0.0) > eqv * 0.005)
         out[cik] = {"eps": eps[cik], "eq": eq_now.get(cik), "eq_prev": eq_prev.get(cik),
-                    "debt": debt, "debt_reported": debt_reported, "ni": ni.get(cik),
+                    "debt": None if debt_unknown else debt, "debt_reported": debt_reported, "ni": ni.get(cik),
                     "inv": (inv_now.get(cik), inv_prev.get(cik)), "rev": rev.get(cik)}
     return out
 
@@ -230,7 +246,7 @@ def main():
                     if r["per"] and g is not None and (g + r["div_y"]) > 0 else None)
         # 부채비율·ROE
         eq = f["eq"]
-        r["de"] = round(f["debt"] / eq * 100, 1) if eq and eq > 0 else None
+        r["de"] = round(f["debt"] / eq * 100, 1) if (eq and eq > 0 and f["debt"] is not None) else None
         r["debt_reported"] = f["debt_reported"]
         if f["ni"] is not None and eq and eq > 0:
             avg_eq = (eq + f["eq_prev"]) / 2 if f["eq_prev"] and f["eq_prev"] > 0 else eq
