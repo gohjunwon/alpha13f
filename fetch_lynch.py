@@ -281,6 +281,7 @@ def main():
     for s in stocks:
         splits = px.get(s["ticker"], (None, (0.0, [])))[1][1]
         raw = s["f"]["eps"]
+        s["f"] = dict(s["f"])          # 같은 회사의 두 종목(FOX·FOXA 등)이 자료를 공유하므로 복사해서 고침
         if not splits:
             s["f"]["eps"] = {y: v[0] for y, v in raw.items()}
             continue
