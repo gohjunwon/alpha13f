@@ -3,7 +3,7 @@
 매일 미국 장이 끝난 뒤 실행:
   - SEC에 연간 보고서(10-K)를 내는 미국 상장 종목 전체의 재무(최근 7년)와 현재가를 받아
     fin/index.json(검색용 목록) + fin/<첫 글자>.json(종목별 재무)로 저장 → 사이트에서 종목 검색 즉시 표시
-  - S&P 1500(금융 제외) + lynch_watch.txt 종목은 7가지 기준으로 거른 목록(lynch.json)도 만듦
+  - 미국 상장 전 종목(금융 제외)을 7가지 기준으로 거른 목록(lynch.json)도 만듦
 
 자료: 재무 = SEC XBRL frames, 주가·배당·분할 = 야후 차트, 기관 보유율 = 야후(yfinance, 회전 갱신 캐시)
 업종: S&P 1500은 GICS 세부업종, 그 밖은 SEC 산업분류(SIC) 코드
@@ -43,7 +43,7 @@ DE_MAX = 25.0
 INST_MAX = 90.0       # 원래 린치 기준 50%는 S&P 1500에서 통과 종목이 없어 느슨하게(2026-12)
 ROE_MIN = 15.0
 MIN_GROUP = 5          # 업종 중앙값을 낼 최소 회사 수
-INST_LOOKUPS = 150     # 목록 후보는 매번 기관 보유율 새로 조회
+INST_LOOKUPS = 400     # 목록 후보는 매번 기관 보유율 새로 조회
 INST_ROTATE = 500      # 그 밖의 종목은 하루 500개씩 돌아가며 갱신(기관 보유율은 분기마다 바뀜)
 SIC_PER_RUN = 2500     # SEC 산업분류는 거의 안 바뀌므로 없는 것만 하루 최대 2,500개 받아 저장
 INST_ON = True
@@ -478,7 +478,7 @@ def main():
     for r in rows:
         r["inst"] = None
         r["chk"] = checks(r)
-    is_listed = lambda r: (r["index"].startswith("S&P") and not r["fin"]) or r["index"] == "추가 검사"
+    is_listed = lambda r: not r["fin"]          # 린치 검사 대상: 미국 상장 전 종목(금융 제외)
     listed = [r for r in rows if is_listed(r)]
     cand = sorted([r for r in listed if r["chk"]["eps"] and misses(r["chk"], skip=("inst",)) <= 1],
                   key=lambda r: (misses(r["chk"], skip=("inst",)), r["peg"] or 9))[:INST_LOOKUPS]
@@ -503,10 +503,10 @@ def main():
         r["miss"] = misses(r["chk"])
         r["miss_keys"] = [k for k, v in r["chk"].items() if v is not True]
 
-    # 1) 린치 목록(S&P 1500 금융 제외 + 추가 검사 종목)
+    # 1) 린치 목록(미국 상장 전 종목, 금융 제외)
     keep = ("ticker", "name", "sector_ko", "sub", "index", "price", "eps_g", "no_loss", "eps_hist", "per", "ind_per",
             "ind_name", "div_y", "peg", "de", "debt_reported", "inst", "inv_g", "rev_g", "has_inv", "roe",
-            "chk", "miss", "miss_keys")
+            "chk", "miss", "miss_keys", "mcap")
     slim = lambda r: {k: r[k] for k in keep}
     passed = sorted([r for r in listed if r["miss"] == 0], key=lambda r: r["peg"] or 9)
     near = sorted([r for r in listed if r["miss"] == 1 and r["chk"]["eps"]], key=lambda r: r["peg"] or 9)
@@ -517,7 +517,7 @@ def main():
     crit = {"eps": [EPS_MIN, EPS_MAX], "peg": PEG_MAX, "de": DE_MAX, "inst": INST_MAX, "roe": ROE_MIN}
     save_json(OUT, {"updated": now.isoformat(timespec="minutes"), "fiscal_year": Y, "universe": len(listed),
                     "eps_ok": eps_ok, "inst_on": INST_ON, "criteria": crit,
-                    "passed": [slim(r) for r in passed], "near": [slim(r) for r in near[:60]]})
+                    "passed": [slim(r) for r in passed], "near": [slim(r) for r in near[:200]]})
 
     # 2) 전 종목 재무(검색용): 목록 + 첫 글자별 파일
     os.makedirs(FIN_DIR, exist_ok=True)
