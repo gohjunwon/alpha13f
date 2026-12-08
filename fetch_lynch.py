@@ -123,20 +123,34 @@ def sec_json(url):
     return None
 
 
-def frame(concept, unit, period):
+def frame(concept, unit, period, with_accn=False):
     d = sec_json(f"https://data.sec.gov/api/xbrl/frames/us-gaap/{concept}/{unit}/{period}.json")
     time.sleep(0.15)
+    if with_accn:
+        return {int(x["cik"]): (float(x["val"]), x.get("accn", "")) for x in (d or {}).get("data", [])}
     return {int(x["cik"]): float(x["val"]) for x in (d or {}).get("data", [])}
+
+
+def filing_dates(cik):
+    """회사의 공시번호 → 제출일 (주식 분할 전후 판단용)"""
+    d = sec_json(f"https://data.sec.gov/submissions/CIK{cik:010d}.json") or {}
+    r = d.get("filings", {}).get("recent", {})
+    out = dict(zip(r.get("accessionNumber", []), r.get("filingDate", [])))
+    for fl in d.get("filings", {}).get("files", [])[:2]:
+        more = sec_json(f"https://data.sec.gov/submissions/{fl['name']}") or {}
+        out.update(dict(zip(more.get("accessionNumber", []), more.get("filingDate", []))))
+    time.sleep(0.12)
+    return out
 
 
 def fundamentals(Y):
     years = list(range(Y - 5, Y + 1))
     eps = {}
     for y in years:
-        dil = frame("EarningsPerShareDiluted", "USD-per-shares", f"CY{y}")
-        bas = frame("EarningsPerShareBasic", "USD-per-shares", f"CY{y}")
+        dil = frame("EarningsPerShareDiluted", "USD-per-shares", f"CY{y}", with_accn=True)
+        bas = frame("EarningsPerShareBasic", "USD-per-shares", f"CY{y}", with_accn=True)
         for cik in set(dil) | set(bas):
-            eps.setdefault(cik, {})[y] = dil.get(cik, bas.get(cik))
+            eps.setdefault(cik, {})[y] = dil.get(cik, bas.get(cik))   # (값, 공시번호)
     log(f"EPS 자료: {len(eps)}개 회사")
 
     def inst(concepts, y):
@@ -201,18 +215,26 @@ def cik_map():
 
 # ---------------- 3) 주가·배당(야후 차트) ----------------
 def price_div(sym):
+    """현재가, 최근 1년 배당 합계, 최근 6년 주식 분할 [(날짜, 배수)]"""
     url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}"
-           "?range=1y&interval=1d&events=div")
+           "?range=6y&interval=1mo&events=div%2Csplits")
     for attempt in range(2):
         try:
             r = json.loads(http_get(url))["chart"]["result"][0]
             closes = [c for c in r["indicators"]["quote"][0]["close"] if c is not None]
             price = r.get("meta", {}).get("regularMarketPrice") or (closes[-1] if closes else None)
-            divs = sum(float(x["amount"]) for x in (r.get("events", {}).get("dividends", {}) or {}).values())
-            return sym, price, divs
+            ev = r.get("events", {}) or {}
+            cut = time.time() - 365 * 86400
+            divs = sum(float(x["amount"]) for x in (ev.get("dividends", {}) or {}).values() if x.get("date", 0) >= cut)
+            splits = []
+            for x in (ev.get("splits", {}) or {}).values():
+                num, den = float(x.get("numerator") or 0), float(x.get("denominator") or 0)
+                if num > 0 and den > 0 and abs(num / den - 1) > 0.01:
+                    splits.append((datetime.fromtimestamp(x["date"], tz=timezone.utc).strftime("%Y-%m-%d"), num / den))
+            return sym, price, (divs, splits)
         except Exception:
             time.sleep(1.5)
-    return sym, None, 0.0
+    return sym, None, (0.0, [])
 
 
 def inst_pct(sym):
@@ -254,9 +276,33 @@ def main():
     with ThreadPoolExecutor(6) as ex:
         px = {s: (p, d) for s, p, d in ex.map(price_div, [s["ticker"] for s in stocks])}
 
+    # 주식 분할: SEC 자료는 분할 전에 낸 보고서 숫자를 그대로 두므로, 분할 전 제출된 EPS는 분할 배수로 나눠 맞춤
+    n_adj = 0
+    for s in stocks:
+        splits = px.get(s["ticker"], (None, (0.0, [])))[1][1]
+        raw = s["f"]["eps"]
+        if not splits:
+            s["f"]["eps"] = {y: v[0] for y, v in raw.items()}
+            continue
+        fd = filing_dates(s["cik"])
+        adj = {}
+        for y, (v, accn) in raw.items():
+            filed = fd.get(accn)
+            if not filed:          # 제출일을 모르면 회계연도 끝 + 75일로 추정
+                filed = f"{y + 1}-03-15"
+            factor = 1.0
+            for sd, ratio in splits:
+                if filed < sd:
+                    factor *= ratio
+            adj[y] = v / factor
+            if factor != 1.0:
+                n_adj += 1
+        s["f"]["eps"] = adj
+    log(f"주식 분할로 EPS를 맞춘 값: {n_adj}개")
+
     rows = []
     for s in stocks:
-        f, (price, divs) = s["f"], px.get(s["ticker"], (None, 0.0))
+        f, (price, (divs, _)) = s["f"], px.get(s["ticker"], (None, (0.0, [])))
         e = f["eps"]
         e_now, e_base = e.get(Y), e.get(Y - 5)
         have = [v for v in e.values() if v is not None]
