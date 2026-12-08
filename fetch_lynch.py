@@ -50,6 +50,33 @@ SECTOR_KO = {
 }
 
 
+YF_SECTOR = {"Technology": "Information Technology", "Healthcare": "Health Care",
+             "Consumer Cyclical": "Consumer Discretionary", "Consumer Defensive": "Consumer Staples",
+             "Industrials": "Industrials", "Energy": "Energy", "Basic Materials": "Materials",
+             "Utilities": "Utilities", "Real Estate": "Real Estate", "Communication Services": "Communication Services",
+             "Financial Services": "Financials"}
+
+
+def watch_list():
+    """lynch_watch.txt에 적힌 종목(S&P 1500 밖)도 함께 검사. 한 줄에 하나, # 뒤는 메모"""
+    try:
+        with open("lynch_watch.txt", encoding="utf-8") as fp:
+            return [l.split("#")[0].strip().upper().replace(".", "-") for l in fp if l.split("#")[0].strip()]
+    except FileNotFoundError:
+        return []
+
+
+def yf_profile(sym):
+    try:
+        import yfinance as yf
+        i = yf.Ticker(sym).info
+        return {"ticker": sym, "name": i.get("longName") or i.get("shortName") or sym,
+                "sector": YF_SECTOR.get(i.get("sector", ""), i.get("sector", "") or "기타"),
+                "sub": "", "index": "추가 검사"}
+    except Exception:
+        return {"ticker": sym, "name": sym, "sector": "기타", "sub": "", "index": "추가 검사"}
+
+
 def log(*a):
     print(*a, flush=True)
 
@@ -205,12 +232,17 @@ def main():
     if not uni:
         log("대상 종목을 못 가져와 종료(기존 lynch.json 유지)")
         return
+    extra = [t for t in watch_list() if t not in uni]
+    for t in extra:
+        uni[t] = yf_profile(t)
+    if extra:
+        log(f"추가 검사 종목: {', '.join(extra)}")
     cmap = cik_map()
     fund = fundamentals(Y)
 
     stocks = []
     for sym, info in uni.items():
-        if info["sector"] == "Financials":
+        if info["sector"] == "Financials" and info["index"] != "추가 검사":
             continue
         cik = cmap.get(sym)
         f = fund.get(cik) if cik else None
@@ -296,6 +328,7 @@ def main():
     cand = sorted([r for r in rows if r["chk"]["eps"] and misses({k: v for k, v in r["chk"].items() if k != "inst"}) <= 1],
                   key=lambda r: (misses({k: v for k, v in r["chk"].items() if k != "inst"}), r["peg"] or 9))
     cand = cand[:INST_LOOKUPS]
+    cand += [r for r in rows if r["index"] == "추가 검사" and r not in cand]
     log(f"기관 보유율 조회 후보: {len(cand)}종목")
     with ThreadPoolExecutor(4) as ex:
         inst = dict(ex.map(inst_pct, [r["ticker"] for r in cand]))
@@ -310,7 +343,7 @@ def main():
         r["miss"] = misses(r["chk"])
         r["miss_keys"] = [k for k, v in r["chk"].items() if v is not True]
 
-    keep = ("ticker", "name", "sector_ko", "sub", "index", "price", "eps_g", "eps_hist", "per", "ind_per",
+    keep = ("ticker", "name", "sector_ko", "sub", "index", "price", "eps_g", "no_loss", "eps_hist", "per", "ind_per",
             "ind_name", "div_y", "peg", "de", "debt_reported", "inst", "inv_g", "rev_g", "has_inv", "roe",
             "chk", "miss", "miss_keys")
     slim = lambda r: {k: r[k] for k in keep}
@@ -333,6 +366,14 @@ def main():
         return
     with open(OUT, "w", encoding="utf-8") as fp:
         json.dump(data, fp, ensure_ascii=False, separators=(",", ":"))
+    # 검사한 모든 종목(종목 코드 입력 검사용). 기관 보유율은 후보·추가 검사 종목만 조회됨
+    allrows = [dict(slim(r), inst_looked=(r["ticker"] in inst)) for r in rows]
+    for r in allrows:
+        if r["sector_ko"] == "금융":
+            r["note"] = "금융주는 재무제표 구조가 달라 린치 기준 비교가 맞지 않습니다(참고용)"
+    with open("lynch_all.json", "w", encoding="utf-8") as fp:
+        json.dump({"updated": data["updated"], "fiscal_year": Y, "inst_on": INST_ON, "criteria": data["criteria"],
+                   "rows": allrows}, fp, ensure_ascii=False, separators=(",", ":"))
     log(f"완료: 대상 {len(rows)} · EPS 기준 통과 {eps_ok} · 전부 통과 {len(passed)} · 1개 미달 {len(near)}")
 
 
