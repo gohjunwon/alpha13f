@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-08 16:08 UTC",
+ "lastUpdated": "2026-12-08 16:59 UTC",
  "channels": {
   "dalio": [
    {
@@ -116,13 +116,13 @@
    "podcast": 52
   },
   "druckenmiller": {
-   "total": 268,
-   "news": 243,
+   "total": 269,
+   "news": 244,
    "podcast": 25
   },
   "wood": {
-   "total": 700,
-   "news": 645,
+   "total": 699,
+   "news": 644,
    "podcast": 48,
    "youtube": 7
   },
@@ -166,15 +166,15 @@
   },
   "구글 뉴스": {
    "req": 30,
-   "ok": 30,
-   "fail": 0,
-   "items": 590
+   "ok": 29,
+   "fail": 1,
+   "items": 569
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 20,
-   "fail": 0,
-   "items": 118
+   "ok": 18,
+   "fail": 2,
+   "items": 98
   }
  },
  "youtubeSearch": false,
@@ -186,11 +186,11 @@
    "tone": "경계",
    "flow": "매수 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 톤은 경계(13/38건) / 2026 Q3 13F에서 신규 SGI·NEM·B, 추가 STX·AMZN·FOXA 매수 / 축소 EWZ·INSM·TBBB",
+   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 톤은 경계(14/39건) / 2026 Q3 13F에서 신규 SGI·NEM·B, 추가 STX·AMZN·FOXA 매수 / 축소 EWZ·INSM·TBBB",
    "evidence": {
-    "items90": 38,
+    "items90": 39,
     "bull": 3,
-    "bear": 13,
+    "bear": 14,
     "buyW": 37.5,
     "trimW": 12.9
    },
