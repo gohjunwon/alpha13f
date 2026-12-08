@@ -2,9 +2,8 @@ name: Peter Lynch fast growers
 
 on:
   schedule:
-    # 재무는 분기마다 바뀌지만 PER·PEG는 주가로 매일 바뀌므로 하루 한 번(평일),
-    # 미국 장 시작(한국 23:30, 서머타임 22:30) 1시간 이상 전에 끝나도록 한국 20:17에 실행
-    - cron: '17 11 * * 1-5'
+    # 매일 미국 장 마감(한국 06:00, 서머타임 05:00) 뒤 한국 06:37에 전 종목 재무·주가를 받음(화~토)
+    - cron: '37 21 * * 1-5'
   push:
     branches: [main]
     paths: ['lynch_watch.txt']   # 추가 검사 목록을 고치면 바로 다시 계산
@@ -20,7 +19,7 @@ concurrency:
 jobs:
   lynch:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 100
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -44,9 +43,10 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add lynch.json lynch_all.json 2>/dev/null || true
+          git add -A lynch.json fin/ sic_cache.json inst_cache.json
+          git rm -q --cached --ignore-unmatch lynch_all.json
           git diff --staged --quiet && exit 0
-          git commit -q -m "chore: update Peter Lynch screen"
+          git commit -q -m "chore: update all-stock financials & Peter Lynch screen"
           for i in 1 2 3; do
             git pull -q --rebase -X theirs origin main && git push -q && exit 0
             sleep 5

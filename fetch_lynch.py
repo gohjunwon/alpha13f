@@ -1,41 +1,52 @@
-"""피터 린치 고성장주 검색 (AI 미사용) → lynch.json
+"""피터 린치 고성장주 검사 + 미국 상장 전 종목 재무 저장 (AI 미사용)
 
-대상: S&P 1500(대형 500 + 중형 400 + 소형 600), 금융 섹터 제외(재무제표 구조가 달라 비교 불가)
-자료: 재무 = SEC XBRL(기업이 SEC에 낸 연간 보고서 숫자), 주가·배당 = 야후 차트, 기관 보유율 = 야후(yfinance)
+매일 미국 장이 끝난 뒤 실행:
+  - SEC에 연간 보고서(10-K)를 내는 미국 상장 종목 전체의 재무(최근 7년)와 현재가를 받아
+    fin/index.json(검색용 목록) + fin/<첫 글자>.json(종목별 재무)로 저장 → 사이트에서 종목 검색 즉시 표시
+  - S&P 1500(금융 제외) + lynch_watch.txt 종목은 7가지 기준으로 거른 목록(lynch.json)도 만듦
 
-7가지 기준(모두 통과해야 '통과', 1개만 못 넘으면 '근접'으로 따로 보여 줌)
-  1. EPS 성장률   : 최근 5년 연평균(희석 EPS) 15% 이상 30% 이하, 5년 중 적자 연도 없음
+자료: 재무 = SEC XBRL frames, 주가·배당·분할 = 야후 차트, 기관 보유율 = 야후(yfinance, 회전 갱신 캐시)
+업종: S&P 1500은 GICS 세부업종, 그 밖은 SEC 산업분류(SIC) 코드
+
+7가지 기준
+  1. EPS 성장률   : 최근 5년 연평균(희석 EPS, 주식 분할 반영) 15% 이상 30% 이하, 적자 연도 없음
   2. PEG(배당 포함): PER ÷ (EPS 성장률 + 배당수익률) < 1.0
   3. 부채비율     : 총차입금 ÷ 자기자본 < 25%
   4. 기관 보유율  : 90% 미만 (원래 린치 기준 50%를 느슨하게)
-  5. PER         : 같은 업종(GICS 세부업종, 5곳 미만이면 섹터) 중앙값보다 낮음
+  5. PER         : 같은 업종 중앙값보다 낮음
   6. 재고         : 재고 증가율 ≤ 매출 증가율 (재고가 없는 회사는 통과)
   7. ROE         : 15% 이상 (순이익 ÷ 평균 자기자본)
 """
 import io
 import json
 import os
+import re
 import statistics
 import sys
 import time
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 
 from fetch_social import http_get
 
 SEC_UA = os.environ.get("SEC_UA", "").strip() or "Alpha13F_Tracker admin@alpha13f-tracker.io"
 OUT = "lynch.json"
+FIN_DIR = "fin"
+SIC_CACHE = "sic_cache.json"
+INST_CACHE = "inst_cache.json"
 
 EPS_MIN, EPS_MAX = 15.0, 30.0
 PEG_MAX = 1.0
 DE_MAX = 25.0
 INST_MAX = 90.0       # 원래 린치 기준 50%는 S&P 1500에서 통과 종목이 없어 느슨하게(2026-12)
 ROE_MIN = 15.0
-MIN_GROUP = 5          # 업종 중앙값을 낼 최소 회사 수(모자라면 섹터 중앙값)
-INST_LOOKUPS = 150     # 기관 보유율은 후보에게만 조회(야후 부담 줄이기)
-INST_ON = True         # 기관 보유율 조회가 되면 True
+MIN_GROUP = 5          # 업종 중앙값을 낼 최소 회사 수
+INST_LOOKUPS = 150     # 목록 후보는 매번 기관 보유율 새로 조회
+INST_ROTATE = 500      # 그 밖의 종목은 하루 500개씩 돌아가며 갱신(기관 보유율은 분기마다 바뀜)
+SIC_PER_RUN = 2500     # SEC 산업분류는 거의 안 바뀌므로 없는 것만 하루 최대 2,500개 받아 저장
+INST_ON = True
 
 WIKI = {
     "S&P 500": "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies",
@@ -48,41 +59,44 @@ SECTOR_KO = {
     "Utilities": "유틸리티", "Real Estate": "부동산", "Communication Services": "커뮤니케이션",
     "Financials": "금융",
 }
-
-
-YF_SECTOR = {"Technology": "Information Technology", "Healthcare": "Health Care",
-             "Consumer Cyclical": "Consumer Discretionary", "Consumer Defensive": "Consumer Staples",
-             "Industrials": "Industrials", "Energy": "Energy", "Basic Materials": "Materials",
-             "Utilities": "Utilities", "Real Estate": "Real Estate", "Communication Services": "Communication Services",
-             "Financial Services": "Financials"}
-
-
-def watch_list():
-    """lynch_watch.txt에 적힌 종목(S&P 1500 밖)도 함께 검사. 한 줄에 하나, # 뒤는 메모"""
-    try:
-        with open("lynch_watch.txt", encoding="utf-8") as fp:
-            return [l.split("#")[0].strip().upper().replace(".", "-") for l in fp if l.split("#")[0].strip()]
-    except FileNotFoundError:
-        return []
-
-
-def yf_profile(sym):
-    try:
-        import yfinance as yf
-        i = yf.Ticker(sym).info
-        return {"ticker": sym, "name": i.get("longName") or i.get("shortName") or sym,
-                "sector": YF_SECTOR.get(i.get("sector", ""), i.get("sector", "") or "기타"),
-                "sub": "", "index": "추가 검사"}
-    except Exception:
-        return {"ticker": sym, "name": sym, "sector": "기타", "sub": "", "index": "추가 검사"}
+# SEC 산업분류(SIC) 앞 두 자리 → 대분류
+SIC2_KO = [
+    (1, 9, "농림어업"), (10, 14, "광업·에너지"), (15, 17, "건설"), (20, 39, "제조"),
+    (40, 49, "운송·통신·유틸리티"), (50, 51, "도매"), (52, 59, "소매"), (60, 67, "금융"),
+    (70, 89, "서비스"), (90, 99, "공공·기타"),
+]
 
 
 def log(*a):
     print(*a, flush=True)
 
 
-# ---------------- 1) 대상 종목: S&P 1500 ----------------
-def universe():
+def sic_major(sic):
+    try:
+        d = int(str(sic)[:2])
+    except Exception:
+        return "기타"
+    for lo, hi, name in SIC2_KO:
+        if lo <= d <= hi:
+            return name
+    return "기타"
+
+
+def load_json(path, default):
+    try:
+        with open(path, encoding="utf-8") as fp:
+            return json.load(fp)
+    except Exception:
+        return default
+
+
+def save_json(path, data):
+    with open(path, "w", encoding="utf-8") as fp:
+        json.dump(data, fp, ensure_ascii=False, separators=(",", ":"))
+
+
+# ---------------- 대상 목록 ----------------
+def sp1500():
     import pandas as pd
     rows = {}
     for idx, url in WIKI.items():
@@ -97,7 +111,7 @@ def universe():
                         sym = str(r["Symbol"]).strip().replace(".", "-")
                         if not sym or sym == "nan" or sym in rows:
                             continue
-                        rows[sym] = {"ticker": sym, "name": str(r[name_col]) if name_col else sym,
+                        rows[sym] = {"name": str(r[name_col]) if name_col else sym,
                                      "sector": str(r["GICS Sector"]), "sub": str(r[sub_col]) if sub_col else "",
                                      "index": idx}
                     break
@@ -107,7 +121,16 @@ def universe():
     return rows
 
 
-# ---------------- 2) SEC 재무(XBRL frames: 회사 전체를 한 번에) ----------------
+def watch_list():
+    """lynch_watch.txt에 적힌 종목도 린치 목록 검사에 포함. 한 줄에 하나, # 뒤는 메모"""
+    try:
+        with open("lynch_watch.txt", encoding="utf-8") as fp:
+            return [l.split("#")[0].strip().upper().replace(".", "-") for l in fp if l.split("#")[0].strip()]
+    except FileNotFoundError:
+        return []
+
+
+# ---------------- SEC ----------------
 def sec_json(url):
     for attempt in range(3):
         try:
@@ -125,95 +148,111 @@ def sec_json(url):
 
 def frame(concept, unit, period, with_accn=False):
     d = sec_json(f"https://data.sec.gov/api/xbrl/frames/us-gaap/{concept}/{unit}/{period}.json")
-    time.sleep(0.15)
+    time.sleep(0.12)
     if with_accn:
         return {int(x["cik"]): (float(x["val"]), x.get("accn", "")) for x in (d or {}).get("data", [])}
     return {int(x["cik"]): float(x["val"]) for x in (d or {}).get("data", [])}
 
 
-def filing_dates(cik):
-    """회사의 공시번호 → 제출일 (주식 분할 전후 판단용)"""
+def submissions(cik):
+    """SEC 회사 정보: (산업분류 코드, 산업분류 이름, 공시번호→제출일, 옛 공시 파일 목록)"""
     d = sec_json(f"https://data.sec.gov/submissions/CIK{cik:010d}.json") or {}
     r = d.get("filings", {}).get("recent", {})
-    out = dict(zip(r.get("accessionNumber", []), r.get("filingDate", [])))
-    for fl in d.get("filings", {}).get("files", [])[:2]:
+    dates = dict(zip(r.get("accessionNumber", []), r.get("filingDate", [])))
+    time.sleep(0.11)
+    return d.get("sic", ""), d.get("sicDescription", ""), dates, d.get("filings", {}).get("files", [])
+
+
+def filing_dates(cik):
+    sic, desc, dates, files = submissions(cik)
+    for fl in files[:2]:
         more = sec_json(f"https://data.sec.gov/submissions/{fl['name']}") or {}
-        out.update(dict(zip(more.get("accessionNumber", []), more.get("filingDate", []))))
-    time.sleep(0.12)
+        dates.update(dict(zip(more.get("accessionNumber", []), more.get("filingDate", []))))
+        time.sleep(0.11)
+    return sic, desc, dates
+
+
+def cik_tickers():
+    d = sec_json("https://www.sec.gov/files/company_tickers.json") or {}
+    out = {}
+    for v in d.values():
+        t = v["ticker"].upper().replace(".", "-")
+        out[t] = (int(v["cik_str"]), v["title"])
     return out
+
+
+REV_CONCEPTS = ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet",
+                "RevenueFromContractWithCustomerIncludingAssessedTax"]
+EQ_CONCEPTS = ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"]
+DEBT_CONCEPTS = ["DebtLongtermAndShorttermCombinedAmount", "LongTermDebt", "LongTermDebtAndCapitalLeaseObligations",
+                 "LongTermDebtAndCapitalLeaseObligationsCurrent", "LongTermDebtNoncurrent", "LongTermDebtCurrent",
+                 "DebtCurrent", "ShortTermBorrowings", "CommercialPaper"]
 
 
 def fundamentals(Y):
-    years = list(range(Y - 5, Y + 1))
-    eps = {}
-    for y in years:
+    """회사(CIK)별 재무: 연도별 EPS·매출·순이익·영업이익·영업현금흐름, 연말 자기자본·차입금·재고·현금·자산·부채"""
+    F = {}
+
+    def put(cik, key, y, v):
+        F.setdefault(cik, {}).setdefault(key, {})[y] = v
+
+    for y in range(Y - 6, Y + 1):
         dil = frame("EarningsPerShareDiluted", "USD-per-shares", f"CY{y}", with_accn=True)
         bas = frame("EarningsPerShareBasic", "USD-per-shares", f"CY{y}", with_accn=True)
         for cik in set(dil) | set(bas):
-            eps.setdefault(cik, {})[y] = dil.get(cik, bas.get(cik))   # (값, 공시번호)
-    log(f"EPS 자료: {len(eps)}개 회사")
+            put(cik, "eps", y, dil.get(cik, bas.get(cik)))           # (값, 공시번호)
+        for key, concept in (("ni", "NetIncomeLoss"), ("op", "OperatingIncomeLoss"),
+                             ("ocf", "NetCashProvidedByUsedInOperatingActivities")):
+            for cik, v in frame(concept, "USD", f"CY{y}").items():
+                put(cik, key, y, v)
+        for ci, concept in enumerate(REV_CONCEPTS):
+            for cik, v in frame(concept, "USD", f"CY{y}").items():
+                put(cik, f"rev{ci}", y, v)
+    log(f"연간 자료: EPS가 있는 회사 {sum(1 for f in F.values() if 'eps' in f)}개")
 
-    def inst(concepts, y):
-        out = {}
-        for c in concepts:
-            for cik, v in frame(c, "USD", f"CY{y}Q4I").items():
-                out.setdefault(cik, v)
-        return out
+    for y in (Y - 2, Y - 1, Y):
+        q = f"CY{y}Q4I"
+        for concept in EQ_CONCEPTS:
+            for cik, v in frame(concept, "USD", q).items():
+                F.setdefault(cik, {}).setdefault("eq", {}).setdefault(y, v)
+        for cik, v in frame("InventoryNet", "USD", q).items():
+            put(cik, "inv", y, v)
+        if y >= Y - 1:
+            for concept in DEBT_CONCEPTS:
+                for cik, v in frame(concept, "USD", q).items():
+                    F.setdefault(cik, {}).setdefault("debt", {}).setdefault(y, {})[concept] = v
+            for key, concept in (("cash", "CashAndCashEquivalentsAtCarryingValue"), ("assets", "Assets"),
+                                 ("liab", "Liabilities")):
+                for cik, v in frame(concept, "USD", q).items():
+                    put(cik, key, y, v)
+            ie = frame("InterestExpense", "USD", f"CY{y}") or frame("InterestExpenseNonoperating", "USD", f"CY{y}")
+            for cik, v in ie.items():
+                put(cik, "int", y, v)
 
-    eq_now = inst(["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"], Y)
-    eq_prev = inst(["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"], Y - 1)
-    q = f"CY{Y}Q4I"
-    combined = frame("DebtLongtermAndShorttermCombinedAmount", "USD", q)
-    ltd = frame("LongTermDebt", "USD", q)
-    ltd_lease = frame("LongTermDebtAndCapitalLeaseObligations", "USD", q)
-    ltd_lease_c = frame("LongTermDebtAndCapitalLeaseObligationsCurrent", "USD", q)
-    ltd_nc = frame("LongTermDebtNoncurrent", "USD", q)
-    ltd_c = frame("LongTermDebtCurrent", "USD", q)
-    debt_c = frame("DebtCurrent", "USD", q)
-    stb = frame("ShortTermBorrowings", "USD", q)
-    cp = frame("CommercialPaper", "USD", q)
-    interest = frame("InterestExpense", "USD", f"CY{Y}")
-    if not interest:
-        interest = frame("InterestExpenseNonoperating", "USD", f"CY{Y}")
-    inv_now = frame("InventoryNet", "USD", f"CY{Y}Q4I")
-    inv_prev = frame("InventoryNet", "USD", f"CY{Y - 1}Q4I")
-    ni = frame("NetIncomeLoss", "USD", f"CY{Y}")
-
-    rev = {}
-    for c in ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet",
-              "RevenueFromContractWithCustomerIncludingAssessedTax"]:
-        a, b = frame(c, "USD", f"CY{Y}"), frame(c, "USD", f"CY{Y - 1}")
-        for cik in set(a) & set(b):
-            rev.setdefault(cik, (a[cik], b[cik]))
-
-    out = {}
-    for cik in eps:
-        # 회사마다 차입금 항목 이름이 달라 여러 이름을 차례로 확인
-        short = stb.get(cik, 0.0) + cp.get(cik, 0.0)
-        if cik in combined:
-            debt = combined[cik]
-        elif cik in ltd:
-            debt = ltd[cik] + short
-        elif cik in ltd_lease:
-            debt = ltd_lease[cik] + ltd_lease_c.get(cik, 0.0) + short
-        else:
-            debt = ltd_nc.get(cik, 0.0) + ltd_c.get(cik, debt_c.get(cik, 0.0)) + short
-        debt_reported = any(cik in d for d in (combined, ltd, ltd_lease, ltd_lease_c, ltd_nc, ltd_c, debt_c, stb, cp))
-        # 차입금 보고가 없는데 이자비용이 자기자본의 0.5%를 넘으면 빚이 있다는 뜻 → '확인 불가'로 처리
-        eqv = eq_now.get(cik)
-        debt_unknown = (not debt_reported and eqv and eqv > 0 and interest.get(cik, 0.0) > eqv * 0.005)
-        out[cik] = {"eps": eps[cik], "eq": eq_now.get(cik), "eq_prev": eq_prev.get(cik),
-                    "debt": None if debt_unknown else debt, "debt_reported": debt_reported, "ni": ni.get(cik),
-                    "inv": (inv_now.get(cik), inv_prev.get(cik)), "rev": rev.get(cik)}
-    return out
+    # 매출: 회사마다 쓰는 항목 이름이 달라 연도가 가장 많이 채워진 이름을 사용
+    for f in F.values():
+        best = max((f.get(f"rev{ci}", {}) for ci in range(len(REV_CONCEPTS))), key=len, default={})
+        for ci in range(len(REV_CONCEPTS)):
+            f.pop(f"rev{ci}", None)
+        f["rev"] = best
+    return F
 
 
-def cik_map():
-    d = sec_json("https://www.sec.gov/files/company_tickers.json") or {}
-    return {v["ticker"].upper().replace(".", "-"): int(v["cik_str"]) for v in d.values()}
+def total_debt(d):
+    """여러 이름으로 보고된 차입금을 하나로 (보고가 없으면 None)"""
+    if not d:
+        return None
+    short = d.get("ShortTermBorrowings", 0.0) + d.get("CommercialPaper", 0.0)
+    if "DebtLongtermAndShorttermCombinedAmount" in d:
+        return d["DebtLongtermAndShorttermCombinedAmount"]
+    if "LongTermDebt" in d:
+        return d["LongTermDebt"] + short
+    if "LongTermDebtAndCapitalLeaseObligations" in d:
+        return d["LongTermDebtAndCapitalLeaseObligations"] + d.get("LongTermDebtAndCapitalLeaseObligationsCurrent", 0.0) + short
+    return d.get("LongTermDebtNoncurrent", 0.0) + d.get("LongTermDebtCurrent", d.get("DebtCurrent", 0.0)) + short
 
 
-# ---------------- 3) 주가·배당(야후 차트) ----------------
+# ---------------- 야후 ----------------
 def price_div(sym):
     """현재가, 최근 1년 배당 합계, 최근 6년 주식 분할 [(날짜, 배수)]"""
     url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}"
@@ -231,10 +270,14 @@ def price_div(sym):
                 num, den = float(x.get("numerator") or 0), float(x.get("denominator") or 0)
                 if num > 0 and den > 0 and abs(num / den - 1) > 0.01:
                     splits.append((datetime.fromtimestamp(x["date"], tz=timezone.utc).strftime("%Y-%m-%d"), num / den))
-            return sym, price, (divs, splits)
+            return sym, price, divs, splits
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return sym, None, 0.0, []
+            time.sleep(2)
         except Exception:
             time.sleep(1.5)
-    return sym, None, (0.0, [])
+    return sym, None, 0.0, []
 
 
 def inst_pct(sym):
@@ -246,182 +289,254 @@ def inst_pct(sym):
         return sym, None
 
 
-# ---------------- 4) 계산 ----------------
+# ---------------- 계산 ----------------
+def build_row(sym, title, f, Y, price, divs, info):
+    """한 종목의 재무 요약 + 린치 기준 숫자"""
+    eps = f.get("eps", {})
+    L = Y if Y in eps else (Y - 1 if (Y - 1) in eps else None)     # 가장 최근 회계연도
+    if L is None:
+        return None
+    r = {"ticker": sym, "name": info.get("name") or title, "index": info.get("index", ""),
+         "sector_ko": SECTOR_KO.get(info.get("sector", ""), info.get("sector", "")),
+         "sub": info.get("sub", ""), "fy": L, "price": round(price, 2) if price else None}
+
+    def hist(key):
+        d = f.get(key, {})
+        return [[y, d[y]] for y in range(L - 5, L + 1) if y in d and d[y] is not None]
+    r["eps_hist"] = [[y, round(v, 2)] for y, v in hist("eps")]
+    r["rev_hist"] = [[y, round(v)] for y, v in hist("rev")]
+    r["ni_hist"] = [[y, round(v)] for y, v in hist("ni")]
+    e_now, e_base = eps.get(L), eps.get(L - 5)
+    have = [v for y, v in eps.items() if L - 5 <= y <= L and v is not None]
+    r["no_loss"] = bool(have) and min(have) > 0 and len(have) >= 4
+    g = ((e_now / e_base) ** (1 / 5) - 1) * 100 if (e_now and e_base and e_now > 0 and e_base > 0) else None
+    r["eps_g"] = round(g, 1) if g is not None else None
+    r["per"] = round(price / e_now, 1) if price and e_now and e_now > 0 else None
+    r["div_y"] = round(divs / price * 100, 2) if price else 0.0
+    r["peg"] = round(r["per"] / (g + r["div_y"]), 2) if (r["per"] and g is not None and g + r["div_y"] > 0) else None
+    ni = f.get("ni", {}).get(L)
+    r["mcap"] = round(price * ni / e_now) if (price and ni and e_now and ni / e_now > 0) else None   # 주가 × (순이익 ÷ EPS)
+    eq = f.get("eq", {}).get(L)
+    eq_prev = f.get("eq", {}).get(L - 1)
+    debt = total_debt(f.get("debt", {}).get(L))
+    r["debt_reported"] = debt is not None
+    interest = f.get("int", {}).get(L, 0.0) or 0.0
+    if debt is None:
+        debt = None if (eq and eq > 0 and interest > eq * 0.005) else 0.0   # 차입금 보고는 없는데 이자비용이 크면 '확인 불가'
+    r["debt"] = round(debt) if debt is not None else None
+    r["eq"] = round(eq) if eq else None
+    r["de"] = round(debt / eq * 100, 1) if (eq and eq > 0 and debt is not None) else None
+    if ni is not None and eq and eq > 0:
+        avg = (eq + eq_prev) / 2 if eq_prev and eq_prev > 0 else eq
+        r["roe"] = round(ni / avg * 100, 1)
+    else:
+        r["roe"] = None
+    inv_n, inv_p = f.get("inv", {}).get(L), f.get("inv", {}).get(L - 1)
+    rev = f.get("rev", {})
+    r["has_inv"] = bool(inv_n)
+    r["inv_g"] = round((inv_n / inv_p - 1) * 100, 1) if inv_n and inv_p and inv_p > 0 else None
+    r["rev_g"] = round((rev[L] / rev[L - 1] - 1) * 100, 1) if rev.get(L) and rev.get(L - 1) and rev[L - 1] > 0 else None
+    op = f.get("op", {}).get(L)
+    r["opm"] = round(op / rev[L] * 100, 1) if op is not None and rev.get(L) and rev[L] > 0 else None
+    r["npm"] = round(ni / rev[L] * 100, 1) if ni is not None and rev.get(L) and rev[L] > 0 else None
+    for key in ("ocf", "cash", "assets", "liab"):
+        v = f.get(key, {}).get(L)
+        r[key] = round(v) if v is not None else None
+    return r
+
+
+def checks(r):
+    c = {}
+    c["eps"] = (r["eps_g"] is not None and r["no_loss"] and EPS_MIN <= r["eps_g"] <= EPS_MAX)
+    c["peg"] = None if r["peg"] is None else 0 < r["peg"] < PEG_MAX
+    c["de"] = None if r["de"] is None else r["de"] < DE_MAX
+    c["per"] = None if (r["per"] is None or r.get("ind_per") is None) else r["per"] < r["ind_per"]
+    c["inv"] = True if not r["has_inv"] else (None if (r["inv_g"] is None or r["rev_g"] is None) else r["inv_g"] <= r["rev_g"])
+    c["roe"] = None if r["roe"] is None else r["roe"] >= ROE_MIN
+    if INST_ON:
+        c["inst"] = None if r.get("inst") is None else r["inst"] < INST_MAX
+    return c
+
+
+def misses(c, skip=()):
+    return sum(1 for k, v in c.items() if k not in skip and v is not True)
+
+
 def main():
+    global INST_ON
     now = datetime.now(timezone.utc)
+    today = now.strftime("%Y-%m-%d")
     Y = now.year - 1 if now.month >= 4 else now.year - 2     # 연간 보고서가 거의 다 나온 최근 회계연도
-    uni = universe()
-    if not uni:
-        log("대상 종목을 못 가져와 종료(기존 lynch.json 유지)")
+
+    sp = sp1500()
+    if not sp:
+        log("S&P 1500 목록을 못 가져와 종료(기존 파일 유지)")
         return
-    extra = [t for t in watch_list() if t not in uni]
-    for t in extra:
-        uni[t] = yf_profile(t)
-    if extra:
-        log(f"추가 검사 종목: {', '.join(extra)}")
-    cmap = cik_map()
-    fund = fundamentals(Y)
+    watch = set(watch_list())
+    ctk = cik_tickers()
+    F = fundamentals(Y)
 
-    stocks = []
-    for sym, info in uni.items():
-        if info["sector"] == "Financials" and info["index"] != "추가 검사":
+    # 대상: SEC 종목 목록 중 최근 2년 안에 연간 EPS가 있는 회사 (우선주·워런트 등 하이픈 종목은 S&P 종목만)
+    targets = []
+    for sym, (cik, title) in ctk.items():
+        f = F.get(cik)
+        if not f or not (Y in f.get("eps", {}) or (Y - 1) in f.get("eps", {})):
             continue
-        cik = cmap.get(sym)
-        f = fund.get(cik) if cik else None
-        if not f:
+        if "-" in sym and sym not in sp and sym not in watch:
             continue
-        stocks.append({**info, "cik": cik, "f": f})
-    log(f"재무 자료가 있는 대상(금융 제외): {len(stocks)}종목")
+        if not re.fullmatch(r"[A-Z0-9]{1,6}(-[A-Z])?", sym):
+            continue
+        targets.append((sym, cik, title))
+    log(f"재무가 있는 미국 상장 종목: {len(targets)}개")
 
-    with ThreadPoolExecutor(6) as ex:
-        px = {s: (p, d) for s, p, d in ex.map(price_div, [s["ticker"] for s in stocks])}
+    with ThreadPoolExecutor(8) as ex:
+        PX = {s: (p, d, spl) for s, p, d, spl in ex.map(price_div, [t[0] for t in targets])}
+    got = sum(1 for v in PX.values() if v[0])
+    log(f"주가 받음: {got}개")
+    if got < len(targets) * 0.3:
+        log("주가를 너무 적게 받아(야후 차단 추정) 기존 파일 유지")
+        return
 
-    # 주식 분할: SEC 자료는 분할 전에 낸 보고서 숫자를 그대로 두므로, 분할 전 제출된 EPS는 분할 배수로 나눠 맞춤
-    n_adj = 0
-    for s in stocks:
-        splits = px.get(s["ticker"], (None, (0.0, [])))[1][1]
-        raw = s["f"]["eps"]
-        s["f"] = dict(s["f"])          # 같은 회사의 두 종목(FOX·FOXA 등)이 자료를 공유하므로 복사해서 고침
-        if not splits:
-            s["f"]["eps"] = {y: v[0] for y, v in raw.items()}
-            continue
-        fd = filing_dates(s["cik"])
-        adj = {}
-        for y, (v, accn) in raw.items():
-            filed = fd.get(accn)
-            if not filed:          # 제출일을 모르면 회계연도 끝 + 75일로 추정
-                filed = f"{y + 1}-03-15"
-            factor = 1.0
-            for sd, ratio in splits:
-                if filed < sd:
-                    factor *= ratio
-            adj[y] = v / factor
-            if factor != 1.0:
-                n_adj += 1
-        s["f"]["eps"] = adj
-    log(f"주식 분할로 EPS를 맞춘 값: {n_adj}개")
+    # 산업분류 캐시 + 주식 분할 보정
+    sic = load_json(SIC_CACHE, {})
+    eps_adj = {}
+    n_adj, n_sic = 0, 0
+    for sym, cik, _ in targets:
+        splits = PX[sym][2]
+        raw = F[cik]["eps"]
+        if splits:
+            s_code, s_desc, fd = filing_dates(cik)
+            if s_code:
+                sic[str(cik)] = [s_code, s_desc]
+            adj = {}
+            for y, (v, accn) in raw.items():
+                filed = fd.get(accn) or f"{y + 1}-03-15"     # 제출일을 모르면 회계연도 다음 해 3월로 추정
+                factor = 1.0
+                for sd, ratio in splits:
+                    if filed < sd:
+                        factor *= ratio
+                adj[y] = v / factor
+                n_adj += factor != 1.0
+            eps_adj[sym] = adj
+        else:
+            eps_adj[sym] = {y: v[0] for y, v in raw.items()}
+    for sym, cik, _ in targets:
+        if str(cik) not in sic and n_sic < SIC_PER_RUN:
+            s_code, s_desc, _, _ = submissions(cik)
+            sic[str(cik)] = [s_code, s_desc]
+            n_sic += 1
+    save_json(SIC_CACHE, sic)
+    log(f"주식 분할로 EPS를 맞춘 값: {n_adj}개 · 산업분류 새로 받음: {n_sic}개 (저장 {len(sic)}개)")
 
     rows = []
-    for s in stocks:
-        f, (price, (divs, _)) = s["f"], px.get(s["ticker"], (None, (0.0, [])))
-        e = f["eps"]
-        e_now, e_base = e.get(Y), e.get(Y - 5)
-        have = [v for v in e.values() if v is not None]
-        r = {k: s[k] for k in ("ticker", "name", "sector", "sub", "index")}
-        r["sector_ko"] = SECTOR_KO.get(s["sector"], s["sector"])
-        r["price"] = round(price, 2) if price else None
-        r["eps_hist"] = [[y, round(e[y], 2)] for y in sorted(e) if e[y] is not None]
-        # 1) EPS 5년 연평균 성장률
-        g = None
-        no_loss = bool(have) and min(have) > 0 and len(have) >= 4
-        if e_now and e_base and e_now > 0 and e_base > 0:
-            g = ((e_now / e_base) ** (1 / 5) - 1) * 100
-        r["eps_g"] = round(g, 1) if g is not None else None
-        r["no_loss"] = no_loss
-        # PER·배당
-        r["per"] = round(price / e_now, 1) if price and e_now and e_now > 0 else None
-        r["div_y"] = round(divs / price * 100, 2) if price else 0.0
-        r["peg"] = (round(r["per"] / (g + r["div_y"]), 2)
-                    if r["per"] and g is not None and (g + r["div_y"]) > 0 else None)
-        # 부채비율·ROE
-        eq = f["eq"]
-        r["de"] = round(f["debt"] / eq * 100, 1) if (eq and eq > 0 and f["debt"] is not None) else None
-        r["debt_reported"] = f["debt_reported"]
-        if f["ni"] is not None and eq and eq > 0:
-            avg_eq = (eq + f["eq_prev"]) / 2 if f["eq_prev"] and f["eq_prev"] > 0 else eq
-            r["roe"] = round(f["ni"] / avg_eq * 100, 1)
-        else:
-            r["roe"] = None
-        # 재고·매출
-        inv_n, inv_p = f["inv"]
-        r["inv_g"] = round((inv_n / inv_p - 1) * 100, 1) if inv_n and inv_p and inv_p > 0 else None
-        r["rev_g"] = round((f["rev"][0] / f["rev"][1] - 1) * 100, 1) if f["rev"] and f["rev"][1] > 0 else None
-        r["has_inv"] = bool(inv_n)
+    for sym, cik, title in targets:
+        info = dict(sp.get(sym, {}))
+        if not info:
+            info["index"] = "추가 검사" if sym in watch else "미국 상장"
+        s_code, s_desc = sic.get(str(cik), ["", ""])
+        if not info.get("sector"):
+            info["sector"] = sic_major(s_code) if s_code else ""
+            info["sub"] = (s_desc or "").title()
+        p, d, _ = PX[sym]
+        r = build_row(sym, title, dict(F[cik], eps=eps_adj[sym]), Y, p, d, info)
+        if not r:
+            continue
+        r["sic"] = s_code
+        r["fin"] = info.get("sector") == "Financials" or (bool(s_code) and sic_major(s_code) == "금융")
         rows.append(r)
+    log(f"재무 요약을 만든 종목: {len(rows)}개")
 
-    # 5) 업종 중앙값 PER (세부업종 5곳 이상이면 세부업종, 아니면 섹터)
-    def med_of(key, val):
-        xs = [x["per"] for x in rows if x[key] == val and x["per"] and 0 < x["per"] <= 200]
+    # 업종 중앙값 PER: S&P 1500은 GICS(세부업종 → 섹터), 나머지는 SIC(4자리 → 2자리)
+    def med(xs):
+        xs = [x for x in xs if x and 0 < x <= 200]
         return (statistics.median(xs), len(xs)) if xs else (None, 0)
+    by = {}
     for r in rows:
-        m, n = med_of("sub", r["sub"]) if r["sub"] else (None, 0)
-        if n >= MIN_GROUP:
-            r["ind_per"], r["ind_name"] = round(m, 1), r["sub"]
-        else:
-            m, n = med_of("sector", r["sector"])
-            r["ind_per"], r["ind_name"] = (round(m, 1) if m else None), r["sector_ko"] + " 섹터"
-
-    def checks(r):
-        c = {}
-        c["eps"] = (r["eps_g"] is not None and r["no_loss"] and EPS_MIN <= r["eps_g"] <= EPS_MAX)
-        c["peg"] = None if r["peg"] is None else 0 < r["peg"] < PEG_MAX
-        c["de"] = None if r["de"] is None else r["de"] < DE_MAX
-        c["per"] = None if (r["per"] is None or r["ind_per"] is None) else r["per"] < r["ind_per"]
-        if not r["has_inv"]:
-            c["inv"] = True
-        else:
-            c["inv"] = None if (r["inv_g"] is None or r["rev_g"] is None) else r["inv_g"] <= r["rev_g"]
-        c["roe"] = None if r["roe"] is None else r["roe"] >= ROE_MIN
-        if INST_ON:
-            c["inst"] = None if r.get("inst") is None else r["inst"] < INST_MAX
-        return c
-
-    def misses(c):
-        return sum(1 for v in c.values() if v is False) + sum(1 for v in c.values() if v is None)
-
-    # 기관 보유율: 기관 기준을 뺀 6개 중 1개 이하 미달인 후보만 조회
+        if r["index"].startswith("S&P"):
+            by.setdefault(("g", r["sub"]), []).append(r["per"])
+            by.setdefault(("s", r["sector_ko"]), []).append(r["per"])
+        if r["sic"]:
+            by.setdefault(("c4", r["sic"]), []).append(r["per"])
+            by.setdefault(("c2", str(r["sic"])[:2]), []).append(r["per"])
+    meds = {k: med(v) for k, v in by.items()}
     for r in rows:
+        tries = ([(("g", r["sub"]), r["sub"]), (("s", r["sector_ko"]), r["sector_ko"] + " 섹터")]
+                 if r["index"].startswith("S&P") else [])
+        if r["sic"]:
+            tries += [(("c4", r["sic"]), r["sub"] or f"SIC {r['sic']}"),
+                      (("c2", str(r["sic"])[:2]), f"{sic_major(r['sic'])} 대분류(SIC {str(r['sic'])[:2]})")]
+        r["ind_per"], r["ind_name"] = None, ""
+        for key, name in tries:
+            m, n = meds.get(key, (None, 0))
+            if n >= MIN_GROUP:
+                r["ind_per"], r["ind_name"] = round(m, 1), name
+                break
+
+    # 기관 보유율: 목록 후보는 매번, 나머지는 캐시를 돌아가며 갱신
+    cache = load_json(INST_CACHE, {})
+    for r in rows:
+        r["inst"] = None
         r["chk"] = checks(r)
-    cand = sorted([r for r in rows if r["chk"]["eps"] and misses({k: v for k, v in r["chk"].items() if k != "inst"}) <= 1],
-                  key=lambda r: (misses({k: v for k, v in r["chk"].items() if k != "inst"}), r["peg"] or 9))
-    cand = cand[:INST_LOOKUPS]
-    cand += [r for r in rows if r["index"] == "추가 검사" and r not in cand]
-    log(f"기관 보유율 조회 후보: {len(cand)}종목")
+    is_listed = lambda r: (r["index"].startswith("S&P") and not r["fin"]) or r["index"] == "추가 검사"
+    listed = [r for r in rows if is_listed(r)]
+    cand = sorted([r for r in listed if r["chk"]["eps"] and misses(r["chk"], skip=("inst",)) <= 1],
+                  key=lambda r: (misses(r["chk"], skip=("inst",)), r["peg"] or 9))[:INST_LOOKUPS]
+    want = [r["ticker"] for r in cand] + [r["ticker"] for r in listed if r["index"] == "추가 검사"]
+    wset = set(want)
+    rest = sorted((r for r in rows if r["ticker"] not in wset),
+                  key=lambda r: (cache.get(r["ticker"], [None, ""])[1], -(r["mcap"] or 0)))
+    want += [r["ticker"] for r in rest[:INST_ROTATE]]
     with ThreadPoolExecutor(4) as ex:
-        inst = dict(ex.map(inst_pct, [r["ticker"] for r in cand]))
-    # 야후가 기관 보유율을 전혀 못 주면(차단 등) 그 기준은 빼고 계산하고 화면에 알림
-    global INST_ON
-    INST_ON = any(v is not None for v in inst.values())
-    if not INST_ON:
-        log("기관 보유율 조회 실패 — 이번엔 그 기준을 빼고 계산")
+        fresh = dict(ex.map(inst_pct, want))
+    ok = sum(1 for v in fresh.values() if v is not None)
+    log(f"기관 보유율 조회 {len(want)}개 중 {ok}개 받음")
+    for t, v in fresh.items():
+        if v is not None:
+            cache[t] = [round(v, 1), today]
+    save_json(INST_CACHE, cache)
+    INST_ON = ok > 0 or bool(cache)
     for r in rows:
-        r["inst"] = round(inst[r["ticker"]], 1) if inst.get(r["ticker"]) is not None else None
+        c = cache.get(r["ticker"])
+        r["inst"], r["inst_date"] = (c[0], c[1]) if c else (None, None)
         r["chk"] = checks(r)
         r["miss"] = misses(r["chk"])
         r["miss_keys"] = [k for k, v in r["chk"].items() if v is not True]
 
+    # 1) 린치 목록(S&P 1500 금융 제외 + 추가 검사 종목)
     keep = ("ticker", "name", "sector_ko", "sub", "index", "price", "eps_g", "no_loss", "eps_hist", "per", "ind_per",
             "ind_name", "div_y", "peg", "de", "debt_reported", "inst", "inv_g", "rev_g", "has_inv", "roe",
             "chk", "miss", "miss_keys")
     slim = lambda r: {k: r[k] for k in keep}
-    passed = sorted([r for r in rows if r["miss"] == 0], key=lambda r: r["peg"] or 9)
-    near = sorted([r for r in rows if r["miss"] == 1 and r["chk"]["eps"]], key=lambda r: r["peg"] or 9)
-    eps_ok = sum(1 for r in rows if r["chk"]["eps"])
-
-    data = {
-        "updated": now.isoformat(timespec="minutes"),
-        "fiscal_year": Y,
-        "universe": len(rows),
-        "eps_ok": eps_ok,
-        "inst_on": INST_ON,
-        "criteria": {"eps": [EPS_MIN, EPS_MAX], "peg": PEG_MAX, "de": DE_MAX, "inst": INST_MAX, "roe": ROE_MIN},
-        "passed": [slim(r) for r in passed],
-        "near": [slim(r) for r in near[:60]],
-    }
-    if not rows or (not passed and not near and eps_ok == 0):
-        log("결과가 비정상적으로 비어 기존 lynch.json 유지")
+    passed = sorted([r for r in listed if r["miss"] == 0], key=lambda r: r["peg"] or 9)
+    near = sorted([r for r in listed if r["miss"] == 1 and r["chk"]["eps"]], key=lambda r: r["peg"] or 9)
+    eps_ok = sum(1 for r in listed if r["chk"]["eps"])
+    if not listed or eps_ok == 0:
+        log("결과가 비정상적으로 비어 기존 파일 유지")
         return
-    with open(OUT, "w", encoding="utf-8") as fp:
-        json.dump(data, fp, ensure_ascii=False, separators=(",", ":"))
-    # 검사한 모든 종목(종목 코드 입력 검사용). 기관 보유율은 후보·추가 검사 종목만 조회됨
-    allrows = [dict(slim(r), inst_looked=(r["ticker"] in inst)) for r in rows]
-    for r in allrows:
-        if r["sector_ko"] == "금융":
-            r["note"] = "금융주는 재무제표 구조가 달라 린치 기준 비교가 맞지 않습니다(참고용)"
-    with open("lynch_all.json", "w", encoding="utf-8") as fp:
-        json.dump({"updated": data["updated"], "fiscal_year": Y, "inst_on": INST_ON, "criteria": data["criteria"],
-                   "rows": allrows}, fp, ensure_ascii=False, separators=(",", ":"))
-    log(f"완료: 대상 {len(rows)} · EPS 기준 통과 {eps_ok} · 전부 통과 {len(passed)} · 1개 미달 {len(near)}")
+    crit = {"eps": [EPS_MIN, EPS_MAX], "peg": PEG_MAX, "de": DE_MAX, "inst": INST_MAX, "roe": ROE_MIN}
+    save_json(OUT, {"updated": now.isoformat(timespec="minutes"), "fiscal_year": Y, "universe": len(listed),
+                    "eps_ok": eps_ok, "inst_on": INST_ON, "criteria": crit,
+                    "passed": [slim(r) for r in passed], "near": [slim(r) for r in near[:60]]})
+
+    # 2) 전 종목 재무(검색용): 목록 + 첫 글자별 파일
+    os.makedirs(FIN_DIR, exist_ok=True)
+    shards = {}
+    for r in rows:
+        r.pop("sic", None)
+        if r["fin"]:
+            r["note"] = "금융업은 재무제표 구조가 달라 린치 기준 비교가 맞지 않습니다(참고용)"
+        key = r["ticker"][0] if r["ticker"][0].isalpha() else "0"
+        shards.setdefault(key, {})[r["ticker"]] = r
+    for name in os.listdir(FIN_DIR):
+        if name.endswith(".json"):
+            os.remove(os.path.join(FIN_DIR, name))
+    for key, d in shards.items():
+        save_json(os.path.join(FIN_DIR, f"{key}.json"), d)
+    save_json(os.path.join(FIN_DIR, "index.json"), {
+        "updated": now.isoformat(timespec="minutes"), "fiscal_year": Y, "inst_on": INST_ON, "criteria": crit,
+        "rows": sorted([[r["ticker"], r["name"]] for r in rows])})
+    log(f"완료: 전 종목 {len(rows)} · 린치 대상 {len(listed)} · EPS 기준 통과 {eps_ok} · "
+        f"전부 통과 {len(passed)} · 1개 미달 {len(near)}")
 
 
 if __name__ == "__main__":
