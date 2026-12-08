@@ -127,7 +127,7 @@
               <tr class="border-b border-slate-800"><td class="py-1.5 pr-3 font-semibold text-slate-200">EPS 성장률</td><td class="py-1.5 pr-3">최근 5년 연평균 15% 이상 30% 이하, 적자 연도 없음</td><td class="py-1.5">린치 스크리너(Stockopedia·GuruFocus)</td></tr>
               <tr class="border-b border-slate-800"><td class="py-1.5 pr-3 font-semibold text-slate-200">PEG(배당 포함)</td><td class="py-1.5 pr-3">PER ÷ (EPS 성장률 + 배당수익률) 1.0 미만</td><td class="py-1.5">린치 스크리너</td></tr>
               <tr class="border-b border-slate-800"><td class="py-1.5 pr-3 font-semibold text-slate-200">부채비율</td><td class="py-1.5 pr-3">총차입금 ÷ 자기자본 25% 미만</td><td class="py-1.5">린치 스크리너</td></tr>
-              <tr class="border-b border-slate-800"><td class="py-1.5 pr-3 font-semibold text-slate-200">기관 보유율</td><td class="py-1.5 pr-3">50% 미만</td><td class="py-1.5">린치 스크리너</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-1.5 pr-3 font-semibold text-slate-200">기관 보유율</td><td class="py-1.5 pr-3">90% 미만 <span class="text-slate-500">(원래 50% — S&amp;P 1500은 대부분 80~90%대라 느슨하게 바꿈)</span></td><td class="py-1.5">린치 스크리너(완화)</td></tr>
               <tr class="border-b border-slate-800"><td class="py-1.5 pr-3 font-semibold text-slate-200">PER</td><td class="py-1.5 pr-3">같은 업종 중앙값보다 낮게</td><td class="py-1.5">AAII</td></tr>
               <tr class="border-b border-slate-800"><td class="py-1.5 pr-3 font-semibold text-slate-200">재고</td><td class="py-1.5 pr-3">재고 증가율이 매출 증가율 이하(재고 없는 회사는 통과)</td><td class="py-1.5">인도 스크리너</td></tr>
               <tr><td class="py-1.5 pr-3 font-semibold text-slate-200">ROE</td><td class="py-1.5 pr-3">15% 이상</td><td class="py-1.5">인도 스크리너</td></tr>
@@ -359,7 +359,7 @@
          ${lyTable(d.passed, false)}`;
       document.getElementById('lynchNear').innerHTML =
         `<h3 class="text-base font-bold text-white">🔍 1가지만 못 넘은 근접 후보 <span class="text-xs font-normal text-slate-400">(EPS 성장 기준은 통과, PEG 낮은 순)</span></h3>
-         <p class="text-[11px] text-slate-400 mt-1">S&amp;P 1500 종목은 대부분 기관 보유율이 50%를 넘어 그 한 가지로 빠지는 경우가 많습니다. 어떤 기준에서 걸렸는지 보고 판단하세요.</p>
+         <p class="text-[11px] text-slate-400 mt-1">어떤 기준에서 걸렸는지 보고 판단하세요. 기관 보유율은 원래 린치 기준(50%)보다 느슨한 90%로 거릅니다.</p>
          ${lyTable(d.near, true)}`;
     }
 
