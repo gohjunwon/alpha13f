@@ -173,11 +173,16 @@ def filing_dates(cik):
 
 
 def cik_tickers():
-    d = sec_json("https://www.sec.gov/files/company_tickers.json") or {}
+    """SEC 종목 목록: 티커 → (CIK, 회사 이름, 거래소)"""
+    d = sec_json("https://www.sec.gov/files/company_tickers_exchange.json") or {}
+    fields = d.get("fields", [])
     out = {}
-    for v in d.values():
-        t = v["ticker"].upper().replace(".", "-")
-        out[t] = (int(v["cik_str"]), v["title"])
+    for row in d.get("data", []):
+        v = dict(zip(fields, row))
+        if not v.get("ticker"):
+            continue
+        t = str(v["ticker"]).upper().replace(".", "-")
+        out[t] = (int(v["cik"]), v.get("name", t), v.get("exchange") or "")
     return out
 
 
@@ -378,7 +383,10 @@ def main():
 
     # 대상: SEC 종목 목록 중 최근 2년 안에 연간 EPS가 있는 회사 (우선주·워런트 등 하이픈 종목은 S&P 종목만)
     targets = []
-    for sym, (cik, title) in ctk.items():
+    for sym, (cik, title, exch) in ctk.items():
+        # 뉴욕증권거래소·나스닥 상장만 (장외시장 OTC의 해외 원주 등은 주가 단위가 달라 PER이 틀어짐)
+        if exch not in ("NYSE", "Nasdaq") and sym not in sp and sym not in watch:
+            continue
         f = F.get(cik)
         if not f or not (Y in f.get("eps", {}) or (Y - 1) in f.get("eps", {})):
             continue
