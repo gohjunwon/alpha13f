@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-09 06:00 UTC",
+ "lastUpdated": "2026-12-09 06:50 UTC",
  "channels": {
   "dalio": [
    {
@@ -116,8 +116,8 @@
    "podcast": 52
   },
   "druckenmiller": {
-   "total": 275,
-   "news": 248,
+   "total": 274,
+   "news": 247,
    "podcast": 27
   },
   "wood": {
@@ -160,21 +160,21 @@
  "sourceStats": {
   "유튜브 채널 RSS": {
    "req": 10,
-   "ok": 5,
-   "fail": 5,
-   "items": 75
+   "ok": 10,
+   "fail": 0,
+   "items": 150
   },
   "구글 뉴스": {
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 594
+   "items": 597
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 20,
-   "fail": 0,
-   "items": 118
+   "ok": 19,
+   "fail": 1,
+   "items": 113
   }
  },
  "youtubeSearch": false,
