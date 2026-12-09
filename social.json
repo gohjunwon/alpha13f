@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-09 12:01 UTC",
+ "lastUpdated": "2026-12-09 12:51 UTC",
  "channels": {
   "dalio": [
    {
@@ -142,9 +142,9 @@
    "podcast": 36
   },
   "marks": {
-   "total": 142,
+   "total": 143,
    "podcast": 23,
-   "news": 119
+   "news": 120
   },
   "li_lu": {
    "total": 31,
@@ -168,13 +168,13 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 601
+   "items": 603
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 19,
-   "fail": 1,
-   "items": 104
+   "ok": 20,
+   "fail": 0,
+   "items": 118
   }
  },
  "youtubeSearch": false,
