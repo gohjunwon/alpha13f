@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-09 21:30 UTC",
+ "lastUpdated": "2026-12-09 22:44 UTC",
  "channels": {
   "dalio": [
    {
@@ -105,8 +105,8 @@
  "lastDeep": "2026-12-09 21:30 UTC",
  "counts": {
   "dalio": {
-   "total": 459,
-   "news": 388,
+   "total": 453,
+   "news": 382,
    "youtube": 16,
    "podcast": 55
   },
@@ -116,8 +116,8 @@
    "podcast": 55
   },
   "druckenmiller": {
-   "total": 283,
-   "news": 256,
+   "total": 281,
+   "news": 254,
    "podcast": 27
   },
   "wood": {
@@ -127,9 +127,9 @@
    "youtube": 7
   },
   "tepper": {
-   "total": 184,
+   "total": 186,
    "podcast": 29,
-   "news": 155
+   "news": 157
   },
   "loeb": {
    "total": 85,
@@ -165,22 +165,16 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 125,
-   "ok": 125,
+   "req": 30,
+   "ok": 30,
    "fail": 0,
-   "items": 3485
+   "items": 614
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 20,
-   "fail": 0,
-   "items": 115
-  },
-  "애플 팟캐스트": {
-   "req": 5,
-   "ok": 5,
-   "fail": 0,
-   "items": 356
+   "ok": 14,
+   "fail": 6,
+   "items": 80
   }
  },
  "youtubeSearch": false,
@@ -232,17 +226,17 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(77/133건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
+   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(73/129건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
    "evidence": {
-    "items90": 133,
+    "items90": 129,
     "bull": 6,
-    "bear": 77,
+    "bear": 73,
     "buyW": 8.5,
     "trimW": 25.6
    },
    "topics": [
-    "AI·반도체",
     "국채·재정",
+    "AI·반도체",
     "거품·하락 경고"
    ]
   },
@@ -252,9 +246,9 @@
    "tone": "낙관",
    "flow": "축소 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 해외경제, 거품·하락 경고에 집중 / 톤은 낙관(4/17건) / 2026 Q3 13F에서 신규 ORCL·AMAT·MOD, 추가 MU·SPCX·NVDA 매수 / 축소 AMZN·TSM·UBER",
+   "summary": "최근 발언은 AI·반도체, 해외경제, 거품·하락 경고에 집중 / 톤은 낙관(4/16건) / 2026 Q3 13F에서 신규 ORCL·AMAT·MOD, 추가 MU·SPCX·NVDA 매수 / 축소 AMZN·TSM·UBER",
    "evidence": {
-    "items90": 17,
+    "items90": 16,
     "bull": 4,
     "bear": 1,
     "buyW": 41.2,
