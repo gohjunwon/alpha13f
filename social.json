@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-09 00:37 UTC",
+ "lastUpdated": "2026-12-09 01:27 UTC",
  "channels": {
   "dalio": [
    {
@@ -116,8 +116,8 @@
    "podcast": 52
   },
   "druckenmiller": {
-   "total": 273,
-   "news": 246,
+   "total": 274,
+   "news": 247,
    "podcast": 27
   },
   "wood": {
@@ -132,8 +132,8 @@
    "podcast": 26
   },
   "loeb": {
-   "total": 76,
-   "news": 70,
+   "total": 77,
+   "news": 71,
    "podcast": 6
   },
   "klarman": {
@@ -168,13 +168,13 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 583
+   "items": 586
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 113
+   "items": 125
   }
  },
  "youtubeSearch": false,
