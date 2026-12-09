@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-09 09:22 UTC",
+ "lastUpdated": "2026-12-09 10:20 UTC",
  "channels": {
   "dalio": [
    {
@@ -105,8 +105,8 @@
  "lastDeep": "2026-12-09 09:22 UTC",
  "counts": {
   "dalio": {
-   "total": 450,
-   "news": 380,
+   "total": 445,
+   "news": 375,
    "podcast": 55,
    "youtube": 15
   },
@@ -116,8 +116,8 @@
    "news": 434
   },
   "druckenmiller": {
-   "total": 277,
-   "news": 250,
+   "total": 275,
+   "news": 248,
    "podcast": 27
   },
   "wood": {
@@ -165,22 +165,16 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 125,
-   "ok": 125,
+   "req": 30,
+   "ok": 30,
    "fail": 0,
-   "items": 3471
+   "items": 606
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 114
-  },
-  "애플 팟캐스트": {
-   "req": 5,
-   "ok": 5,
-   "fail": 0,
-   "items": 358
+   "items": 117
   }
  },
  "youtubeSearch": false,
@@ -232,17 +226,17 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(76/129건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
+   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(73/126건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
    "evidence": {
-    "items90": 129,
+    "items90": 126,
     "bull": 6,
-    "bear": 76,
+    "bear": 73,
     "buyW": 8.5,
     "trimW": 25.6
    },
    "topics": [
-    "AI·반도체",
     "국채·재정",
+    "AI·반도체",
     "거품·하락 경고"
    ]
   },
