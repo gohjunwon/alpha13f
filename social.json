@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-09 14:34 UTC",
+ "lastUpdated": "2026-12-09 15:45 UTC",
  "channels": {
   "dalio": [
    {
@@ -102,7 +102,7 @@
    }
   ]
  },
- "lastDeep": "2026-12-09 09:22 UTC",
+ "lastDeep": "2026-12-09 15:45 UTC",
  "counts": {
   "dalio": {
    "total": 445,
@@ -116,8 +116,8 @@
    "podcast": 54
   },
   "druckenmiller": {
-   "total": 276,
-   "news": 249,
+   "total": 277,
+   "news": 250,
    "podcast": 27
   },
   "wood": {
@@ -132,18 +132,18 @@
    "news": 151
   },
   "loeb": {
-   "total": 83,
-   "news": 77,
+   "total": 85,
+   "news": 79,
    "podcast": 6
   },
   "klarman": {
-   "total": 87,
-   "news": 51,
+   "total": 88,
+   "news": 52,
    "podcast": 36
   },
   "marks": {
-   "total": 143,
-   "podcast": 23,
+   "total": 145,
+   "podcast": 25,
    "news": 120
   },
   "li_lu": {
@@ -152,9 +152,9 @@
    "podcast": 13
   },
   "einhorn": {
-   "total": 78,
-   "podcast": 13,
-   "news": 65
+   "total": 79,
+   "news": 66,
+   "podcast": 13
   }
  },
  "sourceStats": {
@@ -165,20 +165,26 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 30,
-   "ok": 30,
+   "req": 125,
+   "ok": 125,
    "fail": 0,
-   "items": 604
+   "items": 1216
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 20,
+   "ok": 18,
+   "fail": 2,
+   "items": 93
+  },
+  "애플 팟캐스트": {
+   "req": 5,
+   "ok": 5,
    "fail": 0,
-   "items": 114
+   "items": 165
   }
  },
  "youtubeSearch": false,
- "deepCursor": 5,
+ "deepCursor": 0,
  "stance": {
   "druckenmiller": {
    "label": "🎯 경계 속 저가 매수",
@@ -306,9 +312,9 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q2",
-   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(11/42건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
+   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(11/44건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
    "evidence": {
-    "items90": 42,
+    "items90": 44,
     "bull": 4,
     "bear": 11,
     "buyW": 17.1,
