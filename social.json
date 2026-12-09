@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-09 07:41 UTC",
+ "lastUpdated": "2026-12-09 08:32 UTC",
  "channels": {
   "dalio": [
    {
@@ -127,9 +127,9 @@
    "youtube": 7
   },
   "tepper": {
-   "total": 175,
+   "total": 174,
    "news": 149,
-   "podcast": 26
+   "podcast": 25
   },
   "loeb": {
    "total": 83,
@@ -160,21 +160,21 @@
  "sourceStats": {
   "유튜브 채널 RSS": {
    "req": 10,
-   "ok": 1,
-   "fail": 9,
-   "items": 15
+   "ok": 10,
+   "fail": 0,
+   "items": 150
   },
   "구글 뉴스": {
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 602
+   "items": 604
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 114
+   "items": 116
   }
  },
  "youtubeSearch": false,
