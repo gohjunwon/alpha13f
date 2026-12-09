@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-09 06:50 UTC",
+ "lastUpdated": "2026-12-09 07:41 UTC",
  "channels": {
   "dalio": [
    {
@@ -116,14 +116,14 @@
    "podcast": 52
   },
   "druckenmiller": {
-   "total": 274,
-   "news": 247,
+   "total": 275,
+   "news": 248,
    "podcast": 27
   },
   "wood": {
    "total": 700,
-   "news": 646,
-   "podcast": 47,
+   "news": 647,
+   "podcast": 46,
    "youtube": 7
   },
   "tepper": {
@@ -160,21 +160,21 @@
  "sourceStats": {
   "유튜브 채널 RSS": {
    "req": 10,
-   "ok": 10,
-   "fail": 0,
-   "items": 150
+   "ok": 1,
+   "fail": 9,
+   "items": 15
   },
   "구글 뉴스": {
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 597
+   "items": 602
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 19,
-   "fail": 1,
-   "items": 113
+   "ok": 20,
+   "fail": 0,
+   "items": 114
   }
  },
  "youtubeSearch": false,
@@ -186,18 +186,18 @@
    "tone": "경계",
    "flow": "매수 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 금리·연준, 금·코인에 집중 / 톤은 경계(14/42건) / 2026 Q3 13F에서 신규 SGI·NEM·B, 추가 STX·AMZN·FOXA 매수 / 축소 EWZ·INSM·TBBB",
+   "summary": "최근 발언은 AI·반도체, 금·코인, 금리·연준에 집중 / 톤은 경계(13/41건) / 2026 Q3 13F에서 신규 SGI·NEM·B, 추가 STX·AMZN·FOXA 매수 / 축소 EWZ·INSM·TBBB",
    "evidence": {
-    "items90": 42,
+    "items90": 41,
     "bull": 4,
-    "bear": 14,
+    "bear": 13,
     "buyW": 37.5,
     "trimW": 12.9
    },
    "topics": [
     "AI·반도체",
-    "금리·연준",
-    "금·코인"
+    "금·코인",
+    "금리·연준"
    ]
   },
   "ackman": {
@@ -268,8 +268,8 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
    "evidence": {
-    "items90": 157,
-    "bull": 40,
+    "items90": 158,
+    "bull": 39,
     "bear": 23,
     "buyW": 37.5,
     "trimW": 24.3
