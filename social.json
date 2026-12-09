@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-09 02:17 UTC",
+ "lastUpdated": "2026-12-09 03:07 UTC",
  "channels": {
   "dalio": [
    {
@@ -102,7 +102,7 @@
    }
   ]
  },
- "lastDeep": "2026-12-08 21:11 UTC",
+ "lastDeep": "2026-12-09 03:07 UTC",
  "counts": {
   "dalio": {
    "total": 438,
@@ -121,8 +121,8 @@
    "podcast": 27
   },
   "wood": {
-   "total": 699,
-   "news": 645,
+   "total": 700,
+   "news": 646,
    "podcast": 47,
    "youtube": 7
   },
@@ -132,8 +132,8 @@
    "podcast": 26
   },
   "loeb": {
-   "total": 77,
-   "news": 71,
+   "total": 83,
+   "news": 77,
    "podcast": 6
   },
   "klarman": {
@@ -142,19 +142,19 @@
    "news": 50
   },
   "marks": {
-   "total": 138,
-   "news": 116,
-   "podcast": 22
+   "total": 142,
+   "podcast": 23,
+   "news": 119
   },
   "li_lu": {
-   "total": 30,
-   "news": 17,
+   "total": 31,
+   "news": 18,
    "podcast": 13
   },
   "einhorn": {
-   "total": 77,
+   "total": 78,
    "podcast": 13,
-   "news": 64
+   "news": 65
   }
  },
  "sourceStats": {
@@ -165,20 +165,26 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 30,
-   "ok": 30,
+   "req": 125,
+   "ok": 125,
    "fail": 0,
-   "items": 580
+   "items": 1173
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 15,
-   "fail": 5,
-   "items": 78
+   "ok": 20,
+   "fail": 0,
+   "items": 119
+  },
+  "애플 팟캐스트": {
+   "req": 5,
+   "ok": 5,
+   "fail": 0,
+   "items": 166
   }
  },
  "youtubeSearch": false,
- "deepCursor": 5,
+ "deepCursor": 0,
  "stance": {
   "druckenmiller": {
    "label": "🎯 경계 속 저가 매수",
@@ -306,9 +312,9 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q2",
-   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(11/41건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
+   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(11/42건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
    "evidence": {
-    "items90": 41,
+    "items90": 42,
     "bull": 4,
     "bear": 11,
     "buyW": 17.1,
@@ -368,8 +374,8 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 실적·배당, 거품·하락 경고에 집중 / 2026 Q3 13F에서 신규 META·UNM·NVDA, 추가 CRH·XYZ·FLEX 매수 / 축소 KEYS·TSM·TDS",
    "evidence": {
-    "items90": 5,
-    "bull": 2,
+    "items90": 6,
+    "bull": 3,
     "bear": 1,
     "buyW": 77.7,
     "trimW": 14.3
