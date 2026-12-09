@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-09 15:45 UTC",
+ "lastUpdated": "2026-12-09 17:04 UTC",
  "channels": {
   "dalio": [
    {
@@ -105,10 +105,10 @@
  "lastDeep": "2026-12-09 15:45 UTC",
  "counts": {
   "dalio": {
-   "total": 445,
+   "total": 446,
+   "youtube": 16,
    "news": 375,
-   "podcast": 55,
-   "youtube": 15
+   "podcast": 55
   },
   "ackman": {
    "total": 489,
@@ -165,22 +165,16 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 125,
-   "ok": 125,
+   "req": 30,
+   "ok": 30,
    "fail": 0,
-   "items": 1216
+   "items": 615
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 18,
-   "fail": 2,
-   "items": 93
-  },
-  "애플 팟캐스트": {
-   "req": 5,
-   "ok": 5,
-   "fail": 0,
-   "items": 165
+   "ok": 19,
+   "fail": 1,
+   "items": 102
   }
  },
  "youtubeSearch": false,
@@ -232,9 +226,9 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(71/125건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
+   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(71/126건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
    "evidence": {
-    "items90": 125,
+    "items90": 126,
     "bull": 6,
     "bear": 71,
     "buyW": 8.5,
