@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-10 17:00 UTC",
+ "lastUpdated": "2026-12-10 17:52 UTC",
  "channels": {
   "dalio": [
    {
@@ -121,8 +121,8 @@
    "podcast": 27
   },
   "wood": {
-   "total": 699,
-   "news": 647,
+   "total": 700,
+   "news": 648,
    "podcast": 45,
    "youtube": 7
   },
@@ -137,8 +137,8 @@
    "podcast": 6
   },
   "klarman": {
-   "total": 91,
-   "news": 55,
+   "total": 92,
+   "news": 56,
    "podcast": 36
   },
   "marks": {
@@ -168,13 +168,13 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 608
+   "items": 609
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 20,
-   "fail": 0,
-   "items": 114
+   "ok": 19,
+   "fail": 1,
+   "items": 102
   }
  },
  "youtubeSearch": false,
