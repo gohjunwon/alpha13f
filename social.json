@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-10 03:44 UTC",
+ "lastUpdated": "2026-12-10 04:40 UTC",
  "channels": {
   "dalio": [
    {
@@ -116,8 +116,8 @@
    "podcast": 55
   },
   "druckenmiller": {
-   "total": 282,
-   "news": 255,
+   "total": 283,
+   "news": 256,
    "podcast": 27
   },
   "wood": {
@@ -127,9 +127,9 @@
    "youtube": 7
   },
   "tepper": {
-   "total": 186,
+   "total": 187,
    "podcast": 29,
-   "news": 157
+   "news": 158
   },
   "loeb": {
    "total": 86,
@@ -165,22 +165,16 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 125,
-   "ok": 125,
+   "req": 30,
+   "ok": 30,
    "fail": 0,
-   "items": 1203
+   "items": 603
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 118
-  },
-  "애플 팟캐스트": {
-   "req": 5,
-   "ok": 5,
-   "fail": 0,
-   "items": 167
+   "items": 116
   }
  },
  "youtubeSearch": false,
