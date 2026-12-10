@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-10 19:33 UTC",
+ "lastUpdated": "2026-12-10 20:23 UTC",
  "channels": {
   "dalio": [
    {
@@ -168,13 +168,13 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 606
+   "items": 604
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 20,
-   "fail": 0,
-   "items": 110
+   "ok": 18,
+   "fail": 2,
+   "items": 90
   }
  },
  "youtubeSearch": false,
