@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-10 14:56 UTC",
+ "lastUpdated": "2026-12-10 15:46 UTC",
  "channels": {
   "dalio": [
    {
@@ -102,12 +102,12 @@
    }
   ]
  },
- "lastDeep": "2026-12-10 09:43 UTC",
+ "lastDeep": "2026-12-10 15:46 UTC",
  "counts": {
   "dalio": {
-   "total": 459,
-   "news": 389,
-   "youtube": 16,
+   "total": 461,
+   "youtube": 17,
+   "news": 390,
    "podcast": 54
   },
   "ackman": {
@@ -116,8 +116,8 @@
    "podcast": 55
   },
   "druckenmiller": {
-   "total": 283,
-   "news": 256,
+   "total": 284,
+   "news": 257,
    "podcast": 27
   },
   "wood": {
@@ -132,19 +132,19 @@
    "news": 158
   },
   "loeb": {
-   "total": 88,
-   "news": 82,
+   "total": 89,
+   "news": 83,
    "podcast": 6
   },
   "klarman": {
-   "total": 90,
-   "news": 54,
+   "total": 91,
+   "news": 55,
    "podcast": 36
   },
   "marks": {
-   "total": 146,
+   "total": 147,
    "podcast": 26,
-   "news": 120
+   "news": 121
   },
   "li_lu": {
    "total": 31,
@@ -165,20 +165,26 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 30,
-   "ok": 30,
+   "req": 125,
+   "ok": 125,
    "fail": 0,
-   "items": 604
+   "items": 1212
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 112
+   "items": 111
+  },
+  "애플 팟캐스트": {
+   "req": 5,
+   "ok": 5,
+   "fail": 0,
+   "items": 167
   }
  },
  "youtubeSearch": false,
- "deepCursor": 5,
+ "deepCursor": 0,
  "stance": {
   "druckenmiller": {
    "label": "🎯 경계 속 저가 매수",
@@ -226,9 +232,9 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(71/129건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
+   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(71/131건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
    "evidence": {
-    "items90": 129,
+    "items90": 131,
     "bull": 7,
     "bear": 71,
     "buyW": 8.5,
@@ -268,8 +274,8 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
    "evidence": {
-    "items90": 167,
-    "bull": 41,
+    "items90": 169,
+    "bull": 42,
     "bear": 25,
     "buyW": 37.5,
     "trimW": 24.3
