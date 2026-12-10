@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-10 02:54 UTC",
+ "lastUpdated": "2026-12-10 03:44 UTC",
  "channels": {
   "dalio": [
    {
@@ -102,11 +102,11 @@
    }
   ]
  },
- "lastDeep": "2026-12-09 21:30 UTC",
+ "lastDeep": "2026-12-10 03:44 UTC",
  "counts": {
   "dalio": {
-   "total": 452,
-   "news": 381,
+   "total": 453,
+   "news": 382,
    "youtube": 16,
    "podcast": 55
   },
@@ -132,8 +132,8 @@
    "news": 157
   },
   "loeb": {
-   "total": 85,
-   "news": 79,
+   "total": 86,
+   "news": 80,
    "podcast": 6
   },
   "klarman": {
@@ -142,8 +142,8 @@
    "podcast": 36
   },
   "marks": {
-   "total": 145,
-   "podcast": 25,
+   "total": 146,
+   "podcast": 26,
    "news": 120
   },
   "li_lu": {
@@ -165,20 +165,26 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 30,
-   "ok": 30,
+   "req": 125,
+   "ok": 125,
    "fail": 0,
-   "items": 604
+   "items": 1203
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 18,
-   "fail": 2,
-   "items": 111
+   "ok": 20,
+   "fail": 0,
+   "items": 118
+  },
+  "애플 팟캐스트": {
+   "req": 5,
+   "ok": 5,
+   "fail": 0,
+   "items": 167
   }
  },
  "youtubeSearch": false,
- "deepCursor": 5,
+ "deepCursor": 0,
  "stance": {
   "druckenmiller": {
    "label": "🎯 경계 속 저가 매수",
@@ -226,10 +232,10 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(72/128건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
+   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(72/129건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
    "evidence": {
-    "items90": 128,
-    "bull": 6,
+    "items90": 129,
+    "bull": 7,
     "bear": 72,
     "buyW": 8.5,
     "trimW": 25.6
@@ -306,9 +312,9 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q2",
-   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(11/44건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
+   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(11/45건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
    "evidence": {
-    "items90": 44,
+    "items90": 45,
     "bull": 4,
     "bear": 11,
     "buyW": 17.1,
