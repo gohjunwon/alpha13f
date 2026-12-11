@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-11 04:41 UTC",
+ "lastUpdated": "2026-12-11 05:31 UTC",
  "channels": {
   "dalio": [
    {
@@ -121,8 +121,8 @@
    "podcast": 27
   },
   "wood": {
-   "total": 700,
-   "news": 649,
+   "total": 699,
+   "news": 648,
    "podcast": 44,
    "youtube": 7
   },
@@ -168,13 +168,13 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 600
+   "items": 601
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 19,
-   "fail": 1,
-   "items": 112
+   "ok": 16,
+   "fail": 4,
+   "items": 108
   }
  },
  "youtubeSearch": false,
@@ -268,8 +268,8 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
    "evidence": {
-    "items90": 171,
-    "bull": 43,
+    "items90": 170,
+    "bull": 42,
     "bear": 25,
     "buyW": 37.5,
     "trimW": 24.3
