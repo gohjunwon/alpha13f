@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-11 17:51 UTC",
+ "lastUpdated": "2026-12-11 18:41 UTC",
  "channels": {
   "dalio": [
    {
@@ -116,8 +116,8 @@
    "podcast": 56
   },
   "druckenmiller": {
-   "total": 287,
-   "news": 260,
+   "total": 289,
+   "news": 262,
    "podcast": 27
   },
   "wood": {
@@ -168,13 +168,13 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 624
+   "items": 626
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 117
+   "items": 119
   }
  },
  "youtubeSearch": false,
@@ -186,11 +186,11 @@
    "tone": "경계",
    "flow": "매수 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 금·코인, 금리·연준에 집중 / 톤은 경계(13/42건) / 2026 Q3 13F에서 신규 SGI·NEM·B, 추가 STX·AMZN·FOXA 매수 / 축소 EWZ·INSM·TBBB",
+   "summary": "최근 발언은 AI·반도체, 금·코인, 금리·연준에 집중 / 톤은 경계(15/44건) / 2026 Q3 13F에서 신규 SGI·NEM·B, 추가 STX·AMZN·FOXA 매수 / 축소 EWZ·INSM·TBBB",
    "evidence": {
-    "items90": 42,
+    "items90": 44,
     "bull": 5,
-    "bear": 13,
+    "bear": 15,
     "buyW": 37.5,
     "trimW": 12.9
    },
