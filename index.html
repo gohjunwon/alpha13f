@@ -43,9 +43,29 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0f172a; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    html.locked body > *:not(#lockScreen):not(script) { display: none !important; }
+    #lockScreen { display: none; }
+    html.locked #lockScreen { display: flex; }
   </style>
+  <script>
+    // 간단 잠금: 비밀번호 원문은 저장하지 않고 PBKDF2 해시만 비교합니다(정적 사이트라 자료 파일 자체를 숨기지는 못함).
+    window.LOCK = { salt: '3f8d0e3caf5c4146f1e01bd043836a71', hash: '689957da34be50dee3788a8f0586a0fd5a1c6efa2519bbb71d8491275f688aaa', iter: 200000, key: 'alpha13f_unlock' };
+    try { if (localStorage.getItem(LOCK.key) !== LOCK.hash) document.documentElement.classList.add('locked'); }
+    catch (e) { document.documentElement.classList.add('locked'); }
+  </script>
 </head>
 <body class="min-h-screen flex flex-col">
+  <div id="lockScreen" class="fixed inset-0 z-50 items-center justify-center bg-slate-950 px-6">
+    <form id="lockForm" class="w-full max-w-xs rounded-xl border border-slate-800 bg-slate-900 p-6 text-center">
+      <div class="mx-auto w-11 h-11 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold">13F</div>
+      <h2 class="mt-3 text-lg font-bold text-white">ALPHA<span class="text-emerald-400">13F</span></h2>
+      <p class="mt-1 text-xs text-slate-400">비밀번호를 입력하세요</p>
+      <input id="lockPw" type="password" autocomplete="current-password" class="mt-4 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-base text-white outline-none focus:border-emerald-500" />
+      <label class="mt-3 flex items-center justify-center gap-2 text-xs text-slate-400"><input id="lockRemember" type="checkbox" checked /> 이 기기에서 기억하기</label>
+      <button class="mt-4 w-full rounded-lg bg-emerald-500 py-2 text-sm font-bold text-slate-950 hover:bg-emerald-400">들어가기</button>
+      <p id="lockMsg" class="mt-3 h-4 text-xs text-rose-300"></p>
+    </form>
+  </div>
 
   <!-- 상단 헤더 -->
   <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur-md">
@@ -1425,7 +1445,33 @@
     setInterval(() => loadEconomy(true), 5 * 60 * 1000);   // 경제뉴스·지표도 5분마다 새로
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pollSocial(); });
 
-    initApp();
+    async function lockHash(pw) {
+      const enc = new TextEncoder();
+      const salt = new Uint8Array(LOCK.salt.match(/../g).map(h => parseInt(h, 16)));
+      const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: LOCK.iter }, key, 256);
+      return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function lockGate() {
+      if (!document.documentElement.classList.contains('locked')) return Promise.resolve();
+      return new Promise(resolve => {
+        const f = document.getElementById('lockForm'), pw = document.getElementById('lockPw'), msg = document.getElementById('lockMsg');
+        setTimeout(() => pw.focus(), 50);
+        f.addEventListener('submit', async ev => {
+          ev.preventDefault();
+          msg.textContent = '확인 중...';
+          let h = '';
+          try { h = await lockHash(pw.value); } catch (e) { msg.textContent = '이 브라우저에서는 확인할 수 없습니다'; return; }
+          if (h !== LOCK.hash) { msg.textContent = '비밀번호가 맞지 않습니다'; pw.select(); return; }
+          try { if (document.getElementById('lockRemember').checked) localStorage.setItem(LOCK.key, LOCK.hash); } catch (e) {}
+          msg.textContent = '';
+          document.documentElement.classList.remove('locked');
+          resolve();
+        });
+      });
+    }
+
+    lockGate().then(initApp);
   </script>
 </body>
 </html>
