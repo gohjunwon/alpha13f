@@ -338,30 +338,6 @@ def bing_news(c, extra=""):
     return n
 
 
-# ---------- 3) GDELT ----------
-def gdelt(c):
-    url = "https://api.gdeltproject.org/api/v2/doc/doc?" + urllib.parse.urlencode({
-        "query": f"{c.phrase} sourcelang:english", "mode": "artlist", "format": "json",
-        "maxrecords": "250", "timespan": "3months", "sort": "datedesc"})
-    n = 0
-    try:
-        raw = http_get(url).decode("utf-8", "ignore").strip()
-        data = json.loads(raw) if raw.startswith("{") else {}
-        if not raw.startswith("{"):
-            raise ValueError(raw[:120])
-        for a in data.get("articles", []):
-            title = clean_text(a.get("title"))
-            ok, label = c.judge_news(title)
-            if ok and c.add("news", label, title, a.get("url"), a.get("domain", "GDELT"), parse_date(a.get("seendate"))):
-                n += 1
-        stat("GDELT", n)
-    except Exception as e:
-        stat("GDELT", fail=True)
-        print(f"    GDELT 실패: {e}")
-    time.sleep(6)       # GDELT는 5초에 1번 이하로 요청해 달라고 안내함
-    return n
-
-
 # ---------- 4) 애플 팟캐스트 ----------
 def podcasts(c):
     url = "https://itunes.apple.com/search?" + urllib.parse.urlencode(

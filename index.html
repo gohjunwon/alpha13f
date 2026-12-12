@@ -602,8 +602,6 @@
     const PRICED = { '덜 반영': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40', '이미 반영': 'bg-amber-500/15 text-amber-300 border-amber-500/40', '매도세': 'bg-rose-500/15 text-rose-300 border-rose-500/40' };
     function pricedBadge(p) { return p ? `<span class="text-[11px] px-1.5 py-0.5 rounded border whitespace-nowrap ${PRICED[p] || ''}">${p === '덜 반영' ? '✓ 주가 덜 반영' : p === '이미 반영' ? '주가 이미 반영' : '매도세 주의'}</span>` : ''; }
     function scoreTxt(v) { return `<span class="${v >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold">${v >= 0 ? '+' : ''}${v.toFixed(1)}</span>`; }
-    function vsNormal(avg) { const d = avg - 100; return `<span class="${d >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold">평소 대비 ${d >= 0 ? '+' : ''}${d.toFixed(1)}</span>`; }
-    function chgTxt(v) { return `<span class="${v >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold">${v >= 0 ? '▲' : '▼'} ${Math.abs(v).toFixed(1)}</span>`; }
     function pctTxt(v) { return `<span class="${v >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${v >= 0 ? '+' : ''}${v.toFixed(1)}%</span>`; }
     function idxSpark(series, w, h) {
       const arr = series.map(p => p.vol);           // 돈 쏠림 추이(시장과 같으면 100)
@@ -1584,6 +1582,24 @@
     });
     window.addEventListener('popstate', () => closeNews(true));   // 휴대폰 뒤로가기로 닫기
     document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeNews(); });
+
+    // 사이트를 고친 뒤 휴대폰 브라우저가 옛 화면(최대 10분 보관)을 보여 주지 않도록:
+    // 열 때·다시 볼 때 최신 index.html과 비교해 다르면 한 번 새로고침합니다.
+    async function checkNewVersion() {
+      try {
+        const [a, b] = await Promise.all([
+          fetch('./index.html').then(r => r.text()),
+          fetch('./index.html?v=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : null),
+        ]);
+        if (b && a !== b && sessionStorage.getItem('alpha13f_reloaded') !== String(b.length)) {
+          sessionStorage.setItem('alpha13f_reloaded', String(b.length));
+          await fetch('./index.html', { cache: 'reload' });   // 브라우저 보관본도 새것으로
+          location.reload();
+        }
+      } catch (e) {}
+    }
+    checkNewVersion();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNewVersion(); });
 
     lockGate().then(initApp);
   </script>

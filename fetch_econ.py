@@ -22,7 +22,6 @@ EN_QUERIES = ["economy", '"Federal Reserve" OR Fed rates', "inflation OR CPI", '
               '"Treasury yields" OR bonds', "tariffs OR trade", '"jobs report" OR unemployment OR payrolls',
               '"oil prices" OR OPEC', "earnings results", "recession OR slowdown", "dollar OR currency",
               '"AI stocks" OR semiconductors']
-KO_QUERIES = ["경제 전망 성장률", "증시 코스피", "금리 한국은행", "환율", "물가", "미국 증시", "연준", "반도체 수출", "부동산 시장", "관세"]
 
 KO_TAGS = [
     (r"금리|기준금리|한은|한국은행|연준|FOMC|파월", "금리·연준"), (r"물가|인플레|CPI|소비자물가", "인플레이션"),

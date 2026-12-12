@@ -16,7 +16,7 @@ import urllib.request
 OUT = 'frame_ok.json'
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
 RECHECK = 30 * 86400
-TIME_BUDGET = 240     # 초
+TIME_BUDGET = 150     # 초
 
 
 def load(p, default):

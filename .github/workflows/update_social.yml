@@ -11,8 +11,8 @@ on:
         type: boolean
         default: false
       relay_wait:
-        description: '다음 실행까지 기다릴 분(이어달리기 간격)'
-        default: '45'
+        description: '다음 실행까지 기다릴 분(비우면 시작 후 약 1시간)'
+        default: ''
 
 permissions:
   contents: write
@@ -27,6 +27,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
+      - name: Remember start time
+        run: echo "RUN_START=$(date +%s)" >> $GITHUB_ENV
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -55,12 +58,14 @@ jobs:
 
       - name: Google News links to real publisher URLs (no AI)
         continue-on-error: true
-        timeout-minutes: 15
+        timeout-minutes: 9
+        env:
+          GNEWS_TIME_BUDGET: '360'
         run: python gnews_resolve.py
 
       - name: Check which publishers can open inside the site (no AI)
         continue-on-error: true
-        timeout-minutes: 8
+        timeout-minutes: 5
         run: python frame_check.py
 
       - name: Translate English titles to Korean (Google Translate, no AI)
@@ -107,16 +112,21 @@ jobs:
           echo "마지막 린치 검색: ${last:-없음} (${age}시간 전)"
           if [ "$age" -ge 20 ]; then gh workflow run update_lynch.yml -R ${{ github.repository }} --ref main && echo "린치 검색 실행"; fi
 
-      # GitHub 예약 실행은 자주 밀리거나 건너뛰므로, 끝난 뒤 약 45분 쉬고 다음 실행을 직접 예약합니다.
+      # GitHub 예약 실행은 자주 밀리거나 건너뛰므로, 시작한 지 약 1시간이 되면 다음 실행을 직접 예약합니다.
+      # (예전엔 '끝난 뒤 45분'이라 작업이 길어질수록 갱신 간격이 1시간을 넘었음)
       # 이미 대기 중인 실행이 있으면 예약하지 않아 이어달리기가 둘로 갈라지지 않습니다.
       # (위의 예약 실행은 이어달리기가 끊겼을 때 다시 잇는 예비용)
       - name: Relay — schedule next run
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-          WAIT: ${{ inputs.relay_wait || '45' }}
+          WAIT: ${{ inputs.relay_wait || '0' }}
         run: |
-          sleep $(( WAIT * 60 ))
+          # relay_wait를 직접 넣었으면 그만큼, 아니면 '시작 후 58분'에 맞춰 기다림(최소 3분)
+          if [ -n "${{ inputs.relay_wait }}" ]; then left=$(( WAIT * 60 )); else left=$(( 58 * 60 - ( $(date +%s) - RUN_START ) )); fi
+          [ "$left" -lt 180 ] && left=180
+          echo "다음 실행까지 $(( left / 60 ))분 대기"
+          sleep $left
           others=$(gh api "repos/${{ github.repository }}/actions/workflows/update_social.yml/runs?per_page=10" \
             --jq '[.workflow_runs[] | select((.status=="queued" or .status=="in_progress" or .status=="pending" or .status=="waiting") and .id != ${{ github.run_id }})] | length')
           if [ "$others" = "0" ]; then
