@@ -53,6 +53,9 @@ def collect():
     d = load('economy.json') or {}
     for it in d.get('en') or []:
         add(it.get('title'))
+    for para in d.get('report') or []:          # 브리핑 문단 안 “기사 제목”
+        for q in re.findall(r'“([^”]+)”', para or ''):
+            add(q)
 
     for p in glob.glob('social/*.json'):
         for it in load(p) or []:
