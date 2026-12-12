@@ -39,16 +39,11 @@ jobs:
           SEC_UA: ${{ secrets.SEC_UA }}
         run: python fetch_lynch.py
 
-      - name: Translate English titles to Korean (Google Translate, no AI)
-        continue-on-error: true
-        timeout-minutes: 15
-        run: python translate_ko.py
-
       - name: Commit and push lynch.json
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A lynch.json fin/ sic_cache.json inst_cache.json ko.json
+          git add -A lynch.json fin/ sic_cache.json inst_cache.json
           git rm -q --cached --ignore-unmatch lynch_all.json
           git diff --staged --quiet && exit 0
           git commit -q -m "chore: update all-stock financials & Peter Lynch screen"

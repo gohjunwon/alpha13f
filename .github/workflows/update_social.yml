@@ -58,6 +58,11 @@ jobs:
         timeout-minutes: 15
         run: python gnews_resolve.py
 
+      - name: Check which publishers can open inside the site (no AI)
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python frame_check.py
+
       - name: Translate English titles to Korean (Google Translate, no AI)
         continue-on-error: true
         timeout-minutes: 15
@@ -67,7 +72,7 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A social.json social/ economy.json sectors.json newsflash.json ko.json gnews_cache.json
+          git add -A social.json social/ economy.json sectors.json newsflash.json ko.json gnews_cache.json frame_ok.json
           git diff --staged --quiet && exit 0
           git commit -q -m "chore: update investor remarks & social"
           for i in 1 2 3; do
