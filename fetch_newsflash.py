@@ -179,6 +179,9 @@ def main():
         print("S&P 500 시세 실패:", e)
         spy = None
     spy_d = {d: (c, v) for d, c, v in spy} if spy else {}
+    if not spy_d and old.get("subs"):
+        print("S&P 500 시세를 못 받아 기존 결과를 유지합니다.")
+        return
 
     def flow(tk):
         """(수급 배수, 5일 S&P 대비 초과수익%)"""
@@ -200,7 +203,7 @@ def main():
             s_room = 5                                     # 크게 빠지는 중이면(매도세) 낮게
         return round(s_news + s_flow + s_room, 1)
 
-    cache, fcache, out, fails = {}, {}, {}, 0
+    cache, fcache, out, fails, pfails = {}, {}, {}, 0, 0
     skipped_bad = []
     for ssym, sname, xsym, xname in subs:
         hits = []
@@ -213,6 +216,7 @@ def main():
                         break
                     except Exception as e:
                         if attempt:
+                            pfails += 1
                             print(f"  {tk} 시세 실패: {e}")
                         time.sleep(3)
                 time.sleep(0.4)
@@ -252,6 +256,10 @@ def main():
         found = ", ".join("%s(%s점, %d일 전)" % (h["t"], h["score"], h["days"]) for h in hits) or "없음"
         print(f"  {sname} › {xname}({xsym}): {found}")
 
+    # 시세를 절반 넘게 못 받았으면(야후 차단 등) 빈 결과로 덮어쓰지 않음
+    if fcache and pfails > len(fcache) * 0.5 and old.get("subs"):
+        print(f"시세 실패 {pfails}/{len(fcache)}개 — 기존 결과를 유지합니다.")
+        return
     searched = sum(1 for tk in cache if fcache.get(tk) and fcache[tk][0] >= FLOW_MIN_X)
     if searched and fails > searched * 0.5 and old:
         print("절반 넘게 실패해 기존 결과를 유지합니다.")
