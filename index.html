@@ -36,37 +36,70 @@
     /* 작은 회색 글씨는 조금 굵게 */
     body .text-slate-400, body .text-slate-500, body .text-slate-600 { font-weight: 500; }
 
-    /* ── 전체 색: 진한 남색에 흰색을 조금 섞은 톤(너무 밝지 않게) ── */
-    html, body { background-color: #26344d !important; }
-    body .glass-card { background: rgba(42, 56, 82, 0.95) !important; border-color: rgba(125, 145, 180, 0.38) !important; }
-    body [class~="bg-slate-950"] { background-color: #1f2b41 !important; }
-    body [class~="bg-slate-950/40"] { background-color: rgba(31, 43, 65, 0.4) !important; }
-    body [class~="bg-slate-950/60"] { background-color: rgba(31, 43, 65, 0.6) !important; }
-    body [class~="bg-slate-950/70"] { background-color: rgba(31, 43, 65, 0.7) !important; }
-    body [class~="bg-slate-950/75"] { background-color: rgba(31, 43, 65, 0.75) !important; }
-    body [class~="bg-slate-950/80"] { background-color: rgba(31, 43, 65, 0.8) !important; }
-    body [class~="bg-slate-950/90"] { background-color: rgba(31, 43, 65, 0.9) !important; }
-    body [class~="bg-slate-950/95"] { background-color: rgba(31, 43, 65, 0.95) !important; }
-    body [class~="bg-slate-900"] { background-color: #2a3852 !important; }
-    body [class~="bg-slate-900/40"] { background-color: rgba(42, 56, 82, 0.4) !important; }
-    body [class~="bg-slate-900/60"] { background-color: rgba(42, 56, 82, 0.6) !important; }
-    body [class~="bg-slate-900/70"] { background-color: rgba(42, 56, 82, 0.7) !important; }
-    body [class~="bg-slate-900/75"] { background-color: rgba(42, 56, 82, 0.75) !important; }
-    body [class~="bg-slate-900/80"] { background-color: rgba(42, 56, 82, 0.8) !important; }
-    body [class~="bg-slate-900/90"] { background-color: rgba(42, 56, 82, 0.9) !important; }
-    body [class~="bg-slate-900/95"] { background-color: rgba(42, 56, 82, 0.95) !important; }
-    body [class~="bg-slate-800"] { background-color: #34445f !important; }
-    body [class~="bg-slate-800/40"] { background-color: rgba(52, 68, 95, 0.4) !important; }
-    body [class~="bg-slate-800/60"] { background-color: rgba(52, 68, 95, 0.6) !important; }
-    body [class~="bg-slate-800/70"] { background-color: rgba(52, 68, 95, 0.7) !important; }
-    body [class~="bg-slate-800/75"] { background-color: rgba(52, 68, 95, 0.75) !important; }
-    body [class~="bg-slate-800/80"] { background-color: rgba(52, 68, 95, 0.8) !important; }
-    body [class~="bg-slate-800/90"] { background-color: rgba(52, 68, 95, 0.9) !important; }
-    body [class~="bg-slate-800/95"] { background-color: rgba(52, 68, 95, 0.95) !important; }
-    body [class~="border-slate-800"], body [class~="border-slate-800/80"] { border-color: #45577a !important; }
-    body [class~="border-slate-700"] { border-color: #55688d !important; }
-    body [class*="divide-slate-800"] > * + * { border-color: #45577a !important; }
-    body input, body select { background-color: #2a3953; }
+    /* ── 전체 색: 남색에 흰색을 많이 섞은 밝은 바탕 + 진한 남색 글씨 ── */
+    html, body { background-color: #cfd8e6 !important; color: #14213d !important; }
+    body .glass-card { background: #e6ebf3 !important; border-color: #a9b6ca !important; }
+    body [class~="bg-slate-950"] { background-color: #c2cddd !important; }
+    body [class~="bg-slate-950/40"] { background-color: rgba(194, 205, 221, 0.85) !important; }
+    body [class~="bg-slate-950/60"] { background-color: rgba(194, 205, 221, 0.85) !important; }
+    body [class~="bg-slate-950/70"] { background-color: rgba(194, 205, 221, 0.85) !important; }
+    body [class~="bg-slate-950/75"] { background-color: rgba(194, 205, 221, 0.85) !important; }
+    body [class~="bg-slate-950/80"] { background-color: rgba(194, 205, 221, 0.85) !important; }
+    body [class~="bg-slate-950/90"] { background-color: rgba(194, 205, 221, 0.9) !important; }
+    body [class~="bg-slate-950/95"] { background-color: rgba(194, 205, 221, 0.95) !important; }
+    body [class~="bg-slate-900"] { background-color: #e3e9f2 !important; }
+    body [class~="bg-slate-900/40"] { background-color: rgba(227, 233, 242, 0.85) !important; }
+    body [class~="bg-slate-900/60"] { background-color: rgba(227, 233, 242, 0.85) !important; }
+    body [class~="bg-slate-900/70"] { background-color: rgba(227, 233, 242, 0.85) !important; }
+    body [class~="bg-slate-900/75"] { background-color: rgba(227, 233, 242, 0.85) !important; }
+    body [class~="bg-slate-900/80"] { background-color: rgba(227, 233, 242, 0.85) !important; }
+    body [class~="bg-slate-900/90"] { background-color: rgba(227, 233, 242, 0.9) !important; }
+    body [class~="bg-slate-900/95"] { background-color: rgba(227, 233, 242, 0.95) !important; }
+    body [class~="bg-slate-800"] { background-color: #ccd6e4 !important; }
+    body [class~="bg-slate-800/40"] { background-color: rgba(204, 214, 228, 0.85) !important; }
+    body [class~="bg-slate-800/60"] { background-color: rgba(204, 214, 228, 0.85) !important; }
+    body [class~="bg-slate-800/70"] { background-color: rgba(204, 214, 228, 0.85) !important; }
+    body [class~="bg-slate-800/75"] { background-color: rgba(204, 214, 228, 0.85) !important; }
+    body [class~="bg-slate-800/80"] { background-color: rgba(204, 214, 228, 0.85) !important; }
+    body [class~="bg-slate-800/90"] { background-color: rgba(204, 214, 228, 0.9) !important; }
+    body [class~="bg-slate-800/95"] { background-color: rgba(204, 214, 228, 0.95) !important; }
+    body [class~="bg-slate-700"] { background-color: #b8c4d6 !important; }
+    body [class~="bg-slate-700/40"] { background-color: rgba(184, 196, 214, 0.85) !important; }
+    body [class~="bg-slate-700/60"] { background-color: rgba(184, 196, 214, 0.85) !important; }
+    body [class~="bg-slate-700/70"] { background-color: rgba(184, 196, 214, 0.85) !important; }
+    body [class~="bg-slate-700/75"] { background-color: rgba(184, 196, 214, 0.85) !important; }
+    body [class~="bg-slate-700/80"] { background-color: rgba(184, 196, 214, 0.85) !important; }
+    body [class~="bg-slate-700/90"] { background-color: rgba(184, 196, 214, 0.9) !important; }
+    body [class~="bg-slate-700/95"] { background-color: rgba(184, 196, 214, 0.95) !important; }
+    body [class~="bg-slate-200/10"] { background-color: rgba(20, 33, 61, 0.06) !important; }
+    body [class~="bg-black/75"] { background-color: rgba(20, 33, 61, 0.55) !important; }
+    body [class*="border-slate-8"], body [class*="border-slate-7"] { border-color: #a9b6ca !important; }
+    body [class*="border-slate-6"], body [class*="border-slate-5"], body [class*="border-slate-4"] { border-color: #8e9db6 !important; }
+    body [class*="divide-slate-8"] > * + * { border-color: #b3bfd1 !important; }
+    /* 글씨: 진한 남색 계열 */
+    body .text-white, body .text-slate-100, body .text-slate-200 { color: #14213d !important; }
+    body .text-slate-300 { color: #1c2b4b !important; }
+    body .text-slate-400 { color: #2b3b5c !important; }
+    body .text-slate-500 { color: #3a4a6b !important; }
+    body .text-slate-600 { color: #4a5a7a !important; }
+    body [class*="text-emerald-"]:not(.text-emerald-950) { color: #03684a !important; }
+    body [class*="text-amber-"] { color: #8a4600 !important; }
+    body [class*="text-sky-"] { color: #075985 !important; }
+    body [class*="text-rose-"], body [class*="text-red-"], body [class*="text-pink-"] { color: #b0123a !important; }
+    body [class*="text-orange-"] { color: #9a3412 !important; }
+    body [class*="text-violet-"] { color: #5b21b6 !important; }
+    /* 진한 초록 버튼 위 글씨는 그대로 진하게 */
+    body .bg-emerald-500, body .bg-emerald-500 * { color: #06261b !important; }
+    /* 마우스 올렸을 때 */
+    body [class*="hover:bg-slate-"]:hover { background-color: #b7c4d7 !important; }
+    body [class*="hover:text-white"]:hover { color: #000c24 !important; }
+    body [class*="hover:text-emerald"]:hover, body [class*="hover:text-emerald"]:hover * { color: #03684a !important; }
+    body [class*="hover:border-slate"]:hover { border-color: #6d7f9c !important; }
+    body input, body select, body textarea { background-color: #f3f6fa !important; color: #14213d !important; }
+    body ::placeholder { color: #5b6a85 !important; }
+    ::-webkit-scrollbar-track { background: #c2cddd; }
+    ::-webkit-scrollbar-thumb { background: #8e9db6; }
+    th { color: #2b3b5c !important; }
 
     /* ── 뉴스 카드: 흰 바탕 + 진한 글씨(사이트 나머지는 어두운 색 유지) ── */
     body .news-card { background: #ffffff !important; border-color: #d4dbe5 !important; }
@@ -86,7 +119,7 @@
     /* 숫자는 자릿수가 맞게(표·지표) */
     table, .tabular, p.font-bold, p.font-semibold, td { font-variant-numeric: tabular-nums; }
     /* 표 머리글·칸 여백 */
-    th { font-size: 15px !important; color: #bcc7d6 !important; letter-spacing: 0; }
+    th { font-size: 15px !important; color: #2b3b5c !important; letter-spacing: 0; }
     td { font-size: 16px; }
     /* 칩·배지 글자 굵기 */
     .rounded.border, .rounded-full { font-weight: 500; }
@@ -360,7 +393,7 @@
     if (window.Chart) {   // 그래프 글자도 같은 글꼴·크기로
       Chart.defaults.font.family = "'Pretendard Variable', Pretendard, 'Noto Sans KR', sans-serif";
       Chart.defaults.font.size = 15;
-      Chart.defaults.color = '#cbd5e1';
+      Chart.defaults.color = '#2b3b5c';
     }
     let chartType = 'pie'; // 'pie' (원그래프) 또는 'doughnut' (도넛그래프)
     let socialData = { channels: {} };  // social.json (투자 견해 요약·상태)
@@ -788,7 +821,7 @@
           plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, boxHeight: 2, padding: 14 } },
             tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${c.parsed.y.toFixed(1)}` } } },
           scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 8 } },
-            y: { grid: { color: 'rgba(71,85,105,0.35)' }, title: { display: true, text: '돈 쏠림 (시장과 같으면 100)' } } } }
+            y: { grid: { color: 'rgba(43,59,92,0.18)' }, title: { display: true, text: '돈 쏠림 (시장과 같으면 100)' } } } }
       });
     }
 
@@ -1207,7 +1240,7 @@
           datasets: [{
             data,
             backgroundColor: CHART_COLORS.slice(0, data.length),
-            borderColor: '#090d16',
+            borderColor: '#e6ebf3',
             borderWidth: 2,
             hoverOffset: 10
           }]
