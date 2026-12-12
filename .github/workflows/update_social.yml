@@ -53,11 +53,16 @@ jobs:
         continue-on-error: true
         run: python fetch_newsflash.py
 
+      - name: Translate English titles to Korean (Google Translate, no AI)
+        continue-on-error: true
+        timeout-minutes: 15
+        run: python translate_ko.py
+
       - name: Commit and push social.json
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A social.json social/ economy.json sectors.json newsflash.json
+          git add -A social.json social/ economy.json sectors.json newsflash.json ko.json
           git diff --staged --quiet && exit 0
           git commit -q -m "chore: update investor remarks & social"
           for i in 1 2 3; do
