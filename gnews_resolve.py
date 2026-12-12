@@ -16,6 +16,7 @@ import urllib.request
 
 CACHE = 'gnews_cache.json'
 MAX_NEW = int(os.environ.get('GNEWS_MAX_NEW', '400'))   # 한 번 실행에 새로 알아낼 최대 개수
+TIME_BUDGET = int(os.environ.get('GNEWS_TIME_BUDGET', '600'))   # 초 — 워크플로 단계 제한(15분)보다 짧게
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
 ID_RE = re.compile(r'news\.google\.com/(?:rss/)?articles/([A-Za-z0-9_\-]+)')
 
@@ -120,8 +121,19 @@ def main():
     todo = todo[:MAX_NEW]
     print(f'구글 뉴스 주소 {len(want)}개 · 이미 아는 주소 {len(want) - len(todo)}개 · 이번에 알아낼 주소 {len(todo)}개')
 
+    def save():
+        with open(CACHE, 'w', encoding='utf-8') as f:
+            json.dump({k: v for k, v in cache.items() if k in want}, f, ensure_ascii=False, separators=(',', ':'))
+
+    save()                                   # 파일이 늘 있도록 먼저 한 번 저장
+    t0 = time.time()
     fails = 0
     for n, i in enumerate(todo):
+        if time.time() - t0 > TIME_BUDGET:   # 단계 시간 제한 전에 스스로 멈춤(남은 건 다음 실행)
+            print(f'  시간 예산 {TIME_BUDGET // 60}분을 다 써서 {n}개에서 멈춤')
+            break
+        if n and n % 25 == 0:
+            save()                           # 중간에 끊겨도 알아낸 주소는 남도록
         try:
             u = decode_online(i)
             if u:
@@ -137,8 +149,7 @@ def main():
             time.sleep(10 * fails)
 
     cache = {k: v for k, v in cache.items() if k in want}   # 사라진 기사 주소는 지움
-    with open(CACHE, 'w', encoding='utf-8') as f:
-        json.dump(cache, f, ensure_ascii=False, separators=(',', ':'))
+    save()
 
     hit = 0
     for path, data, refs in files:
