@@ -254,8 +254,9 @@
     // 번역은 GitHub에서 자료를 갱신할 때 translate_ko.py가 구글 번역기로 미리 해 둡니다.
     let KO = {}, koAt = 0, koP = null, KO_ON = true;
     try { KO_ON = localStorage.getItem('alpha13f_ko') !== 'off'; } catch (e) {}
-    function koLoad() {
-      if (Date.now() - koAt < 240000) return Promise.resolve();
+    // 처음 한 번만 받고, 투자 견해가 새로 갱신됐을 때만 다시 받습니다(약 600KB라 5분마다 받지 않도록).
+    function koLoad(force) {
+      if (koAt && !force) return Promise.resolve();
       if (!koP) koP = fetch('./ko.json?t=' + Date.now()).then(r => r.ok ? r.json() : null)
         .then(d => { if (d && d.t) KO = d.t; }).catch(() => {})
         .finally(() => { koAt = Date.now(); koP = null; });
@@ -1428,12 +1429,13 @@
 
     // 페이지를 열어 둔 동안 5분마다 새 투자 견해가 있는지 확인해 자동으로 붙입니다(새로고침 불필요).
     async function pollSocial() {
-      await koLoad();
+      if (document.documentElement.classList.contains('locked')) return;   // 잠금 화면에서는 자료를 받지 않음
       try {
         const r = await fetch('./social.json?t=' + Date.now());
         if (!r.ok) return;
         const meta = await r.json();
         if (meta.lastUpdated && meta.lastUpdated !== socialData.lastUpdated) {
+          await koLoad(true);   // 새 제목의 번역도 함께 받기
           socialData = meta;
           socialItems = {};
           renderInvestorList();
@@ -1442,7 +1444,7 @@
       } catch (e) {}
     }
     setInterval(pollSocial, 5 * 60 * 1000);
-    setInterval(() => loadEconomy(true), 5 * 60 * 1000);   // 경제뉴스·지표도 5분마다 새로
+    setInterval(() => { if (!document.documentElement.classList.contains('locked')) loadEconomy(true); }, 5 * 60 * 1000);   // 경제뉴스·지표도 5분마다 새로
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pollSocial(); });
 
     async function lockHash(pw) {

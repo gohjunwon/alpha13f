@@ -19,7 +19,7 @@ import urllib.parse
 import urllib.request
 
 OUT = 'ko.json'
-URL = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ko&dt=t'
+URL = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ko&dt=t'
 MAX_NEW = int(os.environ.get('KO_MAX_NEW', '4000'))   # 한 번 실행에 새로 번역할 최대 문장 수
 BATCH_CHARS = 3500                                   # 한 번 요청에 묶어 보낼 글자 수
 HANGUL = re.compile(r'[가-힣]')
@@ -108,7 +108,8 @@ def translate_batch(items):
 def main():
     old = (load(OUT) or {}).get('t') or {}
     want = collect()
-    keep = {k: v for k, v in old.items() if k in want and v}
+    # 한글이 하나도 없는 번역(영어 외 언어가 그대로 남은 것 등)은 다시 번역
+    keep = {k: v for k, v in old.items() if k in want and v and HANGUL.search(v)}
     todo = sorted(s for s in want if s not in keep)[:MAX_NEW]
     print(f'대상 {len(want)}개 · 기존 번역 {len(keep)}개 · 새로 번역 {len(todo)}개')
 
