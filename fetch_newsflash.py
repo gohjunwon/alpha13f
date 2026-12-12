@@ -22,7 +22,6 @@ from fetch_sectors import SECTORS, history, med
 KST = timezone(timedelta(hours=9))
 RECENT_DAYS = 3        # 최근 며칠
 QUIET_DAYS = 62        # 그 전 조용했어야 하는 기간(약 2달)
-QUIET_MAX = 1          # 조용한 기간에 허용하는 기사 수
 RESCAN_H = 0.75   # 시간 — 매시간 갱신 때마다 다시 검사
 NEWS_MIN_X = 2.0       # 후보: 뉴스 급증 최소 배수
 FLOW_MIN_X = 1.3       # 후보: 수급(거래대금) 급증 최소 배수
@@ -124,7 +123,6 @@ def scan_ticker(tk, name, now):
     """구글 뉴스는 한 번에 약 100건만 주므로 두 번 나눠 검색합니다.
     ① 조용했어야 할 2달 구간을 먼저 보고, 기사가 많으면 바로 제외 ② 조용했던 종목만 최근 3일 검색"""
     name_rx = re.compile(r"\b" + re.escape(name) + r"\b", re.I)
-    tk_rx = re.compile(r"(?<![A-Za-z])\$?" + re.escape(tk) + r"(?![A-Za-z])")
     paren_rx = re.compile(r"[($:]\s*" + re.escape(tk) + r"\b")
     # 제목에 '(티커)'·'$티커'가 있거나, 회사명 + 회사 이야기 표현이 함께 있어야 인정
     hit = lambda t: bool(paren_rx.search(t)) or (bool(name_rx.search(t)) and bool(BIZ_RE.search(name_rx.sub(" ", t))))
