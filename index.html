@@ -9,16 +9,19 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <style>
     body { font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
-           background-color: #0a0f1a; color: #f1f5f9; font-size: 15px; letter-spacing: -0.01em;
+           background-color: #0a0f1a; color: #f1f5f9; font-size: 17px; letter-spacing: -0.01em;
            -webkit-font-smoothing: antialiased; word-break: keep-all; }
     .glass-card { background: rgba(17, 24, 39, 0.94); border: 1px solid rgba(71, 85, 105, 0.55); }
 
     /* ── 가독성: 작은 글자 키우기 ── */
-    body .text-\[10px\] { font-size: 12px !important; line-height: 1.5 !important; }
-    body .text-\[11px\] { font-size: 13px !important; line-height: 1.55 !important; }
-    body .text-xs        { font-size: 13.5px !important; line-height: 1.6 !important; }
-    body .text-sm        { font-size: 15px !important; line-height: 1.6 !important; }
-    body .text-\[13px\] { font-size: 15px !important; line-height: 1.85 !important; }
+    body .text-\[10px\] { font-size: 14px !important; line-height: 1.5 !important; }
+    body .text-\[11px\] { font-size: 15px !important; line-height: 1.55 !important; }
+    body .text-\[12px\] { font-size: 15.5px !important; line-height: 1.6 !important; }
+    body .text-xs        { font-size: 15.5px !important; line-height: 1.6 !important; }
+    body .text-sm        { font-size: 17px !important; line-height: 1.6 !important; }
+    body .text-\[13px\] { font-size: 17px !important; line-height: 1.85 !important; }
+    body .text-base      { font-size: 18.5px !important; }
+    body .text-lg        { font-size: 20.5px !important; }
 
     /* ── 가독성: 흐린 글자 대비 높이기(어두운 배경 위 회색) ── */
     body .text-slate-600 { color: #8b9ab0 !important; }
@@ -30,8 +33,8 @@
     /* 숫자는 자릿수가 맞게(표·지표) */
     table, .tabular, p.font-bold, p.font-semibold, td { font-variant-numeric: tabular-nums; }
     /* 표 머리글·칸 여백 */
-    th { font-size: 13px !important; color: #bcc7d6 !important; letter-spacing: 0; }
-    td { font-size: 14px; }
+    th { font-size: 15px !important; color: #bcc7d6 !important; letter-spacing: 0; }
+    td { font-size: 16px; }
     /* 칩·배지 글자 굵기 */
     .rounded.border, .rounded-full { font-weight: 500; }
     /* 키보드 초점 표시 */
@@ -300,7 +303,7 @@
     let portfolioChart = null;
     if (window.Chart) {   // 그래프 글자도 같은 글꼴·크기로
       Chart.defaults.font.family = "'Pretendard Variable', Pretendard, 'Noto Sans KR', sans-serif";
-      Chart.defaults.font.size = 13;
+      Chart.defaults.font.size = 15;
       Chart.defaults.color = '#cbd5e1';
     }
     let chartType = 'pie'; // 'pie' (원그래프) 또는 'doughnut' (도넛그래프)
