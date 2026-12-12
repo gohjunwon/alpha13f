@@ -54,6 +54,7 @@
         <div class="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold">13F</div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">ALPHA<span class="text-emerald-400">13F</span></h1>
+          <button id="koToggle" onclick="toggleKo()" class="ml-0 mb-0.5 px-2 py-0.5 rounded border border-slate-700 text-[11px] text-slate-300 hover:bg-slate-800" title="영어 제목을 구글 번역기로 한국어로 바꿔 보여 줍니다">🌐 한국어 번역 켜짐</button>
           <p id="syncStatus" class="text-[11px] text-slate-400 truncate">SEC EDGAR 다분기 이력 동기화 중...</p>
         </div>
       </div>
@@ -229,6 +230,34 @@
   </div>
 
   <script>
+    // ---------- 영어 → 한국어 (구글 번역기 결과 ko.json, AI 미사용) ----------
+    // 번역은 GitHub에서 자료를 갱신할 때 translate_ko.py가 구글 번역기로 미리 해 둡니다.
+    let KO = {}, koAt = 0, koP = null, KO_ON = true;
+    try { KO_ON = localStorage.getItem('alpha13f_ko') !== 'off'; } catch (e) {}
+    function koLoad() {
+      if (Date.now() - koAt < 240000) return Promise.resolve();
+      if (!koP) koP = fetch('./ko.json?t=' + Date.now()).then(r => r.ok ? r.json() : null)
+        .then(d => { if (d && d.t) KO = d.t; }).catch(() => {})
+        .finally(() => { koAt = Date.now(); koP = null; });
+      return koP;
+    }
+    function ko(s) { if (!KO_ON || !s) return s; return KO[String(s).trim()] || s; }
+    // 번역문을 보여 주고, 마우스를 올리면 영어 원문이 보이게
+    function koH(s) {
+      const k = KO_ON && s && KO[String(s).trim()];
+      return k ? `<span title="원문: ${esc(s)}">${esc(k)}</span>` : esc(s);
+    }
+    function koBtn() {
+      const b = document.getElementById('koToggle');
+      if (b) b.textContent = KO_ON ? '🌐 한국어 번역 켜짐' : '🌐 영어 원문 보기 중';
+    }
+    function toggleKo() {
+      KO_ON = !KO_ON;
+      try { localStorage.setItem('alpha13f_ko', KO_ON ? 'on' : 'off'); } catch (e) {}
+      location.reload();
+    }
+    document.addEventListener('DOMContentLoaded', koBtn);
+
     let allInvestors = [];
     let selectedId = null;
     let currentStyle = 'all';
@@ -248,6 +277,7 @@
     ];
 
     async function initApp() {
+      await koLoad();
       try {
         const res = await fetch('./data.json?t=' + Date.now());
         if (!res.ok) throw new Error('data.json not found');
@@ -313,6 +343,7 @@
     let lynchData = null;
     const LY_NAME = { eps: 'EPS 성장률', peg: 'PEG', de: '부채비율', inst: '기관 보유율', per: 'PER(업종 대비)', inv: '재고', roe: 'ROE' };
     async function loadLynch(force) {
+      await koLoad();
       if (lynchData && !force) return renderLynch();
       try {
         const r = await fetch('./lynch.json?t=' + Date.now());
@@ -339,7 +370,7 @@
           return `<tr class="border-b border-slate-800 align-top">
             <td class="py-2 pr-3"><a href="https://finance.yahoo.com/quote/${x.ticker}" target="_blank" rel="noopener" class="font-bold text-white hover:text-emerald-300">${x.ticker}</a>
               <div class="text-[11px] text-slate-400 max-w-[220px] truncate" title="${x.name}">${x.name}</div>
-              <div class="text-[11px] text-slate-500">${x.sector_ko}${x.sub ? ' · ' + x.sub : ''} · ${x.index}</div></td>
+              <div class="text-[11px] text-slate-500">${x.sector_ko}${x.sub ? ' · ' + esc(ko(x.sub)) : ''} · ${x.index}</div></td>
             <td class="py-2 pr-3 text-right whitespace-nowrap text-slate-300">${usd(x.mcap)}</td>
             ${lyCell(c.eps, `<span title="${hist}">${lyNum(x.eps_g, '%')}</span>`)}
             ${lyCell(c.peg, lyNum(x.peg, '', 2) + (x.div_y ? `<div class="text-[11px] text-slate-500">배당 ${x.div_y.toFixed(1)}%</div>` : ''))}
@@ -374,6 +405,7 @@
       return finIndex;
     }
     async function loadShard(t) {
+      await koLoad();
       const k = /^[A-Z]/.test(t) ? t[0] : '0';
       if (!finShard[k]) {
         try { const r = await fetch(`./fin/${k}.json?t=${Date.now()}`); finShard[k] = r.ok ? await r.json() : {}; } catch (e) { finShard[k] = {}; }
@@ -452,7 +484,7 @@
         <div class="overflow-x-auto mt-3"><table class="w-full text-left border-collapse text-xs"><thead><tr class="border-b border-slate-700"><th class="py-2 pr-3">회계연도</th><th class="py-2 pr-3 text-right">매출</th><th class="py-2 pr-3 text-right">순이익</th><th class="py-2 text-right">EPS(희석)</th></tr></thead><tbody>${histRows}</tbody></table></div>`;
       box.innerHTML = `<div class="rounded-lg border border-slate-700 bg-slate-900/60 p-4">
         <div class="flex flex-wrap items-baseline gap-2"><a href="https://finance.yahoo.com/quote/${x.ticker}" target="_blank" rel="noopener" class="text-lg font-bold text-white hover:text-emerald-300">${x.ticker}</a>
-          <span class="text-sm text-slate-300">${x.name}</span><span class="text-[11px] text-slate-500">${x.sector_ko || ''}${x.sub ? ' · ' + x.sub : ''} · ${x.index}${x.price ? ' · $' + x.price : ''}</span></div>
+          <span class="text-sm text-slate-300">${x.name}</span><span class="text-[11px] text-slate-500">${x.sector_ko || ''}${x.sub ? ' · ' + esc(ko(x.sub)) : ''} · ${x.index}${x.price ? ' · $' + x.price : ''}</span></div>
         <p class="text-base font-bold mt-1">피터 린치 기준: ${verdict}</p>
         ${x.note ? `<p class="text-[11px] text-amber-300 mt-1">${x.note}</p>` : ''}
         ${c.eps === false && x.eps_g !== null && x.eps_g > cr.eps[1] ? '<p class="text-[11px] text-amber-300 mt-1">EPS 성장이 너무 빠릅니다. 린치는 이런 종목이 낮은 바닥에서 반등한 경기순환주·회생주인지 먼저 따져 보라고 했습니다.</p>' : ''}
@@ -498,6 +530,7 @@
     let secData = null, secSel = 0, secChart = null, flashData = null;
     const SERIES = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b'];   // 검증된 구분색(어두운 배경)
     async function loadSectors(force) {
+      await koLoad();
       if (secData && !force) return renderSectors();
       try {
         const r = await fetch('./sectors.json?t=' + Date.now());
@@ -573,7 +606,7 @@
             <span>💰 거래대금 시장 대비 <b class="text-white">${h.flowX}배</b> ${bar(h.flowX - 1, 1.5, '#00a888')}</span>
             <span>📈 5일 S&amp;P 대비 ${pctTxt(h.ex5)} ${h.ex5 <= 3 ? '<span class="text-emerald-300">(덜 반영)</span>' : h.ex5 >= 10 ? '<span class="text-amber-300">(이미 반영)</span>' : ''}</span>
           </div>
-          ${h.news.map(n => `<a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener noreferrer" class="block text-[12px] text-slate-200 hover:text-emerald-300 mt-1">· ${esc(n.title)} <span class="text-slate-500">(${esc(n.source)}, ${dayLabel(n.days)})</span></a>`).join('')}
+          ${h.news.map(n => `<a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener noreferrer" class="block text-[12px] text-slate-200 hover:text-emerald-300 mt-1">· ${koH(n.title)} <span class="text-slate-500">(${esc(n.source)}, ${dayLabel(n.days)})</span></a>`).join('')}
         </div>`;
     }
     const FLASH_NOTE = () => `종목마다 <b class="text-slate-200">뉴스 급증</b>(최근 3일 하루 기사 수 ÷ 그 전 2달 평균, 40점) + <b class="text-slate-200">수급 급증</b>(최근 3거래일 거래대금 ÷ 평소, 시장 대비, 40점) + <b class="text-slate-200">주가 덜 반영</b>(5일 S&amp;P 대비가 낮을수록, 20점)으로 점수를 매깁니다. 뉴스 ${flashData && flashData.rule ? flashData.rule.newsMinX : 2}배·거래대금 ${flashData && flashData.rule ? flashData.rule.flowMinX : 1.3}배 이상이고 최근 3일 진짜 뉴스 ${flashData && flashData.rule && flashData.rule.recentMin ? flashData.rule.recentMin : 2}건 이상인 종목만 후보입니다. 기관 보유 변경·목표가·평범한 주가 등락·시세 페이지·공시 양식은 뉴스로 치지 않고, 같은 기사는 한 번만 셉니다. 늘 기사가 넘치는 초대형주는 '평소 대비'를 잴 수 없어 빠집니다. <b class="text-rose-300">악재</b>(감원·소송·조사·유출·배당 삭감·실적 미달·감산·주식 발행 등)로 뉴스·거래가 몰렸거나, 뉴스와 함께 주가가 시장보다 약한 종목은 뺍니다(AI 미사용). 검사 ${esc((flashData && flashData.scannedAt) || '-')} · 하루 한 번`;
@@ -677,6 +710,7 @@
       await econLoading; econLoading = null;
     }
     async function loadEconomyNow() {
+      await koLoad();
       try {
         const r = await fetch('./economy.json?t=' + Date.now());
         econData = r.ok ? await r.json() : { ko: [], en: [], markets: [] };
@@ -735,7 +769,7 @@
                 ${(it.investors || []).includes(inv.id) ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">⭐ 본인 언급</span>' : ''}
                 ${(it.tickers || []).filter(t => top.has(t)).map(t => `<span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700"><b class="text-emerald-400">${esc(t)}</b> 비중 ${wt[t]}%</span>`).join(' ')}
               </div>
-              <p class="text-xs text-slate-100 mt-1 leading-relaxed">${esc(it.title)}</p>
+              <p class="text-xs text-slate-100 mt-1 leading-relaxed">${koH(it.title)}</p>
             </a>`).join('') : '<p class="text-[11px] text-slate-500 py-2">최근 48시간 동안 관련 뉴스가 없습니다.</p>'}
         </div>`;
     }
@@ -784,7 +818,7 @@
       const q = newsQuery.trim().toLowerCase();
       let list = all.filter(it => (newsTag === 'all' || (it.tags || []).includes(newsTag))
         && (!newsOnlyInv || (it.investors || []).length || (it.tickers || []).length)
-        && (!q || (it.title + ' ' + it.source + ' ' + (it.tags || []).join(' ') + ' ' + (it.tickers || []).join(' ')).toLowerCase().includes(q)));
+        && (!q || (it.title + ' ' + ko(it.title) + ' ' + it.source + ' ' + (it.tags || []).join(' ') + ' ' + (it.tickers || []).join(' ')).toLowerCase().includes(q)));
       list = newsSort === 'hot' ? [...list].sort((a, b) => (b.hot || 1) - (a.hot || 1) || b.ts - a.ts) : list;
       const btn = (on, label, call, color) => `<button onclick="${call}" class="px-2.5 py-1 rounded text-[11px] font-semibold transition ${on ? (color || 'bg-emerald-500 text-slate-950') : 'text-slate-400 hover:text-white'}">${label}</button>`;
       el.innerHTML = `
@@ -812,7 +846,7 @@
                 <span>${timeAgo(it.ts)}</span><span>· ${esc(it.source)}</span>
                 ${it.alsoCount ? `<span class="text-slate-400">외 ${it.alsoCount}곳</span>` : ''}${fire ? `<span>${fire}</span>` : ''}
               </div>
-              <a href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer" class="block text-xs sm:text-sm text-slate-100 hover:text-emerald-300 mt-1 leading-relaxed">${esc(it.title)}</a>
+              <a href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer" class="block text-xs sm:text-sm text-slate-100 hover:text-emerald-300 mt-1 leading-relaxed">${koH(it.title)}</a>
               <div class="flex flex-wrap gap-1 mt-1.5">${invs} ${ticks} ${tg}</div>
               ${alsoHtml(it)}
             </div>`;
@@ -1228,6 +1262,7 @@
     let socialQuery = '';
 
     async function ensureSocial(id) {
+      await koLoad();
       if (socialItems[id]) return socialItems[id];
       if (socialData.items && socialData.items[id]) return (socialItems[id] = socialData.items[id]);  // 예전 형식
       try {
@@ -1263,7 +1298,7 @@
             ${it.origYear ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">🕰 ${it.origYear}년 발언 재공개</span>` : ''}
             <span class="ml-auto text-slate-600">${when}</span>
           </div>
-          <p class="text-xs text-slate-100 mt-1.5 leading-relaxed">${esc(it.title)}</p>
+          <p class="text-xs text-slate-100 mt-1.5 leading-relaxed">${koH(it.title)}</p>
           ${(tickers || tags) ? `<div class="flex flex-wrap gap-1 mt-1.5">${tickers} ${tags}</div>` : ''}
           ${it.alsoCount ? `<p class="text-[10px] text-slate-500 mt-1">같은 소식 ${it.alsoCount}곳 더 보도 · 하나로 묶음</p>` : ''}
         </a>`;
@@ -1293,7 +1328,7 @@
       const start = addDays(inv.reportPeriod, -92);
       const kf = (KIND_FILTERS.find(k => k[0] === socialFilter) || KIND_FILTERS[0])[2];
       const q = socialQuery.trim().toLowerCase();
-      const list = all.filter(it => kf(it) && (!q || (it.title + ' ' + it.source + ' ' + (it.tags || []).join(' ') + ' ' + (it.tickers || []).join(' ')).toLowerCase().includes(q)));
+      const list = all.filter(it => kf(it) && (!q || (it.title + ' ' + ko(it.title) + ' ' + it.source + ' ' + (it.tags || []).join(' ') + ' ' + (it.tickers || []).join(' ')).toLowerCase().includes(q)));
 
       const fBtn = ([f, label, fn]) => {
         const n = all.filter(fn).length;
@@ -1373,6 +1408,7 @@
 
     // 페이지를 열어 둔 동안 5분마다 새 투자 견해가 있는지 확인해 자동으로 붙입니다(새로고침 불필요).
     async function pollSocial() {
+      await koLoad();
       try {
         const r = await fetch('./social.json?t=' + Date.now());
         if (!r.ok) return;
