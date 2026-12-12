@@ -7,7 +7,7 @@
   ② 수급 급증: 최근 3거래일 거래대금 중앙값 ÷ 평소(그 전 60거래일 중앙값), S&P 500의 같은 값으로 나눔
   ③ 주가 반영: 최근 5거래일 S&P 500 대비 초과 수익률
 점수(100점) = 뉴스 40 + 수급 40 + 덜 반영 20. 뉴스 1.5배↑·수급 1.2배↑인 종목만 후보로 올립니다.
-하루 한 번(20시간 지나면) 또는 상위 섹터가 바뀌면 다시 검사합니다. 결과: newsflash.json
+매시간(45분 지나면) 또는 상위 섹터가 바뀌면 다시 검사합니다. 결과: newsflash.json
 """
 import json
 import re
@@ -23,7 +23,7 @@ KST = timezone(timedelta(hours=9))
 RECENT_DAYS = 3        # 최근 며칠
 QUIET_DAYS = 62        # 그 전 조용했어야 하는 기간(약 2달)
 QUIET_MAX = 1          # 조용한 기간에 허용하는 기사 수
-RESCAN_H = 20
+RESCAN_H = 0.75   # 시간 — 매시간 갱신 때마다 다시 검사
 NEWS_MIN_X = 2.0       # 후보: 뉴스 급증 최소 배수
 FLOW_MIN_X = 1.3       # 후보: 수급(거래대금) 급증 최소 배수
 RECENT_MIN = 2         # 후보: 최근 3일 진짜 뉴스 최소 건수
@@ -165,7 +165,7 @@ def main():
     last = old.get("scannedAt")
     fresh = last and (now - datetime.strptime(last, "%Y-%m-%d %H:%M UTC").replace(tzinfo=timezone.utc)) < timedelta(hours=RESCAN_H)
     if fresh and old.get("sectors") == sectors and old.get("v") == 8:
-        print("최근 검사 결과가 있어 건너뜁니다(하루 한 번).")
+        print("최근 검사 결과가 있어 건너뜁니다(1시간마다).")
         return
 
     # 상위 3개 섹터 먼저, 나머지 섹터 뒤에(같은 종목은 한 번만 검사)
