@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-13 08:19 UTC",
+ "lastUpdated": "2026-12-13 09:17 UTC",
  "channels": {
   "dalio": [
    {
@@ -102,33 +102,33 @@
    }
   ]
  },
- "lastDeep": "2026-12-13 03:28 UTC",
+ "lastDeep": "2026-12-13 09:17 UTC",
  "counts": {
   "dalio": {
-   "total": 487,
+   "total": 498,
    "podcast": 56,
-   "news": 414,
+   "news": 425,
    "youtube": 17
   },
   "ackman": {
-   "total": 541,
+   "total": 546,
    "podcast": 56,
-   "news": 485
+   "news": 490
   },
   "druckenmiller": {
-   "total": 295,
-   "news": 268,
+   "total": 298,
+   "news": 271,
    "podcast": 27
   },
   "wood": {
-   "total": 699,
+   "total": 700,
    "youtube": 8,
-   "news": 646,
+   "news": 647,
    "podcast": 45
   },
   "tepper": {
-   "total": 203,
-   "news": 174,
+   "total": 205,
+   "news": 176,
    "podcast": 29
   },
   "loeb": {
@@ -165,20 +165,26 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 30,
-   "ok": 30,
+   "req": 125,
+   "ok": 125,
    "fail": 0,
-   "items": 619
+   "items": 3456
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 113
+   "items": 116
+  },
+  "애플 팟캐스트": {
+   "req": 5,
+   "ok": 5,
+   "fail": 0,
+   "items": 350
   }
  },
  "youtubeSearch": false,
- "deepCursor": 0,
+ "deepCursor": 5,
  "stance": {
   "druckenmiller": {
    "label": "🎯 경계 속 저가 매수",
@@ -208,9 +214,9 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 금리·연준, 인플레이션에 집중 / 2026 Q3 13F에서 신규 PS·ICE·ALC, 추가 NFLX 매수 / 축소 MSFT·META·BN",
    "evidence": {
-    "items90": 146,
+    "items90": 148,
     "bull": 26,
-    "bear": 30,
+    "bear": 32,
     "buyW": 43.3,
     "trimW": 31.3
    },
@@ -226,11 +232,11 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(72/135건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
+   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(77/140건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
    "evidence": {
-    "items90": 135,
+    "items90": 140,
     "bull": 8,
-    "bear": 72,
+    "bear": 77,
     "buyW": 8.5,
     "trimW": 25.6
    },
