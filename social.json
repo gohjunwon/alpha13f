@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-15 14:36 UTC",
+ "lastUpdated": "2026-12-15 15:34 UTC",
  "channels": {
   "dalio": [
    {
@@ -116,8 +116,8 @@
    "podcast": 61
   },
   "druckenmiller": {
-   "total": 302,
-   "news": 275,
+   "total": 303,
+   "news": 276,
    "podcast": 27
   },
   "wood": {
@@ -168,7 +168,7 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 603
+   "items": 601
   },
   "빙 뉴스": {
    "req": 20,
@@ -186,11 +186,11 @@
    "tone": "경계",
    "flow": "매수 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 금·코인, 경기에 집중 / 톤은 경계(14/40건) / 2026 Q3 13F에서 신규 SGI·NEM·B, 추가 STX·AMZN·FOXA 매수 / 축소 EWZ·INSM·TBBB",
+   "summary": "최근 발언은 AI·반도체, 금·코인, 경기에 집중 / 톤은 경계(15/41건) / 2026 Q3 13F에서 신규 SGI·NEM·B, 추가 STX·AMZN·FOXA 매수 / 축소 EWZ·INSM·TBBB",
    "evidence": {
-    "items90": 40,
+    "items90": 41,
     "bull": 5,
-    "bear": 14,
+    "bear": 15,
     "buyW": 37.5,
     "trimW": 12.9
    },
@@ -268,8 +268,8 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
    "evidence": {
-    "items90": 190,
-    "bull": 46,
+    "items90": 191,
+    "bull": 47,
     "bear": 28,
     "buyW": 37.5,
     "trimW": 24.3
