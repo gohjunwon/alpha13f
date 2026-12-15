@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-15 22:21 UTC",
+ "lastUpdated": "2026-12-15 23:20 UTC",
  "channels": {
   "dalio": [
    {
@@ -121,9 +121,9 @@
    "podcast": 27
   },
   "wood": {
-   "total": 699,
+   "total": 700,
    "youtube": 9,
-   "news": 649,
+   "news": 650,
    "podcast": 41
   },
   "tepper": {
@@ -168,13 +168,13 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 606
+   "items": 608
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 20,
-   "fail": 0,
-   "items": 110
+   "ok": 18,
+   "fail": 2,
+   "items": 94
   }
  },
  "youtubeSearch": false,
