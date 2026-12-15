@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-15 18:29 UTC",
+ "lastUpdated": "2026-12-15 19:27 UTC",
  "channels": {
   "dalio": [
    {
@@ -102,29 +102,29 @@
    }
   ]
  },
- "lastDeep": "2026-12-15 13:38 UTC",
+ "lastDeep": "2026-12-15 19:27 UTC",
  "counts": {
   "dalio": {
-   "total": 514,
-   "news": 441,
+   "total": 524,
+   "news": 451,
    "podcast": 56,
    "youtube": 17
   },
   "ackman": {
-   "total": 583,
-   "news": 522,
+   "total": 584,
+   "news": 523,
    "podcast": 61
   },
   "druckenmiller": {
-   "total": 303,
-   "news": 276,
+   "total": 306,
+   "news": 279,
    "podcast": 27
   },
   "wood": {
    "total": 700,
-   "news": 651,
-   "podcast": 41,
-   "youtube": 8
+   "youtube": 9,
+   "news": 650,
+   "podcast": 41
   },
   "tepper": {
    "total": 210,
@@ -165,20 +165,26 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 30,
-   "ok": 30,
+   "req": 125,
+   "ok": 125,
    "fail": 0,
-   "items": 604
+   "items": 3461
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 113
+   "items": 110
+  },
+  "애플 팟캐스트": {
+   "req": 5,
+   "ok": 5,
+   "fail": 0,
+   "items": 352
   }
  },
  "youtubeSearch": false,
- "deepCursor": 0,
+ "deepCursor": 5,
  "stance": {
   "druckenmiller": {
    "label": "🎯 경계 속 저가 매수",
@@ -226,17 +232,17 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(75/139건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
+   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(80/145건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
    "evidence": {
-    "items90": 139,
+    "items90": 145,
     "bull": 8,
-    "bear": 75,
+    "bear": 80,
     "buyW": 8.5,
     "trimW": 25.6
    },
    "topics": [
-    "국채·재정",
     "AI·반도체",
+    "국채·재정",
     "거품·하락 경고"
    ]
   },
@@ -268,7 +274,7 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
    "evidence": {
-    "items90": 191,
+    "items90": 192,
     "bull": 47,
     "bear": 28,
     "buyW": 37.5,
