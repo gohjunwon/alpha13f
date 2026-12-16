@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-16 21:38 UTC",
+ "lastUpdated": "2026-12-16 22:36 UTC",
  "channels": {
   "dalio": [
    {
@@ -127,8 +127,8 @@
    "youtube": 9
   },
   "tepper": {
-   "total": 219,
-   "news": 191,
+   "total": 220,
+   "news": 192,
    "podcast": 28
   },
   "loeb": {
@@ -168,13 +168,13 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 620
+   "items": 626
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 119
+   "items": 124
   }
  },
  "youtubeSearch": false,
@@ -306,9 +306,9 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q2",
-   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(11/50건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
+   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(11/49건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
    "evidence": {
-    "items90": 50,
+    "items90": 49,
     "bull": 4,
     "bear": 11,
     "buyW": 17.1,
