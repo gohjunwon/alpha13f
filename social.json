@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-16 10:58 UTC",
+ "lastUpdated": "2026-12-16 11:56 UTC",
  "channels": {
   "dalio": [
    {
@@ -105,15 +105,15 @@
  "lastDeep": "2026-12-16 07:05 UTC",
  "counts": {
   "dalio": {
-   "total": 522,
-   "news": 449,
+   "total": 523,
+   "news": 450,
    "podcast": 56,
    "youtube": 17
   },
   "ackman": {
-   "total": 590,
-   "podcast": 62,
-   "news": 528
+   "total": 591,
+   "news": 529,
+   "podcast": 62
   },
   "druckenmiller": {
    "total": 308,
@@ -121,8 +121,8 @@
    "podcast": 28
   },
   "wood": {
-   "total": 700,
-   "news": 649,
+   "total": 699,
+   "news": 648,
    "podcast": 42,
    "youtube": 9
   },
@@ -168,13 +168,13 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 604
+   "items": 601
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 18,
-   "fail": 2,
-   "items": 118
+   "ok": 20,
+   "fail": 0,
+   "items": 108
   }
  },
  "youtubeSearch": false,
@@ -226,9 +226,9 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(76/140건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
+   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(76/141건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
    "evidence": {
-    "items90": 140,
+    "items90": 141,
     "bull": 8,
     "bear": 76,
     "buyW": 8.5,
@@ -266,10 +266,10 @@
    "tone": "낙관",
    "flow": "매수 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 톤은 낙관(55/202건) / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
+   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 톤은 낙관(54/201건) / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
    "evidence": {
-    "items90": 202,
-    "bull": 55,
+    "items90": 201,
+    "bull": 54,
     "bear": 28,
     "buyW": 37.5,
     "trimW": 24.3
@@ -348,8 +348,8 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 실적·배당, 부동산에 집중 / 2026 Q3 13F에서 신규 CENX·TEVA P, 추가 VGNT·PCG·DCH 매수 / 축소 FLR·CNR·DHT",
    "evidence": {
-    "items90": 14,
-    "bull": 3,
+    "items90": 13,
+    "bull": 2,
     "bear": 1,
     "buyW": 25.6,
     "trimW": 18.8
