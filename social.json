@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-16 14:50 UTC",
+ "lastUpdated": "2026-12-16 15:48 UTC",
  "channels": {
   "dalio": [
    {
@@ -111,8 +111,8 @@
    "youtube": 17
   },
   "ackman": {
-   "total": 591,
-   "news": 529,
+   "total": 592,
+   "news": 530,
    "podcast": 62
   },
   "druckenmiller": {
@@ -168,13 +168,13 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 600
+   "items": 609
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 121
+   "items": 115
   }
  },
  "youtubeSearch": false,
