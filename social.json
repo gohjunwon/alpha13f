@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-16 07:05 UTC",
+ "lastUpdated": "2026-12-16 08:03 UTC",
  "channels": {
   "dalio": [
    {
@@ -105,8 +105,8 @@
  "lastDeep": "2026-12-16 07:05 UTC",
  "counts": {
   "dalio": {
-   "total": 528,
-   "news": 455,
+   "total": 523,
+   "news": 450,
    "podcast": 56,
    "youtube": 17
   },
@@ -116,8 +116,8 @@
    "news": 527
   },
   "druckenmiller": {
-   "total": 310,
-   "news": 282,
+   "total": 308,
+   "news": 280,
    "podcast": 28
   },
   "wood": {
@@ -160,27 +160,21 @@
  "sourceStats": {
   "유튜브 채널 RSS": {
    "req": 10,
-   "ok": 0,
-   "fail": 10,
-   "items": 0
+   "ok": 10,
+   "fail": 0,
+   "items": 150
   },
   "구글 뉴스": {
-   "req": 125,
-   "ok": 125,
+   "req": 30,
+   "ok": 30,
    "fail": 0,
-   "items": 3456
+   "items": 602
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
    "items": 116
-  },
-  "애플 팟캐스트": {
-   "req": 5,
-   "ok": 5,
-   "fail": 0,
-   "items": 354
   }
  },
  "youtubeSearch": false,
@@ -232,17 +226,17 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(81/146건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
+   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(77/142건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
    "evidence": {
-    "items90": 146,
+    "items90": 142,
     "bull": 8,
-    "bear": 81,
+    "bear": 77,
     "buyW": 8.5,
     "trimW": 25.6
    },
    "topics": [
-    "AI·반도체",
     "국채·재정",
+    "AI·반도체",
     "거품·하락 경고"
    ]
   },
@@ -272,10 +266,10 @@
    "tone": "낙관",
    "flow": "매수 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 톤은 낙관(52/198건) / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
+   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 톤은 낙관(53/199건) / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
    "evidence": {
-    "items90": 198,
-    "bull": 52,
+    "items90": 199,
+    "bull": 53,
     "bear": 28,
     "buyW": 37.5,
     "trimW": 24.3
