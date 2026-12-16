@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-16 11:56 UTC",
+ "lastUpdated": "2026-12-16 12:54 UTC",
  "channels": {
   "dalio": [
    {
@@ -102,7 +102,7 @@
    }
   ]
  },
- "lastDeep": "2026-12-16 07:05 UTC",
+ "lastDeep": "2026-12-16 12:54 UTC",
  "counts": {
   "dalio": {
    "total": 523,
@@ -121,8 +121,8 @@
    "podcast": 28
   },
   "wood": {
-   "total": 699,
-   "news": 648,
+   "total": 700,
+   "news": 649,
    "podcast": 42,
    "youtube": 9
   },
@@ -132,19 +132,19 @@
    "podcast": 28
   },
   "loeb": {
-   "total": 99,
-   "news": 93,
+   "total": 100,
+   "news": 94,
    "podcast": 6
   },
   "klarman": {
-   "total": 95,
+   "total": 96,
    "podcast": 36,
-   "news": 59
+   "news": 60
   },
   "marks": {
-   "total": 168,
-   "podcast": 27,
-   "news": 141
+   "total": 170,
+   "podcast": 28,
+   "news": 142
   },
   "li_lu": {
    "total": 34,
@@ -165,20 +165,26 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 30,
-   "ok": 30,
-   "fail": 0,
-   "items": 601
+   "req": 125,
+   "ok": 124,
+   "fail": 1,
+   "items": 1200
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 108
+   "items": 115
+  },
+  "애플 팟캐스트": {
+   "req": 5,
+   "ok": 5,
+   "fail": 0,
+   "items": 163
   }
  },
  "youtubeSearch": false,
- "deepCursor": 5,
+ "deepCursor": 0,
  "stance": {
   "druckenmiller": {
    "label": "🎯 경계 속 저가 매수",
@@ -226,17 +232,17 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(76/141건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
+   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(77/142건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
    "evidence": {
-    "items90": 141,
+    "items90": 142,
     "bull": 8,
-    "bear": 76,
+    "bear": 77,
     "buyW": 8.5,
     "trimW": 25.6
    },
    "topics": [
-    "국채·재정",
     "AI·반도체",
+    "국채·재정",
     "거품·하락 경고"
    ]
   },
@@ -306,9 +312,9 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q2",
-   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(11/49건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
+   "summary": "최근 발언은 AI·반도체, 국채·재정, 거품·하락 경고에 집중 / 톤은 경계(11/50건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
    "evidence": {
-    "items90": 49,
+    "items90": 50,
     "bull": 4,
     "bear": 11,
     "buyW": 17.1,
