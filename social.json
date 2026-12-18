@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-18 21:10 UTC",
+ "lastUpdated": "2026-12-18 22:08 UTC",
  "channels": {
   "dalio": [
    {
@@ -105,14 +105,14 @@
  "lastDeep": "2026-12-18 19:13 UTC",
  "counts": {
   "dalio": {
-   "total": 543,
-   "news": 469,
+   "total": 541,
+   "news": 467,
    "podcast": 56,
    "youtube": 18
   },
   "ackman": {
-   "total": 628,
-   "news": 565,
+   "total": 629,
+   "news": 566,
    "podcast": 63
   },
   "druckenmiller": {
@@ -127,8 +127,8 @@
    "podcast": 41
   },
   "tepper": {
-   "total": 225,
-   "news": 197,
+   "total": 224,
+   "news": 196,
    "podcast": 28
   },
   "loeb": {
@@ -168,13 +168,13 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 618
+   "items": 619
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 126
+   "items": 125
   }
  },
  "youtubeSearch": false,
@@ -208,7 +208,7 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 금리·연준, 저평가에 집중 / 2026 Q3 13F에서 신규 PS·ICE·ALC, 추가 NFLX 매수 / 축소 MSFT·META·BN",
    "evidence": {
-    "items90": 185,
+    "items90": 186,
     "bull": 42,
     "bear": 37,
     "buyW": 43.3,
@@ -226,11 +226,11 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(82/150건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
+   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(81/149건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
    "evidence": {
-    "items90": 150,
+    "items90": 149,
     "bull": 8,
-    "bear": 82,
+    "bear": 81,
     "buyW": 8.5,
     "trimW": 25.6
    },
@@ -266,10 +266,10 @@
    "tone": "낙관",
    "flow": "매수 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 톤은 낙관(63/222건) / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
+   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 톤은 낙관(62/221건) / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
    "evidence": {
-    "items90": 222,
-    "bull": 63,
+    "items90": 221,
+    "bull": 62,
     "bear": 30,
     "buyW": 37.5,
     "trimW": 24.3
