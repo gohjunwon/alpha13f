@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-18 19:13 UTC",
+ "lastUpdated": "2026-12-18 20:12 UTC",
  "channels": {
   "dalio": [
    {
@@ -105,19 +105,19 @@
  "lastDeep": "2026-12-18 19:13 UTC",
  "counts": {
   "dalio": {
-   "total": 550,
-   "news": 476,
+   "total": 542,
+   "news": 468,
    "podcast": 56,
    "youtube": 18
   },
   "ackman": {
-   "total": 633,
-   "news": 570,
+   "total": 630,
+   "news": 567,
    "podcast": 63
   },
   "druckenmiller": {
-   "total": 320,
-   "news": 292,
+   "total": 318,
+   "news": 290,
    "podcast": 28
   },
   "wood": {
@@ -137,9 +137,9 @@
    "podcast": 7
   },
   "klarman": {
-   "total": 101,
+   "total": 100,
    "podcast": 36,
-   "news": 65
+   "news": 64
   },
   "marks": {
    "total": 179,
@@ -152,8 +152,8 @@
    "news": 21
   },
   "einhorn": {
-   "total": 88,
-   "news": 75,
+   "total": 89,
+   "news": 76,
    "podcast": 13
   }
  },
@@ -165,22 +165,16 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 125,
-   "ok": 125,
+   "req": 30,
+   "ok": 30,
    "fail": 0,
-   "items": 3477
+   "items": 616
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 135
-  },
-  "애플 팟캐스트": {
-   "req": 5,
-   "ok": 5,
-   "fail": 0,
-   "items": 366
+   "items": 121
   }
  },
  "youtubeSearch": false,
@@ -214,7 +208,7 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 금리·연준, 저평가에 집중 / 2026 Q3 13F에서 신규 PS·ICE·ALC, 추가 NFLX 매수 / 축소 MSFT·META·BN",
    "evidence": {
-    "items90": 189,
+    "items90": 187,
     "bull": 42,
     "bear": 38,
     "buyW": 43.3,
@@ -232,11 +226,11 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(85/153건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
+   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(81/149건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
    "evidence": {
-    "items90": 153,
+    "items90": 149,
     "bull": 8,
-    "bear": 85,
+    "bear": 81,
     "buyW": 8.5,
     "trimW": 25.6
    },
