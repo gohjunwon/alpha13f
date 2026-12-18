@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-18 05:38 UTC",
+ "lastUpdated": "2026-12-18 06:36 UTC",
  "channels": {
   "dalio": [
    {
@@ -102,33 +102,33 @@
    }
   ]
  },
- "lastDeep": "2026-12-18 00:47 UTC",
+ "lastDeep": "2026-12-18 06:36 UTC",
  "counts": {
   "dalio": {
-   "total": 539,
-   "news": 465,
+   "total": 547,
+   "news": 473,
    "youtube": 18,
    "podcast": 56
   },
   "ackman": {
-   "total": 615,
-   "news": 552,
+   "total": 618,
+   "news": 555,
    "podcast": 63
   },
   "druckenmiller": {
-   "total": 316,
-   "news": 288,
+   "total": 318,
+   "news": 290,
    "podcast": 28
   },
   "wood": {
    "total": 700,
    "news": 647,
-   "youtube": 11,
-   "podcast": 42
+   "podcast": 42,
+   "youtube": 11
   },
   "tepper": {
-   "total": 221,
-   "news": 193,
+   "total": 222,
+   "news": 194,
    "podcast": 28
   },
   "loeb": {
@@ -160,25 +160,31 @@
  "sourceStats": {
   "유튜브 채널 RSS": {
    "req": 10,
-   "ok": 10,
-   "fail": 0,
-   "items": 150
+   "ok": 3,
+   "fail": 7,
+   "items": 45
   },
   "구글 뉴스": {
-   "req": 30,
-   "ok": 30,
+   "req": 125,
+   "ok": 125,
    "fail": 0,
-   "items": 604
+   "items": 3445
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 118
+   "items": 120
+  },
+  "애플 팟캐스트": {
+   "req": 5,
+   "ok": 5,
+   "fail": 0,
+   "items": 357
   }
  },
  "youtubeSearch": false,
- "deepCursor": 0,
+ "deepCursor": 5,
  "stance": {
   "druckenmiller": {
    "label": "🎯 경계 속 저가 매수",
@@ -208,8 +214,8 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 금리·연준, 저평가에 집중 / 2026 Q3 13F에서 신규 PS·ICE·ALC, 추가 NFLX 매수 / 축소 MSFT·META·BN",
    "evidence": {
-    "items90": 175,
-    "bull": 36,
+    "items90": 177,
+    "bull": 37,
     "bear": 35,
     "buyW": 43.3,
     "trimW": 31.3
@@ -226,11 +232,11 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(83/151건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
+   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(86/154건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
    "evidence": {
-    "items90": 151,
+    "items90": 154,
     "bull": 8,
-    "bear": 83,
+    "bear": 86,
     "buyW": 8.5,
     "trimW": 25.6
    },
