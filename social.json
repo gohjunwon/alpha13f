@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-19 10:46 UTC",
+ "lastUpdated": "2026-12-19 11:44 UTC",
  "channels": {
   "dalio": [
    {
@@ -111,18 +111,18 @@
    "youtube": 18
   },
   "ackman": {
-   "total": 632,
-   "news": 569,
+   "total": 631,
+   "news": 568,
    "podcast": 63
   },
   "druckenmiller": {
-   "total": 321,
+   "total": 322,
    "podcast": 29,
-   "news": 292
+   "news": 293
   },
   "wood": {
-   "total": 698,
-   "news": 645,
+   "total": 699,
+   "news": 646,
    "youtube": 12,
    "podcast": 41
   },
@@ -132,18 +132,18 @@
    "podcast": 28
   },
   "loeb": {
-   "total": 104,
-   "news": 97,
+   "total": 105,
+   "news": 98,
    "podcast": 7
   },
   "klarman": {
-   "total": 101,
+   "total": 102,
    "podcast": 36,
-   "news": 65
+   "news": 66
   },
   "marks": {
-   "total": 179,
-   "news": 151,
+   "total": 180,
+   "news": 152,
    "podcast": 28
   },
   "li_lu": {
@@ -168,13 +168,13 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 611
+   "items": 608
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 120
+   "items": 115
   }
  },
  "youtubeSearch": false,
@@ -208,9 +208,9 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 금리·연준, 저평가에 집중 / 2026 Q3 13F에서 신규 PS·ICE·ALC, 추가 NFLX 매수 / 축소 MSFT·META·BN",
    "evidence": {
-    "items90": 188,
+    "items90": 186,
     "bull": 41,
-    "bear": 38,
+    "bear": 37,
     "buyW": 43.3,
     "trimW": 31.3
    },
