@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-19 11:44 UTC",
+ "lastUpdated": "2026-12-19 12:42 UTC",
  "channels": {
   "dalio": [
    {
@@ -105,20 +105,20 @@
  "lastDeep": "2026-12-19 07:51 UTC",
  "counts": {
   "dalio": {
-   "total": 544,
-   "news": 470,
+   "total": 545,
+   "news": 471,
    "podcast": 56,
    "youtube": 18
   },
   "ackman": {
-   "total": 631,
-   "news": 568,
+   "total": 633,
+   "news": 570,
    "podcast": 63
   },
   "druckenmiller": {
-   "total": 322,
+   "total": 321,
    "podcast": 29,
-   "news": 293
+   "news": 292
   },
   "wood": {
    "total": 699,
@@ -127,8 +127,8 @@
    "podcast": 41
   },
   "tepper": {
-   "total": 226,
-   "news": 198,
+   "total": 227,
+   "news": 199,
    "podcast": 28
   },
   "loeb": {
@@ -168,13 +168,13 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 608
+   "items": 613
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 115
+   "items": 126
   }
  },
  "youtubeSearch": false,
@@ -208,8 +208,8 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 금리·연준, 저평가에 집중 / 2026 Q3 13F에서 신규 PS·ICE·ALC, 추가 NFLX 매수 / 축소 MSFT·META·BN",
    "evidence": {
-    "items90": 186,
-    "bull": 41,
+    "items90": 188,
+    "bull": 42,
     "bear": 37,
     "buyW": 43.3,
     "trimW": 31.3
@@ -266,10 +266,10 @@
    "tone": "낙관",
    "flow": "매수 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 톤은 낙관(62/221건) / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
+   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 톤은 낙관(63/222건) / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
    "evidence": {
-    "items90": 221,
-    "bull": 62,
+    "items90": 222,
+    "bull": 63,
     "bear": 30,
     "buyW": 37.5,
     "trimW": 24.3
