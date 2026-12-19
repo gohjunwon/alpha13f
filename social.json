@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-19 12:42 UTC",
+ "lastUpdated": "2026-12-19 13:40 UTC",
  "channels": {
   "dalio": [
    {
@@ -102,7 +102,7 @@
    }
   ]
  },
- "lastDeep": "2026-12-19 07:51 UTC",
+ "lastDeep": "2026-12-19 13:40 UTC",
  "counts": {
   "dalio": {
    "total": 545,
@@ -111,8 +111,8 @@
    "youtube": 18
   },
   "ackman": {
-   "total": 633,
-   "news": 570,
+   "total": 634,
+   "news": 571,
    "podcast": 63
   },
   "druckenmiller": {
@@ -121,14 +121,14 @@
    "news": 292
   },
   "wood": {
-   "total": 699,
-   "news": 646,
+   "total": 698,
+   "news": 645,
    "youtube": 12,
    "podcast": 41
   },
   "tepper": {
-   "total": 227,
-   "news": 199,
+   "total": 226,
+   "news": 198,
    "podcast": 28
   },
   "loeb": {
@@ -137,9 +137,9 @@
    "podcast": 7
   },
   "klarman": {
-   "total": 102,
+   "total": 101,
    "podcast": 36,
-   "news": 66
+   "news": 65
   },
   "marks": {
    "total": 180,
@@ -165,20 +165,26 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 30,
-   "ok": 30,
+   "req": 125,
+   "ok": 125,
    "fail": 0,
-   "items": 613
+   "items": 1219
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 126
+   "items": 121
+  },
+  "애플 팟캐스트": {
+   "req": 5,
+   "ok": 5,
+   "fail": 0,
+   "items": 163
   }
  },
  "youtubeSearch": false,
- "deepCursor": 5,
+ "deepCursor": 0,
  "stance": {
   "druckenmiller": {
    "label": "🎯 경계 속 저가 매수",
@@ -208,9 +214,9 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 금리·연준, 저평가에 집중 / 2026 Q3 13F에서 신규 PS·ICE·ALC, 추가 NFLX 매수 / 축소 MSFT·META·BN",
    "evidence": {
-    "items90": 188,
+    "items90": 189,
     "bull": 42,
-    "bear": 37,
+    "bear": 38,
     "buyW": 43.3,
     "trimW": 31.3
    },
@@ -266,10 +272,10 @@
    "tone": "낙관",
    "flow": "매수 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 톤은 낙관(63/222건) / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
+   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 톤은 낙관(62/221건) / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
    "evidence": {
-    "items90": 222,
-    "bull": 63,
+    "items90": 221,
+    "bull": 62,
     "bear": 30,
     "buyW": 37.5,
     "trimW": 24.3
