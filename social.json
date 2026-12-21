@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-21 11:18 UTC",
+ "lastUpdated": "2026-12-21 12:17 UTC",
  "channels": {
   "dalio": [
    {
@@ -102,7 +102,7 @@
    }
   ]
  },
- "lastDeep": "2026-12-21 06:27 UTC",
+ "lastDeep": "2026-12-21 12:17 UTC",
  "counts": {
   "dalio": {
    "total": 559,
@@ -111,9 +111,9 @@
    "youtube": 18
   },
   "ackman": {
-   "total": 638,
+   "total": 637,
    "podcast": 63,
-   "news": 575
+   "news": 574
   },
   "druckenmiller": {
    "total": 326,
@@ -121,8 +121,8 @@
    "podcast": 29
   },
   "wood": {
-   "total": 699,
-   "news": 645,
+   "total": 700,
+   "news": 646,
    "podcast": 42,
    "youtube": 12
   },
@@ -132,14 +132,14 @@
    "news": 200
   },
   "loeb": {
-   "total": 105,
-   "news": 98,
+   "total": 106,
+   "news": 99,
    "podcast": 7
   },
   "klarman": {
-   "total": 103,
-   "podcast": 36,
-   "news": 67
+   "total": 105,
+   "podcast": 37,
+   "news": 68
   },
   "marks": {
    "total": 183,
@@ -165,20 +165,26 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 30,
-   "ok": 30,
+   "req": 125,
+   "ok": 125,
    "fail": 0,
-   "items": 598
+   "items": 1162
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 120
+   "items": 130
+  },
+  "애플 팟캐스트": {
+   "req": 5,
+   "ok": 5,
+   "fail": 0,
+   "items": 163
   }
  },
  "youtubeSearch": false,
- "deepCursor": 5,
+ "deepCursor": 0,
  "stance": {
   "druckenmiller": {
    "label": "🎯 경계 속 저가 매수",
@@ -208,7 +214,7 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 저평가, 금리·연준에 집중 / 2026 Q3 13F에서 신규 PS·ICE·ALC, 추가 NFLX 매수 / 축소 MSFT·META·BN",
    "evidence": {
-    "items90": 188,
+    "items90": 187,
     "bull": 43,
     "bear": 37,
     "buyW": 43.3,
@@ -286,18 +292,18 @@
    "tone": "중립",
    "flow": "매수 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 인플레이션, AI·반도체, 거품·하락 경고에 집중 / 2026 Q3 13F에서 신규 HONA·SITE, 추가 GPC·FERG·WCC 매수 / 축소 GOOG·UNP·AON",
+   "summary": "최근 발언은 AI·반도체, 거품·하락 경고, 경기에 집중 / 2026 Q3 13F에서 신규 HONA·SITE, 추가 GPC·FERG·WCC 매수 / 축소 GOOG·UNP·AON",
    "evidence": {
-    "items90": 15,
+    "items90": 16,
     "bull": 1,
-    "bear": 2,
+    "bear": 3,
     "buyW": 33.1,
     "trimW": 16.1
    },
    "topics": [
-    "인플레이션",
     "AI·반도체",
-    "거품·하락 경고"
+    "거품·하락 경고",
+    "경기"
    ]
   },
   "marks": {
