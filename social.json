@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-22 13:31 UTC",
+ "lastUpdated": "2026-12-22 14:29 UTC",
  "channels": {
   "dalio": [
    {
@@ -116,20 +116,20 @@
    "podcast": 63
   },
   "druckenmiller": {
-   "total": 330,
+   "total": 328,
    "podcast": 30,
-   "news": 300
+   "news": 298
   },
   "wood": {
-   "total": 699,
-   "news": 642,
+   "total": 698,
+   "news": 641,
    "podcast": 45,
    "youtube": 12
   },
   "tepper": {
-   "total": 228,
-   "podcast": 28,
-   "news": 200
+   "total": 229,
+   "news": 201,
+   "podcast": 28
   },
   "loeb": {
    "total": 109,
@@ -166,15 +166,15 @@
   },
   "구글 뉴스": {
    "req": 30,
-   "ok": 30,
-   "fail": 0,
-   "items": 569
+   "ok": 0,
+   "fail": 30,
+   "items": 0
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 132
+   "items": 133
   }
  },
  "youtubeSearch": false,
@@ -186,11 +186,11 @@
    "tone": "경계",
    "flow": "매수 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 금·코인, 경기에 집중 / 톤은 경계(15/43건) / 2026 Q3 13F에서 신규 SGI·NEM·B, 추가 STX·AMZN·FOXA 매수 / 축소 EWZ·INSM·TBBB",
+   "summary": "최근 발언은 AI·반도체, 금·코인, 경기에 집중 / 톤은 경계(14/42건) / 2026 Q3 13F에서 신규 SGI·NEM·B, 추가 STX·AMZN·FOXA 매수 / 축소 EWZ·INSM·TBBB",
    "evidence": {
-    "items90": 43,
+    "items90": 42,
     "bull": 5,
-    "bear": 15,
+    "bear": 14,
     "buyW": 37.5,
     "trimW": 12.9
    },
@@ -209,7 +209,7 @@
    "summary": "최근 발언은 AI·반도체, 저평가, 금리·연준에 집중 / 2026 Q3 13F에서 신규 PS·ICE·ALC, 추가 NFLX 매수 / 축소 MSFT·META·BN",
    "evidence": {
     "items90": 197,
-    "bull": 47,
+    "bull": 48,
     "bear": 38,
     "buyW": 43.3,
     "trimW": 31.3
@@ -241,16 +241,16 @@
    ]
   },
   "tepper": {
-   "label": "💰 낙관 속 차익 실현",
-   "color": "sky",
-   "tone": "낙관",
+   "label": "📉 비중 축소",
+   "color": "rose",
+   "tone": "중립",
    "flow": "축소 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 거품·하락 경고, 해외경제에 집중 / 톤은 낙관(4/21건) / 2026 Q3 13F에서 신규 ORCL·AMAT·MOD, 추가 MU·SPCX·NVDA 매수 / 축소 AMZN·TSM·UBER",
+   "summary": "최근 발언은 AI·반도체, 거품·하락 경고, 해외경제에 집중 / 2026 Q3 13F에서 신규 ORCL·AMAT·MOD, 추가 MU·SPCX·NVDA 매수 / 축소 AMZN·TSM·UBER",
    "evidence": {
-    "items90": 21,
+    "items90": 22,
     "bull": 4,
-    "bear": 1,
+    "bear": 2,
     "buyW": 41.2,
     "trimW": 56.9
    },
@@ -266,11 +266,11 @@
    "tone": "낙관",
    "flow": "매수 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 톤은 낙관(67/227건) / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
+   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 톤은 낙관(67/226건) / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
    "evidence": {
-    "items90": 227,
+    "items90": 226,
     "bull": 67,
-    "bear": 32,
+    "bear": 31,
     "buyW": 37.5,
     "trimW": 24.3
    },
