@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-23 02:09 UTC",
+ "lastUpdated": "2026-12-23 03:07 UTC",
  "channels": {
   "dalio": [
    {
@@ -111,8 +111,8 @@
    "youtube": 18
   },
   "ackman": {
-   "total": 650,
-   "news": 586,
+   "total": 649,
+   "news": 585,
    "podcast": 64
   },
   "druckenmiller": {
@@ -168,13 +168,13 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 552
+   "items": 549
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 129
+   "items": 134
   }
  },
  "youtubeSearch": false,
@@ -208,7 +208,7 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 저평가, 금리·연준에 집중 / 2026 Q3 13F에서 신규 PS·ICE·ALC, 추가 NFLX 매수 / 축소 MSFT·META·BN",
    "evidence": {
-    "items90": 197,
+    "items90": 196,
     "bull": 47,
     "bear": 38,
     "buyW": 43.3,
