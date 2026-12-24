@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-24 01:28 UTC",
+ "lastUpdated": "2026-12-24 02:26 UTC",
  "channels": {
   "dalio": [
    {
@@ -102,11 +102,11 @@
    }
   ]
  },
- "lastDeep": "2026-12-24 01:28 UTC",
+ "lastDeep": "2026-12-24 02:26 UTC",
  "counts": {
   "dalio": {
-   "total": 573,
-   "news": 497,
+   "total": 574,
+   "news": 498,
    "podcast": 58,
    "youtube": 18
   },
@@ -160,27 +160,27 @@
  "sourceStats": {
   "유튜브 채널 RSS": {
    "req": 10,
-   "ok": 10,
-   "fail": 0,
-   "items": 150
+   "ok": 2,
+   "fail": 8,
+   "items": 30
   },
   "구글 뉴스": {
    "req": 125,
    "ok": 125,
    "fail": 0,
-   "items": 1053
+   "items": 1057
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 122
+   "items": 125
   },
   "애플 팟캐스트": {
    "req": 5,
    "ok": 5,
    "fail": 0,
-   "items": 161
+   "items": 160
   }
  },
  "youtubeSearch": false,
