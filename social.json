@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-25 00:47 UTC",
+ "lastUpdated": "2026-12-25 01:45 UTC",
  "channels": {
   "dalio": [
    {
@@ -102,7 +102,7 @@
    }
   ]
  },
- "lastDeep": "2026-12-24 19:55 UTC",
+ "lastDeep": "2026-12-25 01:45 UTC",
  "counts": {
   "dalio": {
    "total": 578,
@@ -142,9 +142,9 @@
    "news": 68
   },
   "marks": {
-   "total": 189,
+   "total": 190,
    "podcast": 29,
-   "news": 160
+   "news": 161
   },
   "li_lu": {
    "total": 37,
@@ -165,20 +165,26 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 30,
-   "ok": 30,
+   "req": 125,
+   "ok": 125,
    "fail": 0,
-   "items": 519
+   "items": 1054
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 134
+   "items": 130
+  },
+  "애플 팟캐스트": {
+   "req": 5,
+   "ok": 5,
+   "fail": 0,
+   "items": 162
   }
  },
  "youtubeSearch": false,
- "deepCursor": 5,
+ "deepCursor": 0,
  "stance": {
   "druckenmiller": {
    "label": "🎯 경계 속 저가 매수",
@@ -306,11 +312,11 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q2",
-   "summary": "최근 발언은 AI·반도체, 거품·하락 경고, 국채·재정에 집중 / 톤은 경계(10/44건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
+   "summary": "최근 발언은 AI·반도체, 거품·하락 경고, 국채·재정에 집중 / 톤은 경계(11/45건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
    "evidence": {
-    "items90": 44,
+    "items90": 45,
     "bull": 2,
-    "bear": 10,
+    "bear": 11,
     "buyW": 17.1,
     "trimW": 25.6
    },
