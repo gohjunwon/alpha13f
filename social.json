@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-25 06:36 UTC",
+ "lastUpdated": "2026-12-25 07:34 UTC",
  "channels": {
   "dalio": [
    {
@@ -102,22 +102,22 @@
    }
   ]
  },
- "lastDeep": "2026-12-25 01:45 UTC",
+ "lastDeep": "2026-12-25 07:34 UTC",
  "counts": {
   "dalio": {
-   "total": 578,
+   "total": 589,
    "youtube": 19,
-   "news": 500,
+   "news": 511,
    "podcast": 59
   },
   "ackman": {
-   "total": 661,
+   "total": 665,
    "podcast": 65,
-   "news": 596
+   "news": 600
   },
   "druckenmiller": {
-   "total": 341,
-   "news": 310,
+   "total": 344,
+   "news": 313,
    "podcast": 31
   },
   "wood": {
@@ -128,8 +128,8 @@
   },
   "tepper": {
    "total": 234,
-   "news": 206,
-   "podcast": 28
+   "podcast": 28,
+   "news": 206
   },
   "loeb": {
    "total": 109,
@@ -160,25 +160,31 @@
  "sourceStats": {
   "유튜브 채널 RSS": {
    "req": 10,
-   "ok": 1,
-   "fail": 9,
-   "items": 15
+   "ok": 2,
+   "fail": 8,
+   "items": 30
   },
   "구글 뉴스": {
-   "req": 30,
-   "ok": 30,
+   "req": 125,
+   "ok": 125,
    "fail": 0,
-   "items": 520
+   "items": 3343
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 125
+   "items": 130
+  },
+  "애플 팟캐스트": {
+   "req": 5,
+   "ok": 5,
+   "fail": 0,
+   "items": 357
   }
  },
  "youtubeSearch": false,
- "deepCursor": 0,
+ "deepCursor": 5,
  "stance": {
   "druckenmiller": {
    "label": "🎯 경계 속 저가 매수",
@@ -186,11 +192,11 @@
    "tone": "경계",
    "flow": "매수 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 금·코인, 경기에 집중 / 톤은 경계(14/45건) / 2026 Q3 13F에서 신규 SGI·NEM·B, 추가 STX·AMZN·FOXA 매수 / 축소 EWZ·INSM·TBBB",
+   "summary": "최근 발언은 AI·반도체, 금·코인, 경기에 집중 / 톤은 경계(15/46건) / 2026 Q3 13F에서 신규 SGI·NEM·B, 추가 STX·AMZN·FOXA 매수 / 축소 EWZ·INSM·TBBB",
    "evidence": {
-    "items90": 45,
+    "items90": 46,
     "bull": 7,
-    "bear": 14,
+    "bear": 15,
     "buyW": 37.5,
     "trimW": 12.9
    },
@@ -208,7 +214,7 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 저평가, 금리·연준에 집중 / 2026 Q3 13F에서 신규 PS·ICE·ALC, 추가 NFLX 매수 / 축소 MSFT·META·BN",
    "evidence": {
-    "items90": 194,
+    "items90": 195,
     "bull": 46,
     "bear": 39,
     "buyW": 43.3,
@@ -226,11 +232,11 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(79/150건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
+   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(83/154건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
    "evidence": {
-    "items90": 150,
+    "items90": 154,
     "bull": 9,
-    "bear": 79,
+    "bear": 83,
     "buyW": 8.5,
     "trimW": 25.6
    },
@@ -306,9 +312,9 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q2",
-   "summary": "최근 발언은 AI·반도체, 거품·하락 경고, 국채·재정에 집중 / 톤은 경계(11/45건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
+   "summary": "최근 발언은 AI·반도체, 거품·하락 경고, 국채·재정에 집중 / 톤은 경계(11/44건) / 2026 Q2 13F에서 신규 INDV, 추가 TDS·B·OCSL 매수 / 축소 TRMD·GTX·AU",
    "evidence": {
-    "items90": 45,
+    "items90": 44,
     "bull": 2,
     "bear": 11,
     "buyW": 17.1,
