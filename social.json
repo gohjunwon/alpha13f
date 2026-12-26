@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-26 00:04 UTC",
+ "lastUpdated": "2026-12-26 01:02 UTC",
  "channels": {
   "dalio": [
    {
@@ -102,7 +102,7 @@
    }
   ]
  },
- "lastDeep": "2026-12-25 19:13 UTC",
+ "lastDeep": "2026-12-26 01:02 UTC",
  "counts": {
   "dalio": {
    "total": 583,
@@ -142,9 +142,9 @@
    "podcast": 36
   },
   "marks": {
-   "total": 192,
+   "total": 193,
    "podcast": 29,
-   "news": 163
+   "news": 164
   },
   "li_lu": {
    "total": 37,
@@ -165,20 +165,26 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 30,
-   "ok": 30,
+   "req": 125,
+   "ok": 125,
    "fail": 0,
-   "items": 513
+   "items": 1046
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 20,
+   "ok": 18,
+   "fail": 2,
+   "items": 112
+  },
+  "애플 팟캐스트": {
+   "req": 5,
+   "ok": 5,
    "fail": 0,
-   "items": 129
+   "items": 161
   }
  },
  "youtubeSearch": false,
- "deepCursor": 5,
+ "deepCursor": 0,
  "stance": {
   "druckenmiller": {
    "label": "🎯 경계 속 저가 매수",
@@ -286,7 +292,7 @@
    "tone": "중립",
    "flow": "매수 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 거품·하락 경고, 인플레이션에 집중 / 2026 Q3 13F에서 신규 HONA·SITE, 추가 GPC·FERG·WCC 매수 / 축소 GOOG·UNP·AON",
+   "summary": "최근 발언은 AI·반도체, 거품·하락 경고, 경기에 집중 / 2026 Q3 13F에서 신규 HONA·SITE, 추가 GPC·FERG·WCC 매수 / 축소 GOOG·UNP·AON",
    "evidence": {
     "items90": 14,
     "bull": 1,
@@ -297,7 +303,7 @@
    "topics": [
     "AI·반도체",
     "거품·하락 경고",
-    "인플레이션"
+    "경기"
    ]
   },
   "marks": {
