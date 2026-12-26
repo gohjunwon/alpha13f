@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-26 07:50 UTC",
+ "lastUpdated": "2026-12-26 08:48 UTC",
  "channels": {
   "dalio": [
    {
@@ -105,8 +105,8 @@
  "lastDeep": "2026-12-26 06:52 UTC",
  "counts": {
   "dalio": {
-   "total": 586,
-   "news": 508,
+   "total": 584,
+   "news": 506,
    "podcast": 59,
    "youtube": 19
   },
@@ -116,8 +116,8 @@
    "news": 603
   },
   "druckenmiller": {
-   "total": 346,
-   "news": 315,
+   "total": 345,
+   "news": 314,
    "podcast": 31
   },
   "wood": {
@@ -137,8 +137,8 @@
    "podcast": 8
   },
   "klarman": {
-   "total": 106,
-   "news": 70,
+   "total": 105,
+   "news": 69,
    "podcast": 36
   },
   "marks": {
@@ -160,21 +160,21 @@
  "sourceStats": {
   "유튜브 채널 RSS": {
    "req": 10,
-   "ok": 4,
-   "fail": 6,
-   "items": 60
+   "ok": 10,
+   "fail": 0,
+   "items": 150
   },
   "구글 뉴스": {
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 506
+   "items": 508
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 18,
-   "fail": 2,
-   "items": 126
+   "ok": 20,
+   "fail": 0,
+   "items": 124
   }
  },
  "youtubeSearch": false,
