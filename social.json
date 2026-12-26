@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-26 01:02 UTC",
+ "lastUpdated": "2026-12-26 02:01 UTC",
  "channels": {
   "dalio": [
    {
@@ -165,22 +165,16 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 125,
-   "ok": 125,
+   "req": 30,
+   "ok": 30,
    "fail": 0,
-   "items": 1046
+   "items": 507
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 18,
-   "fail": 2,
-   "items": 112
-  },
-  "애플 팟캐스트": {
-   "req": 5,
-   "ok": 5,
+   "ok": 20,
    "fail": 0,
-   "items": 161
+   "items": 131
   }
  },
  "youtubeSearch": false,
