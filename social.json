@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-26 11:43 UTC",
+ "lastUpdated": "2026-12-26 12:41 UTC",
  "channels": {
   "dalio": [
    {
@@ -102,11 +102,11 @@
    }
   ]
  },
- "lastDeep": "2026-12-26 06:52 UTC",
+ "lastDeep": "2026-12-26 12:41 UTC",
  "counts": {
   "dalio": {
-   "total": 584,
-   "news": 506,
+   "total": 585,
+   "news": 507,
    "podcast": 59,
    "youtube": 19
   },
@@ -138,8 +138,8 @@
   },
   "klarman": {
    "total": 105,
-   "news": 69,
-   "podcast": 36
+   "podcast": 36,
+   "news": 69
   },
   "marks": {
    "total": 193,
@@ -148,8 +148,8 @@
   },
   "li_lu": {
    "total": 37,
-   "news": 22,
-   "podcast": 15
+   "podcast": 15,
+   "news": 22
   },
   "einhorn": {
    "total": 96,
@@ -165,20 +165,26 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 30,
-   "ok": 30,
-   "fail": 0,
-   "items": 504
+   "req": 125,
+   "ok": 124,
+   "fail": 1,
+   "items": 1041
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 127
+   "items": 144
+  },
+  "애플 팟캐스트": {
+   "req": 5,
+   "ok": 5,
+   "fail": 0,
+   "items": 159
   }
  },
  "youtubeSearch": false,
- "deepCursor": 5,
+ "deepCursor": 0,
  "stance": {
   "druckenmiller": {
    "label": "🎯 경계 속 저가 매수",
