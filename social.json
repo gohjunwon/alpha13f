@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-27 15:52 UTC",
+ "lastUpdated": "2026-12-27 16:51 UTC",
  "channels": {
   "dalio": [
    {
@@ -137,8 +137,8 @@
    "podcast": 8
   },
   "klarman": {
-   "total": 105,
-   "news": 69,
+   "total": 106,
+   "news": 70,
    "podcast": 36
   },
   "marks": {
@@ -174,7 +174,7 @@
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 136
+   "items": 118
   }
  },
  "youtubeSearch": false,
