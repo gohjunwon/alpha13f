@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-28 03:32 UTC",
+ "lastUpdated": "2026-12-28 04:30 UTC",
  "channels": {
   "dalio": [
    {
@@ -137,9 +137,9 @@
    "podcast": 8
   },
   "klarman": {
-   "total": 105,
+   "total": 106,
    "podcast": 36,
-   "news": 69
+   "news": 70
   },
   "marks": {
    "total": 194,
@@ -160,21 +160,21 @@
  "sourceStats": {
   "유튜브 채널 RSS": {
    "req": 10,
-   "ok": 1,
-   "fail": 9,
-   "items": 15
+   "ok": 10,
+   "fail": 0,
+   "items": 150
   },
   "구글 뉴스": {
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 493
+   "items": 495
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 20,
-   "fail": 0,
-   "items": 134
+   "ok": 19,
+   "fail": 1,
+   "items": 118
   }
  },
  "youtubeSearch": false,
