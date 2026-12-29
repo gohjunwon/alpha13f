@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-29 04:46 UTC",
+ "lastUpdated": "2026-12-29 05:45 UTC",
  "channels": {
   "dalio": [
    {
@@ -160,21 +160,21 @@
  "sourceStats": {
   "유튜브 채널 RSS": {
    "req": 10,
-   "ok": 1,
-   "fail": 9,
-   "items": 15
+   "ok": 3,
+   "fail": 7,
+   "items": 45
   },
   "구글 뉴스": {
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 450
+   "items": 447
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 15,
-   "fail": 5,
-   "items": 97
+   "ok": 18,
+   "fail": 2,
+   "items": 106
   }
  },
  "youtubeSearch": false,
