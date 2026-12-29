@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-28 23:55 UTC",
+ "lastUpdated": "2026-12-29 00:54 UTC",
  "channels": {
   "dalio": [
    {
@@ -102,7 +102,7 @@
    }
   ]
  },
- "lastDeep": "2026-12-28 19:04 UTC",
+ "lastDeep": "2026-12-29 00:54 UTC",
  "counts": {
   "dalio": {
    "total": 595,
@@ -137,14 +137,14 @@
    "podcast": 8
   },
   "klarman": {
-   "total": 106,
+   "total": 105,
    "podcast": 36,
-   "news": 70
+   "news": 69
   },
   "marks": {
-   "total": 194,
+   "total": 195,
    "podcast": 29,
-   "news": 165
+   "news": 166
   },
   "li_lu": {
    "total": 37,
@@ -165,20 +165,26 @@
    "items": 150
   },
   "구글 뉴스": {
-   "req": 30,
-   "ok": 30,
+   "req": 125,
+   "ok": 125,
    "fail": 0,
-   "items": 476
+   "items": 989
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 132
+   "items": 123
+  },
+  "애플 팟캐스트": {
+   "req": 5,
+   "ok": 5,
+   "fail": 0,
+   "items": 162
   }
  },
  "youtubeSearch": false,
- "deepCursor": 5,
+ "deepCursor": 0,
  "stance": {
   "druckenmiller": {
    "label": "🎯 경계 속 저가 매수",
