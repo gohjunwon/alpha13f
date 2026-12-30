@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-30 08:55 UTC",
+ "lastUpdated": "2026-12-30 09:54 UTC",
  "channels": {
   "dalio": [
    {
@@ -105,8 +105,8 @@
  "lastDeep": "2026-12-30 06:59 UTC",
  "counts": {
   "dalio": {
-   "total": 604,
-   "news": 524,
+   "total": 607,
+   "news": 527,
    "podcast": 61,
    "youtube": 19
   },
@@ -168,13 +168,13 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 454
+   "items": 460
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 123
+   "items": 120
   }
  },
  "youtubeSearch": false,
@@ -226,11 +226,11 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(88/160건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
+   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(90/163건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
    "evidence": {
-    "items90": 160,
+    "items90": 163,
     "bull": 9,
-    "bear": 88,
+    "bear": 90,
     "buyW": 8.5,
     "trimW": 25.6
    },
