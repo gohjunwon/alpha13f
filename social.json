@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-31 19:36 UTC",
+ "lastUpdated": "2026-12-31 20:34 UTC",
  "channels": {
   "dalio": [
    {
@@ -105,9 +105,9 @@
  "lastDeep": "2026-12-31 17:39 UTC",
  "counts": {
   "dalio": {
-   "total": 613,
+   "total": 612,
    "podcast": 62,
-   "news": 532,
+   "news": 531,
    "youtube": 19
   },
   "ackman": {
@@ -169,13 +169,13 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 468
+   "items": 471
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 118
+   "items": 114
   }
  },
  "youtubeSearch": false,
@@ -211,7 +211,7 @@
    "evidence": {
     "items90": 196,
     "bull": 51,
-    "bear": 37,
+    "bear": 36,
     "buyW": 43.3,
     "trimW": 31.3
    },
@@ -227,11 +227,11 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(90/166건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
+   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(89/165건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
    "evidence": {
-    "items90": 166,
+    "items90": 165,
     "bull": 9,
-    "bear": 90,
+    "bear": 89,
     "buyW": 8.5,
     "trimW": 25.6
    },
