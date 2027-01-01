@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2027-01-01 04:34 UTC",
+ "lastUpdated": "2027-01-01 05:32 UTC",
  "channels": {
   "dalio": [
    {
@@ -102,23 +102,23 @@
    }
   ]
  },
- "lastDeep": "2026-12-31 23:29 UTC",
+ "lastDeep": "2027-01-01 05:32 UTC",
  "counts": {
   "dalio": {
-   "total": 612,
+   "total": 620,
    "podcast": 62,
-   "news": 531,
+   "news": 539,
    "youtube": 19
   },
   "ackman": {
-   "total": 698,
-   "news": 630,
+   "total": 700,
+   "news": 632,
    "podcast": 67,
    "youtube": 1
   },
   "druckenmiller": {
-   "total": 369,
-   "news": 337,
+   "total": 370,
+   "news": 338,
    "podcast": 32
   },
   "wood": {
@@ -161,25 +161,31 @@
  "sourceStats": {
   "유튜브 채널 RSS": {
    "req": 10,
-   "ok": 0,
-   "fail": 10,
-   "items": 0
+   "ok": 4,
+   "fail": 6,
+   "items": 60
   },
   "구글 뉴스": {
-   "req": 30,
-   "ok": 30,
+   "req": 125,
+   "ok": 125,
    "fail": 0,
-   "items": 450
+   "items": 3202
   },
   "빙 뉴스": {
    "req": 20,
    "ok": 20,
    "fail": 0,
-   "items": 124
+   "items": 119
+  },
+  "애플 팟캐스트": {
+   "req": 5,
+   "ok": 5,
+   "fail": 0,
+   "items": 360
   }
  },
  "youtubeSearch": false,
- "deepCursor": 0,
+ "deepCursor": 5,
  "stance": {
   "druckenmiller": {
    "label": "🎯 경계 속 저가 매수",
@@ -209,7 +215,7 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 저평가, 금리·연준에 집중 / 2026 Q3 13F에서 신규 PS·ICE·ALC, 추가 NFLX 매수 / 축소 MSFT·META·BN",
    "evidence": {
-    "items90": 196,
+    "items90": 197,
     "bull": 51,
     "bear": 36,
     "buyW": 43.3,
@@ -227,11 +233,11 @@
    "tone": "경계",
    "flow": "축소 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(88/165건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
+   "summary": "최근 발언은 국채·재정, AI·반도체, 거품·하락 경고에 집중 / 톤은 경계(91/168건) / 2026 Q3 13F에서 추가 LRCX·AMAT·MU 매수 / 축소 SPY·IVV·NVDA",
    "evidence": {
-    "items90": 165,
+    "items90": 168,
     "bull": 9,
-    "bear": 88,
+    "bear": 91,
     "buyW": 8.5,
     "trimW": 25.6
    },
