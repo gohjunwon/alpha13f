@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2027-01-01 15:10 UTC",
+ "lastUpdated": "2027-01-01 16:08 UTC",
  "channels": {
   "dalio": [
    {
@@ -169,13 +169,13 @@
    "req": 30,
    "ok": 30,
    "fail": 0,
-   "items": 450
+   "items": 447
   },
   "빙 뉴스": {
    "req": 20,
-   "ok": 17,
-   "fail": 3,
-   "items": 96
+   "ok": 20,
+   "fail": 0,
+   "items": 127
   }
  },
  "youtubeSearch": false,
@@ -267,9 +267,9 @@
    "tone": "낙관",
    "flow": "매수 우위",
    "quarter": "2026 Q3",
-   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 톤은 낙관(68/240건) / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
+   "summary": "최근 발언은 AI·반도체, 금·코인, 거품·하락 경고에 집중 / 톤은 낙관(68/241건) / 2026 Q3 13F에서 추가 TSLA·SPCX·NVDA 매수 / 축소 TEM·TWST·TXG",
    "evidence": {
-    "items90": 240,
+    "items90": 241,
     "bull": 68,
     "bear": 33,
     "buyW": 37.5,
