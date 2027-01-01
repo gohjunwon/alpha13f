@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2027-01-01 21:57 UTC",
+ "lastUpdated": "2027-01-01 22:55 UTC",
  "channels": {
   "dalio": [
    {
@@ -111,14 +111,14 @@
    "youtube": 19
   },
   "ackman": {
-   "total": 699,
-   "news": 631,
+   "total": 698,
+   "news": 630,
    "podcast": 67,
    "youtube": 1
   },
   "druckenmiller": {
-   "total": 370,
-   "news": 338,
+   "total": 369,
+   "news": 337,
    "podcast": 32
   },
   "wood": {
@@ -167,9 +167,9 @@
   },
   "구글 뉴스": {
    "req": 30,
-   "ok": 30,
-   "fail": 0,
-   "items": 444
+   "ok": 0,
+   "fail": 30,
+   "items": 0
   },
   "빙 뉴스": {
    "req": 20,
@@ -209,8 +209,8 @@
    "quarter": "2026 Q3",
    "summary": "최근 발언은 AI·반도체, 저평가, 금리·연준에 집중 / 2026 Q3 13F에서 신규 PS·ICE·ALC, 추가 NFLX 매수 / 축소 MSFT·META·BN",
    "evidence": {
-    "items90": 198,
-    "bull": 50,
+    "items90": 197,
+    "bull": 49,
     "bear": 38,
     "buyW": 43.3,
     "trimW": 31.3
